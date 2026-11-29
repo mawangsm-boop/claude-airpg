@@ -8695,7 +8695,12 @@ function actionEntries(o){
     if(!r.act||!ACT_SET.has(r.act)) continue;
     out.push({act:r.act,n:r.n,sum:shortOf({sum:r.sum,d:r.note}),cost:`${r.cur}/${r.max}`,ok:r.cur>0,conc:!!r.conc,body:r.note||r.sum||""});
   }
+  /* 공격 항목이 같은 이름의 주문·캔트립과 겹치면 따로 줄을 만들지 않고 그 줄에 명중·피해만 붙인다
+     — 나딘 '불꽃 화살(혈통)'이 캔트립 줄과 공격 줄로 두 번 보였다(62회차 끝, 사용자 지적). */
+  const baseName=s=>String(s||"").replace(/\s*\([^)]*\)\s*/g,"").trim();
   for(const a of (o.attacks||[])){
+    const dup=out.find(e=>baseName(e.n)===baseName(a.n));
+    if(dup){ dup.cost=[dup.cost,`${a.atk} · ${a.dmg}`].filter(Boolean).join(" · "); continue; }
     out.push({act:"action",n:a.n,sum:a.note?shortOf({d:a.note}):"",cost:`${a.atk} · ${a.dmg}`,ok:true,conc:false,body:a.note||""});
   }
   for(const x of (o.items||[])){
