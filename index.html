@@ -11770,7 +11770,7 @@ const RG_HINT={
 /* v2.43: 그림 바탕 — 위 도면(글자 뺀 것)을 본으로 그려 받은 삽화(assets/karlen_*.jpg, 1536×1024)를 같은 좌표에 깐다.
    표식·이름·누르는 자리는 그대로 위에 얹으므로 위치는 도면 그대로다. 그림을 못 읽으면 도면으로 보인다. */
 const RG_IMG={near:{src:"./assets/karlen_near.jpg",x:0,y:-67,w:2300,h:1533,cy:765,minH:1060},
-              city:{src:"./assets/karlen_city4.jpg",x:20,y:16,w:1480,h:987,cy:492,minH:690}};
+              city:{src:"./assets/karlen_city5.jpg",x:20,y:16,w:1480,h:987,cy:492,minH:690}};
 const RG_ART={near:false,city:false};
 Object.keys(RG_IMG).forEach(k=>{ const im=new Image(); im.onload=()=>{ RG_ART[k]=true; if(wView===k) renderRegion(); }; im.src=RG_IMG[k].src; });
 function rgArt(svg,k){ if(!RG_ART[k]) return false; const I=RG_IMG[k];
@@ -11934,6 +11934,9 @@ function drawNear(svg){
 const CITY_FEATS=[
   [150,300,110,48,"저택가 · 옛 관사","old","below","구시가 언덕의 저택가. 언덕 아래 좁은 골목에 강배 검인관 브람 헤일록의 관사(2층 돌집)가 있었다."],
   [300,330,100,52,"카를렌 신전","civic","below","리브가 저울대 앞 싸움에서 죽은 뒤 소생 의식을 받은 곳(800골드)."],
+  [236,193,92,30,"결사 지부","civic","above","여명 결사 카를렌 지부 — 신전 거리 뒷골목의 간판 없는 이층 돌집. 세렌의 책상은 비어 있고 견습 요원 얀 브로델이 지킨다. 가게에서 걸어서 약 35분."],
+  [160,392,70,30,"세렌의 하숙집","old","below","신전 거리 하숙집 삼층 — 세렌이 묵던 방. 과부 집주인이 지킨다."],
+  [430,408,120,40,"동전 골목","old","below","구시가 남쪽 비탈, 뒷마당과 수레문을 낀 삼층 돌집이 늘어선 환전상 골목. 세렌의 쪽지에 '바렌'이라는 이름과 함께 적혀 있었다."],
   [440,300,100,46,"구시가 중개소","old","below","권리증 중개인 아넬리 소른의 자리. 몰수·유질된 건물의 등기를 다룬다."],
   [660,430,110,50,"시청 · 등기소","civic","above","위병대·검인소·법정을 거느린 시청과 등기소."],
   [800,430,95,50,"시장 광장","plaza","above","도시 한가운데 장터."],
