@@ -276,7 +276,7 @@
         {
           "id": "res_neri_mark",
           "n": "사냥꾼의 표식(은총받은 적, 슬롯 없이)",
-          "cur": 2,
+          "cur": 1,
           "max": 2,
           "recharge": "long"
         },
