@@ -14,6 +14,7 @@
     "look": "Seren, a human female investigator in her late 20s. Straight dark hair tied back tightly, sharp calculating eyes, composed unreadable expression. Wearing a plain traveler's cloak over a fitted dark coat, no visible insignia, a slim ledger and short blade at her belt.",
     "hpNote": "63회차 1일째 밤 이드라 상처 치료 후 HP 20/27, 무기 없음",
     "at": "상점",
-    "room": "back"
+    "room": "sh_r3",
+    "roomNote": "63회차 1일째 밤 구출 뒤 이드라가 소금꽃 집 2층 방 3에 들임(임시)"
   }
 }
