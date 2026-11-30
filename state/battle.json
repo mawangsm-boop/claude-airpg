@@ -1,0 +1,30 @@
+{
+  "battle": {
+    "name": "하역장 남쪽 끝 — 늦가을호 (준비)",
+    "cols": 20,
+    "rows": 12,
+    "round": 0,
+    "ground": "wood",
+    "note": "2일째 새벽 네 시 무렵. 준비 판 — 아직 아무도 움직이지 않았다. 하역장 나무 바닥, 남쪽은 거울강. 배는 첫 빛(일곱 시 무렵)에 떠날 채비. 사람이 적어 소리가 나도 위병이 오기까지 오래 걸린다.",
+    "terrain": [
+      {"x": 0, "y": 7, "w": 20, "h": 5, "type": "water", "kind": "water", "label": "거울강(겨울 물, 차다)"},
+      {"x": 6, "y": 7, "w": 12, "h": 3, "type": "hazard", "kind": "high", "elev": 0.5, "surf": "wood", "label": "늦가을호(짐배) — 뱃전에 이름, 돛대 끝 작은 깃발에 돛 그림"},
+      {"x": 9, "y": 6, "w": 2, "h": 1, "type": "mark", "kind": "bridge", "elev": 0.3, "label": "건널판"},
+      {"x": 2, "y": 2, "w": 2, "h": 2, "type": "hazard", "kind": "crate", "label": "쌓인 짐 궤짝(엄폐)"},
+      {"x": 14, "y": 2, "w": 3, "h": 2, "type": "hazard", "kind": "crate", "label": "소금 섬 더미"},
+      {"x": 10, "y": 3, "w": 2, "h": 2, "type": "hazard", "kind": "crate", "label": "덮개 씌운 수레(궤짝 둘)"},
+      {"x": 7, "y": 7, "w": 2, "h": 1, "type": "mark", "kind": "crate", "label": "짐칸 덮개(은 궤짝)"},
+      {"x": 12, "y": 0, "w": 1, "h": 1, "type": "mark", "kind": "mark", "label": "하역장 등불 기둥"}
+    ],
+    "tokens": [
+      {"id": "verrix", "name": "베릭스", "side": "pc", "x": 2, "y": 4, "hp": "106/106", "move": 6, "range": 24, "note": "슬롯 1레벨 2/4 · 2레벨 2/3 · 3레벨 2/3 · 4레벨 0/2 · 영감의 말 4/6 · 매혹의 마법 0/1 · 생각 읽기 메달 1/5 · 관찰자의 눈 0/1 · 궤짝 뒤 — 뱃머리 사내의 눈에 띔", "st": ["들킴(누군지는 모름)"]},
+      {"id": "liv", "name": "리브", "side": "ally", "x": 4, "y": 5, "hp": "44/44", "move": 6, "st": ["은신"], "note": "나무껍질 풀림 · 은신 물약 하나"},
+      {"id": "nowell", "name": "뱃머리의 마른 사내", "side": "enemy", "x": 16, "y": 8, "hp": "97/97", "sprite": "f_dagger", "note": "검은 외투, 허리에 짧은 칼, 손에 작은 쇠뇌 — 궤짝 쪽을 보고 있음"},
+      {"id": "varren", "name": "바렌", "side": "enemy", "x": 10, "y": 5, "hp": "9/9", "sprite": "clerk", "note": "쉰 줄 환전상 — 싸우지 않는다(리브가 집 안에서 얼굴을 봄)"},
+      {"id": "tough4", "name": "철퇴 사내(풀려난 자)", "side": "enemy", "x": 11, "y": 4, "hp": "32/32", "sprite": "brute", "note": "지하에서 묶여 갇혔던 자 — 수레에서 궤짝을 내림"},
+      {"id": "rower1", "name": "노꾼 1", "side": "neutral", "x": 8, "y": 8, "hp": "4/4", "sprite": "militia", "note": "싸우지 않는다"},
+      {"id": "rower2", "name": "노꾼 2", "side": "neutral", "x": 11, "y": 9, "hp": "4/4", "sprite": "militia", "note": "싸우지 않는다"},
+      {"id": "rower3", "name": "노꾼 3", "side": "neutral", "x": 14, "y": 9, "hp": "4/4", "sprite": "militia", "note": "싸우지 않는다"}
+    ]
+  }
+}
