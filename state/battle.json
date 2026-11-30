@@ -1,0 +1,260 @@
+{
+  "battle": {
+    "name": "바렌 환전소 — 뒷마당 (준비)",
+    "cols": 20,
+    "rows": 12,
+    "round": 0,
+    "ground": "stone",
+    "note": "1일째 밤 열 시 무렵. 준비 판 — 아직 아무도 움직이지 않았다. 담 높이 약 2.5m(넘으려면 운동·곡예). 소리가 나거나 불빛이 새면 그 라운드부터 구시가 야경꾼이 온다.",
+    "terrain": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 20,
+        "h": 2,
+        "type": "mark",
+        "kind": "mark",
+        "label": "동전 골목(앞길)"
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "w": 10,
+        "h": 8,
+        "type": "hazard",
+        "kind": "building",
+        "floors": 3,
+        "elev": 4.5,
+        "label": "바렌 환전소(삼층 집) — 앞문 북쪽, 뒷문 동쪽"
+      },
+      {
+        "x": 4,
+        "y": 2,
+        "w": 1,
+        "h": 1,
+        "type": "mark",
+        "kind": "mark",
+        "label": "앞문(안 빗장)"
+      },
+      {
+        "x": 9,
+        "y": 6,
+        "w": 1,
+        "h": 1,
+        "type": "mark",
+        "kind": "mark",
+        "label": "뒷문"
+      },
+      {
+        "x": 10,
+        "y": 2,
+        "w": 7,
+        "h": 1,
+        "type": "hazard",
+        "kind": "wall",
+        "elev": 1.7,
+        "label": "뒷마당 돌담(북)"
+      },
+      {
+        "x": 16,
+        "y": 3,
+        "w": 1,
+        "h": 6,
+        "type": "hazard",
+        "kind": "wall",
+        "elev": 1.7,
+        "label": "뒷마당 돌담(동)"
+      },
+      {
+        "x": 10,
+        "y": 9,
+        "w": 2,
+        "h": 1,
+        "type": "hazard",
+        "kind": "wall",
+        "elev": 1.7,
+        "label": "뒷마당 돌담(남)"
+      },
+      {
+        "x": 14,
+        "y": 9,
+        "w": 3,
+        "h": 1,
+        "type": "hazard",
+        "kind": "wall",
+        "elev": 1.7,
+        "label": "뒷마당 돌담(남)"
+      },
+      {
+        "x": 12,
+        "y": 9,
+        "w": 2,
+        "h": 1,
+        "type": "mark",
+        "kind": "lowwall",
+        "elev": 1.7,
+        "label": "수레문(안 빗장)"
+      },
+      {
+        "x": 11,
+        "y": 4,
+        "w": 2,
+        "h": 2,
+        "type": "hazard",
+        "kind": "crate",
+        "label": "덮개 씌운 수레(포도주 통)"
+      },
+      {
+        "x": 13,
+        "y": 6,
+        "w": 1,
+        "h": 1,
+        "type": "hazard",
+        "kind": "hazard",
+        "label": "화로"
+      },
+      {
+        "x": 17,
+        "y": 0,
+        "w": 3,
+        "h": 12,
+        "type": "mark",
+        "kind": "mark",
+        "label": "옆 골목"
+      },
+      {
+        "x": 0,
+        "y": 10,
+        "w": 17,
+        "h": 2,
+        "type": "mark",
+        "kind": "mark",
+        "label": "뒷골목"
+      }
+    ],
+    "tokens": [
+      {
+        "id": "verrix",
+        "name": "베릭스",
+        "side": "pc",
+        "x": 18,
+        "y": 5,
+        "hp": "106/106",
+        "move": 6,
+        "range": 24,
+        "note": "슬롯 2레벨 2/3 · 생각 읽기 메달 2/5 · 관찰자의 눈 0/1"
+      },
+      {
+        "id": "isabel",
+        "name": "이자벨",
+        "side": "ally",
+        "x": 18,
+        "y": 6,
+        "hp": "29/29",
+        "move": 6
+      },
+      {
+        "id": "liv",
+        "name": "리브",
+        "side": "ally",
+        "x": 17,
+        "y": 5,
+        "hp": "44/44",
+        "move": 6,
+        "st": [
+          "은신",
+          "나무껍질"
+        ],
+        "note": "나무껍질 피부(이드라, 1시간, 집중 아님) — AC 17"
+      },
+      {
+        "id": "neri",
+        "name": "네리",
+        "side": "ally",
+        "x": 18,
+        "y": 7,
+        "hp": "21/21",
+        "move": 6,
+        "note": "사냥꾼의 표식 2/2"
+      },
+      {
+        "id": "idra",
+        "name": "이드라",
+        "side": "ally",
+        "x": 19,
+        "y": 6,
+        "hp": "53/53",
+        "move": 6,
+        "note": "슬롯 1레벨 3/4 · 2레벨 2/3 · 착한 열매 열 알(24시간)"
+      },
+      {
+        "id": "silas",
+        "name": "마른 사내(3층 창가)",
+        "side": "enemy",
+        "x": 9,
+        "y": 3,
+        "floor": 3,
+        "elev": 3,
+        "hp": "27/27",
+        "note": "3층 창가에서 거리와 뒷마당을 내려다봄",
+        "sprite": "f_xbow"
+      },
+      {
+        "id": "matthias",
+        "name": "갑옷 사내(1층)",
+        "side": "enemy",
+        "x": 5,
+        "y": 5,
+        "hp": "65/65",
+        "note": "1층 계산대 뒤 쇠창살 안 의자 — 덧문 틈으로 봄",
+        "sprite": "m_guard"
+      },
+      {
+        "id": "tough1",
+        "name": "뒷마당 사내 1",
+        "side": "enemy",
+        "x": 13,
+        "y": 5,
+        "hp": "32/32",
+        "note": "화로 옆",
+        "sprite": "brute"
+      },
+      {
+        "id": "tough2",
+        "name": "뒷마당 사내 2",
+        "side": "enemy",
+        "x": 14,
+        "y": 6,
+        "hp": "32/32",
+        "note": "화로 옆",
+        "sprite": "brute"
+      },
+      {
+        "id": "tough3",
+        "name": "지하 '큰 발' 1",
+        "side": "enemy",
+        "x": 3,
+        "y": 7,
+        "hp": "32/32",
+        "st": [
+          "안 보임"
+        ],
+        "note": "지하 쇠문 앞 — 자리는 쥐의 말로 짐작",
+        "sprite": "sh_brute"
+      },
+      {
+        "id": "tough4",
+        "name": "지하 '큰 발' 2",
+        "side": "enemy",
+        "x": 4,
+        "y": 7,
+        "hp": "32/32",
+        "st": [
+          "안 보임"
+        ],
+        "note": "지하 쇠문 앞 — 자리는 쥐의 말로 짐작",
+        "sprite": "sh_brute"
+      }
+    ]
+  }
+}
