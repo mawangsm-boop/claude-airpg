@@ -15,7 +15,8 @@
 | 코볼드 말 | 나딘 통역을 줄마다 쓰지 않는다 — 통역은 한 번 깔고 대사를 바로 쓴다. 카즈라가 용언어를 한다 |
 | 코볼드 병력 | 64회차 강평 — 좁은 길목에 막히지 않게 **넓은 판**에서 병력이 실제로 싸우게 한다 |
 | 베릭스 갑옷 | 지하 아크 보상으로 미뤄 둔 것 — 이번에 레벨에 맞게 넣는다 |
-| 미정 | 베릭스 9레벨 시점(아크 전/절정 뒤), 공동의 위치·깊이(§0-2), 동맹 세력(2024 MM 종족), 회차 분량 |
+| 베릭스 레벨 | **9레벨 보류**(사용자 — 아직 명분이 없다). 이번 아크에서도 자동으로 올리지 않는다 |
+| 미정 | 공동의 위치·깊이(§0-2), 동맹 세력(2024 MM 종족), 회차 분량 |
 
 ### 0-2. 지도 대조 — (설계 때 적는다)
 - 검은 물(−15m)보다 훨씬 깊다. 브린이 아는 길로 지하도시에서 반나절~하루. 거품 입의 물 동굴보다 위.
@@ -60,9 +61,10 @@
 - 미정: 배경·기원 재주·기술 둘·예리한 감각 선택·장비 세부 — 합류 장면 전에 확정.
 
 ### 1-4. look (이미지 프롬프트·캐릭터 파일용, 확정)
-Kazra, a female drow barbarian who looks in her early twenties. Dark violet-tinged black skin, long white hair tied high on one side into a single long braid with the other side cut short, pale lilac eyes, pointed elven ears, a slender but hard-muscled build with a few thin straight scars on her arms, a cold, calculating expression with a faint narrow smirk. A choker of woven pale spider silk hiding an old shackle scar around her neck. Wearing pale white spider-silk wraps: an opaque spider-silk band bound tightly around her chest, bare midriff, a short white fur mantle over one shoulder only, a belt strung with carved bone beads holding front and back spider-silk panels that fall above the knee with open sides, bone rings at her wrists and ankles, bare feet, two throwing handaxes at her belt, a long-hafted glaive.
+Kazra, a female drow barbarian who looks in her early twenties. Dark violet-tinged black skin, long white hair tied high on one side into a single long braid with the other side cut short, pale lilac eyes, pointed elven ears, a lean athletic build with visibly toned but not bulky muscles in her arms, shoulders and abdomen, a few thin straight scars on her arms, a cold, calculating expression with a faint narrow smirk. A choker of woven pale spider silk hiding an old shackle scar around her neck. Wearing pale white spider-silk wraps: an opaque spider-silk band bound tightly around her chest, bare midriff, a short white fur mantle over one shoulder only, a belt strung with carved bone beads holding front and back spider-silk panels that fall above the knee with open sides, bone rings at her wrists and ankles, bare feet, two throwing handaxes at her belt, a long-hafted glaive.
 
 ---
 
 ## 14. 변경 기록
 - (2026-12-02) 사용자와 조율: 1안, 큰 공동, 시트 파티원, 코볼드 통역 문제. 드로우 → 바바리안(늑대). 디자인 두 번 수정(§1-1).
+- (2026-12-02) 베릭스 9레벨 보류. 카즈라 외형에 과하지 않은 근육 추가(look 수정).
