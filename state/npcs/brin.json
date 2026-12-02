@@ -16,11 +16,11 @@
     },
     "drive": "연 길을 다시 막는 것",
     "fear": "물에 끌려 들어가는 것",
-    "bond": "12월 28일 새벽, 공물 우리에 묶인 채 베릭스를 처음 만났다.",
+    "bond": "12월 28일 새벽, 공물 우리에 묶인 채 베릭스를 처음 만났다. 같은 자리에서 베릭스가 거품 입의 본거지와 수를 물으며 '묶은 채 그들에게 맡길 수도 있다'고 위협 — 관계 사건: 목숨을 걸고 위협받음(그녀의 fear). 그녀는 아는 만큼 정직하게 답하고(code), 본거지 대신 물 구덩이 위 쐐기 바위를 무너뜨려 길을 막자고 먼저 꺼냄(drive). 길을 짚은 자기 몫은 아직 말하지 않음.",
     "knows": "물고기 사람들의 습성(A — 그들과 한 철 지냄), 물 구덩이와 징수(A), 붉은 흙 부족(A — 그들에게 잡힘) 베릭스가 '큰 놈(검은 물의 용)'을 없앴다는 것(B — 12월 28일 새벽 베릭스 본인의 말).",
     "unknown": "베릭스 일행의 정체, 베릭스의 붉은 용 이야기",
     "look": "Brin, a female deep gnome who looks around thirty. Child-sized, smooth grey stone-like skin, hairless, long ears laid back, large dark-grey eyes, long thin fingers with hard fingertips, a small brass ear-trumpet tool hanging at her neck, thick leather clothes stained with red clay.",
-    "stance": "중립",
+    "stance": "경계",
     "sheet": {
       "race": "깊은 노움",
       "cls": "Scout(2024 MM) 수치표, 작은 크기",
@@ -34,6 +34,7 @@
         "CHA": 11
       },
       "profBonus": 2
-    }
+    },
+    "stanceWhy": "12월 28일 새벽 베릭스가 바르게 말하지 않으면 묶은 채 물고기 사람들에게 넘기겠다고 했다"
   }
 }
