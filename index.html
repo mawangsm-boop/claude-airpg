@@ -10069,7 +10069,7 @@ function renderTension(){
   }
   box.innerHTML=h;
 }
-const HB_VERSION="v2.90";
+const HB_VERSION="v2.91";
 function header(){
   $("hTitle").textContent=S.pc.name+" · 핸드북";
   $("hMeta").textContent=`${S.session}회차 · ${S.arc} · 현재 위치 ${S.place} · ${S.checkpoint} · 핸드북 ${HB_VERSION}`;
@@ -13511,9 +13511,13 @@ function uwInfo(n){ const who=uwWho(n.id);
 function uwLinkInfo(l,D){ const a=D.byId[l.a],b=D.byId[l.b];
   return `<b style="color:var(--gold-s)">${l.name||UW_KIND[l.kind]||"굴"}</b> <span style="color:var(--muted)">· ${UW_KIND[l.kind]||""} · ${l.z?l.z[0]+"m → "+l.z[1]+"m":""}</span><br><span style="color:var(--parch)">${a?a.name:""} ↔ ${b?b.name:""}</span>`; }
 
+/* 옛 코드가 받아 둔 상태엔 underworld가 없을 수 있다 — 없으면 그 파일만 따로 읽어 온다 */
+let uwFetching=false;
+function uwEnsure(){ if(S&&S.underworld) return true; if(uwFetching) return false; uwFetching=true;
+  fetchJSON("underworld.json",true).then(o=>{ uwFetching=false; if(o&&o.underworld){ S.underworld=o.underworld; try{ save(); }catch{} if(wView==="under") renderRegion(); } }).catch(()=>{ uwFetching=false; }); return false; }
 /* ---- 평면 ---- */
 function drawUnder(svg){
-  const D=uwData();
+  uwEnsure(); const D=uwData();
   if(!rgArt(svg,"city")){ svg.appendChild(el("rect",{x:-3000,y:-3000,width:9000,height:8000,fill:"#2a2620"}));
     svg.appendChild(el("path",{d:"M1378,-600 C1350,-200 1392,60 1370,150 C1340,300 1400,480 1360,640 S1395,780 1375,870 C1350,1050 1400,1300 1380,1700 L2600,1700 L2600,-600 Z",fill:"#20384a"})); }
   svg.appendChild(el("rect",{x:-3000,y:-3000,width:9000,height:8000,fill:"#05060a",opacity:.82}));
@@ -13563,6 +13567,7 @@ function uw3dStop(){ if(!UW3) return; cancelAnimationFrame(UW3.raf); try{ UW3.re
   UW3.renderer.domElement.remove(); $("uwLabels").innerHTML=""; window.removeEventListener("resize",UW3.onResize); UW3=null; }
 function uw3dRender(){
   if(wView!=="under"||uwMode==="plan") return;
+  if(!uwEnsure()) return;
   btNeedThree(ok=>{ if(!ok){ $("wInfo").innerHTML="이 기기에서는 3D를 띄우지 못해 평면으로 보입니다."; uwSetMode("plan"); return; }
     const key=uwMode+"|"+JSON.stringify(S.underworld||{}).length+"|"+JSON.stringify((S.npcs||[]).map(c=>c.room)).length;
     if(UW3&&UW3.key===key) return; uw3dStop(); uw3dBuild(uwMode,key); });
