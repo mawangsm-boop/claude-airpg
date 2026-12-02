@@ -118,7 +118,9 @@ body.lock.mapmax main>section.on>.card:first-child>.wrap{border-radius:0;border-
 #s-world[data-view="under"] .legend.r-only{display:none!important}
 #s-world[data-view="under"][data-uw3d="1"] #rWrap{display:none!important}
 #s-world[data-view="under"]:not([data-uw3d="1"]) #uwWrap{display:none!important}
-#uwWrap{position:relative;background:#05060a;height:min(72vh,640px);overflow:hidden;touch-action:none}
+/* 3D 동굴에선 누를 지점이 없으니 정보 창과 평면 범례를 걷어 화면을 굴에 다 준다 */
+#s-world[data-view="under"][data-uw3d="1"]>.card:nth-child(2),#s-world[data-view="under"][data-uw3d="1"] .legend.u-only{display:none!important}
+#uwWrap{position:relative;background:#05060a;height:min(84vh,900px);overflow:hidden;touch-action:none}
 #uwWrap canvas{display:block;width:100%;height:100%}
 #uwLabels{position:absolute;inset:0;pointer-events:none;z-index:2}
 #uwLabels span{position:absolute;transform:translate(-50%,-130%);white-space:nowrap;font:700 12px var(--f-body);color:#f3ead0;
@@ -10069,7 +10071,7 @@ function renderTension(){
   }
   box.innerHTML=h;
 }
-const HB_VERSION="v2.93";
+const HB_VERSION="v2.94";
 function header(){
   $("hTitle").textContent=S.pc.name+" · 핸드북";
   $("hMeta").textContent=`${S.session}회차 · ${S.arc} · 현재 위치 ${S.place} · ${S.checkpoint} · 핸드북 ${HB_VERSION}`;
@@ -13562,7 +13564,7 @@ function drawUnder(svg){
 }
 
 /* ---- 3D 공통 ---- */
-let UW3=null; const UW_CAM0={yaw:-0.62,pitch:0.4,dist:980,tx:60,ty:-120,tz:110};
+let UW3=null, UW3_HOME=null; const UW_CAM0={yaw:-0.62,pitch:0.62,dist:980,tx:60,ty:-120,tz:110};
 function uw3dStop(){ if(!UW3) return; cancelAnimationFrame(UW3.raf); try{ UW3.renderer.dispose(); UW3.scene.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material){ [].concat(o.material).forEach(m=>{ if(m.map) m.map.dispose(); m.dispose(); }); } }); }catch{}
   UW3.renderer.domElement.remove(); $("uwLabels").innerHTML=""; window.removeEventListener("resize",UW3.onResize); try{ UW3.ro&&UW3.ro.disconnect(); }catch{} UW3=null; }
 function uw3dRender(){
@@ -13577,12 +13579,21 @@ const uwV=(x,y,z)=>new THREE.Vector3(x-860,z*UW_DY,y-760);
 function uwPath(l,D){ const z=l.z||[D.byId[l.a].z,D.byId[l.b].z], P=l.pts; let tot=0; const seg=[0];
   for(let i=1;i<P.length;i++){ tot+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]); seg.push(tot); }
   return P.map((p,i)=>uwV(p[0],p[1],z[0]+(z[1]-z[0])*(tot?seg[i]/tot:0))); }
+function uwFitHeight(){ const wrap=$("uwWrap"); if(!wrap) return; if(document.body.classList.contains("lock")){ wrap.style.height=""; return; }
+  const top=wrap.getBoundingClientRect().top, room=window.innerHeight-Math.max(0,top)-16; wrap.style.height=Math.round(Math.max(420,Math.min(room,window.innerHeight*0.9)))+"px"; }
+/* 처음 시점: 보이는 굴 전체가 창을 꽉 채우도록 거리를 잰다 */
+function uwFitCam(st,D,aspect){ const xs=D.nodes.map(n=>n.x), ys=D.nodes.map(n=>n.y), zs=D.nodes.map(n=>n.z);
+  const cx=(Math.min(...xs)+Math.max(...xs))/2, cy=(Math.min(...ys)+Math.max(...ys))/2, zmin=Math.min(...zs), zmax=Math.max(...zs);
+  const c=uwV(cx,cy,(zmin+zmax)/2); st.tx=c.x; st.ty=c.y; st.tz=c.z;
+  const span=Math.hypot(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)), dep=(zmax-zmin)*UW_DY, tv=Math.tan(20*Math.PI/180), th=tv*aspect;
+  const dh=(span*0.5)/th, dv=0.5*(span*0.62*Math.sin(st.pitch)+dep*Math.cos(st.pitch))/tv; st.dist=Math.max(240,Math.min(3000,Math.max(dh,dv)*1.12)); }
 function uw3dBuild(mode,key){
+  uwFitHeight();
   const wrap=$("uwWrap"), W=wrap.clientWidth||800, H=wrap.clientHeight||560, D=uwData();
   let renderer; try{ renderer=new THREE.WebGLRenderer({antialias:true}); }catch(e){ uwSetMode("plan"); return; }
   renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1)); renderer.setSize(W,H); wrap.insertBefore(renderer.domElement,wrap.firstChild);
   const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(40,W/H,1,6000);
-  const st=Object.assign({},UW_CAM0);
+  const st=Object.assign({},UW_CAM0); if(D.nodes.length) uwFitCam(st,D,W/H); UW3_HOME=Object.assign({},st);
   const labels=[];
   UW3={renderer,scene,camera,st,labels,key,raf:0,mode};
   /* 땅 위 카를렌 — 반투명 판 */
@@ -13593,9 +13604,11 @@ function uw3dBuild(mode,key){
   uwBuildBlock(scene,D,labels);
   D.nodes.forEach(n=>{ if(n.group) return; const p=uwV(n.x,n.y,n.z); p.y+=24; labels.push({p,t:n.name+"  "+n.z+"m"}); const w=uwWho(n.id); if(w.length) labels.push({p:p.clone(),t:w.join(" · "),c:"who"}); });
   { const p=uwV(1013,560,-5); p.y+=24; labels.push({p,t:"땅 밑 길"}); }
+  labels.sort((a,b)=>(a.c==="dim"?2:a.c==="who"?1:0)-(b.c==="dim"?2:b.c==="who"?1:0));
   const lab=$("uwLabels"); lab.innerHTML=""; labels.forEach(L=>{ L.el=document.createElement("span"); if(L.c) L.el.className=L.c; L.el.textContent=L.t; lab.appendChild(L.el); });
   uwControls(wrap);
-  UW3.onResize=()=>{ if(!UW3) return; const w=wrap.clientWidth,h=wrap.clientHeight; if(!w||!h) return; renderer.setSize(w,h); camera.aspect=w/h; camera.updateProjectionMatrix(); };
+  UW3.onResize=()=>{ if(!UW3) return; uwFitHeight(); const w=wrap.clientWidth,h=wrap.clientHeight; if(!w||!h) return; renderer.setSize(w,h); camera.aspect=w/h; camera.updateProjectionMatrix();
+    if(!UW3.touched&&D.nodes.length){ uwFitCam(UW3.st,D,w/h); UW3_HOME=Object.assign({},UW3.st); } };
   window.addEventListener("resize",UW3.onResize);
   /* 숨은 탭에서 만들어졌거나 크게 보기로 바뀌면 창 크기가 달라진다 — 따라간다 */
   try{ UW3.ro=new ResizeObserver(()=>UW3&&UW3.onResize()); UW3.ro.observe(wrap); }catch{}
@@ -13605,8 +13618,12 @@ function uw3dBuild(mode,key){
     if(UW3.tick) UW3.tick(t);
     renderer.render(scene,camera);
     const cw=renderer.domElement.clientWidth, ch=renderer.domElement.clientHeight;
+    const placed=[];
     labels.forEach(L=>{ v.copy(L.p).project(camera); if(v.z>1||v.x<-1.2||v.x>1.2||v.y<-1.2||v.y>1.2){ L.el.style.display="none"; return; }
-      L.el.style.display=""; L.el.style.left=((v.x+1)/2*cw).toFixed(1)+"px"; L.el.style.top=((1-v.y)/2*ch).toFixed(1)+"px"; });
+      const x=(v.x+1)/2*cw, y=(1-v.y)/2*ch; if(!L.w){ L.el.style.display=""; L.w=L.el.offsetWidth||60; L.h=L.el.offsetHeight||14; }
+      const oy=L.c==="who"?L.h*0.4:-L.h*1.3, r=[x-L.w/2,y+oy,x+L.w/2,y+oy+L.h];
+      if(placed.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1])){ L.el.style.display="none"; return; }
+      placed.push(r); L.el.style.display=""; L.el.style.left=x.toFixed(1)+"px"; L.el.style.top=y.toFixed(1)+"px"; });
   };
   UW3.raf=requestAnimationFrame(loop);
 }
@@ -13615,14 +13632,14 @@ function uwControls(wrap){
   const pts=new Map(); let last=null;
   const pan=(dx,dy)=>{ const s=UW3.st, k=s.dist/900; s.tx+=(-dx*Math.cos(s.yaw)-dy*Math.sin(s.yaw))*k; s.tz+=(dx*Math.sin(s.yaw)-dy*Math.cos(s.yaw))*k; };
   wrap.addEventListener("contextmenu",e=>e.preventDefault());
-  wrap.addEventListener("pointerdown",e=>{ if(!UW3) return; wrap.setPointerCapture(e.pointerId); pts.set(e.pointerId,{x:e.clientX,y:e.clientY,b:e.button}); last=null; });
+  wrap.addEventListener("pointerdown",e=>{ if(!UW3) return; UW3.touched=true; wrap.setPointerCapture(e.pointerId); pts.set(e.pointerId,{x:e.clientX,y:e.clientY,b:e.button}); last=null; });
   wrap.addEventListener("pointermove",e=>{ if(!UW3||!pts.has(e.pointerId)) return; const p=pts.get(e.pointerId), dx=e.clientX-p.x, dy=e.clientY-p.y; const s=UW3.st;
     if(pts.size===1){ if(p.b===2||e.shiftKey) pan(dx,dy); else { s.yaw-=dx*0.006; s.pitch=Math.max(0.08,Math.min(1.5,s.pitch+dy*0.005)); } }
     else if(pts.size===2){ p.x=e.clientX; p.y=e.clientY; const a=[...pts.values()], d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y), cx=(a[0].x+a[1].x)/2, cy=(a[0].y+a[1].y)/2;
       if(last){ s.dist=Math.max(180,Math.min(3200,s.dist*last.d/d)); pan(cx-last.cx,cy-last.cy); } last={d,cx,cy}; return; }
     p.x=e.clientX; p.y=e.clientY; });
   const up=e=>{ pts.delete(e.pointerId); last=null; }; wrap.addEventListener("pointerup",up); wrap.addEventListener("pointercancel",up);
-  wrap.addEventListener("wheel",e=>{ if(!UW3) return; e.preventDefault(); UW3.st.dist=Math.max(180,Math.min(3200,UW3.st.dist*Math.exp(e.deltaY*0.0012))); },{passive:false});
+  wrap.addEventListener("wheel",e=>{ if(!UW3) return; UW3.touched=true; e.preventDefault(); UW3.st.dist=Math.max(180,Math.min(3200,UW3.st.dist*Math.exp(e.deltaY*0.0012))); },{passive:false});
 }
 
 /* ---- 3D 블록 동굴 ---- */
@@ -13696,7 +13713,6 @@ function uwBuildBlock(scene,D,labels){
   const lk=D.byId.uw_lake; if(lk){ const fall=new THREE.Mesh(new THREE.BoxGeometry(6,lk.z*-UW_DY,6),new THREE.MeshBasicMaterial({color:0x7cc4f0,transparent:true,opacity:.55})); const p=uwV(lk.x+(lk.rx||lk.r)*0.7,lk.y,lk.z); fall.position.set(p.x,p.y/2,p.z); scene.add(fall); }
   const pt=uwProps(scene,D,"block");
   UW3.tick=t=>{ lights.forEach(o=>{ const k=0.85+0.15*Math.sin(t*0.008+o.ph)+0.08*Math.sin(t*0.021+o.ph*2); o.L.intensity=1.5*k; o.f.scale.setScalar(0.9+0.2*k); }); pt(t); };
-  UW3.st.dist=900; UW3.st.pitch=0.6;
 }
 /* ---- 땅 밑 소품·인물 (아기자기한 맛) — 3D 동굴이 쓴다 ----
    설정에 있는 것만 둔다: 훔친 짐(땅 밑 길), 코볼드 무리와 삽·쇠지레(거점), 갈림목 표지,
@@ -13830,7 +13846,7 @@ function setWorldView(v){
   try{ localStorage.setItem("berix_wview",v); }catch{}
 }
 document.querySelectorAll("[data-wview]").forEach(b=>b.onclick=()=>setWorldView(b.dataset.wview));
-$("rFit").onclick=()=>{ if(UW3&&wView==="under"){ Object.assign(UW3.st,UW_CAM0,UW3.mode==="block"?{dist:900,pitch:0.6}:{}); return; } rgHome(); rgFit(); };
+$("rFit").onclick=()=>{ if(UW3&&wView==="under"){ Object.assign(UW3.st,UW3_HOME||UW_CAM0); return; } rgHome(); rgFit(); };
 window.addEventListener("resize",()=>setTimeout(rgFit,160));
 
 /* ---------- 시작 ---------- */
