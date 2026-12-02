@@ -552,8 +552,7 @@ summary>span:first-child>em{font-style:normal;overflow:hidden;text-overflow:elli
       </div>
       <div class="tools u-only">
         <button data-uwmode="plan" class="on">평면</button>
-        <button data-uwmode="glow">3D 빛나는 굴</button>
-        <button data-uwmode="block">3D 블록 동굴</button>
+        <button data-uwmode="block">3D 동굴</button>
       </div>
       <div class="wrap" id="rWrap"><svg id="rSvg" viewBox="0 0 2300 1400"></svg></div>
       <div class="wrap" id="uwWrap"><div id="uwLabels"></div><div id="uwHelp">끌기: 돌리기 · 두 손가락/오른쪽 끌기: 옮기기 · 휠/벌리기: 확대</div></div>
@@ -10070,7 +10069,7 @@ function renderTension(){
   }
   box.innerHTML=h;
 }
-const HB_VERSION="v2.92";
+const HB_VERSION="v2.93";
 function header(){
   $("hTitle").textContent=S.pc.name+" · 핸드북";
   $("hMeta").textContent=`${S.session}회차 · ${S.arc} · 현재 위치 ${S.place} · ${S.checkpoint} · 핸드북 ${HB_VERSION}`;
@@ -13497,7 +13496,7 @@ function rgFit(){
    좌표: x 동쪽, y 남쪽(시내 지도와 같음), z 깊이(m). known:false는 그리지 않는다. */
 const UW_HOME={x:300,y:300,w:960,h:850,cy:770,minH:800};
 RG_HINT.under="굴이나 방을 누르면 설명이 나옵니다. 색이 깊이입니다 — 노랑 −5m 안팎(가게 줄 밑) · 주황 −10m · 분홍 −15m(검은 물) · 보라 그 아래. 위에 비치는 것은 땅 위 카를렌입니다.";
-let uwMode="plan"; try{ const m=localStorage.getItem("berix_uwmode"); if(m==="glow"||m==="block") uwMode=m; }catch{}
+let uwMode="plan"; try{ const m=localStorage.getItem("berix_uwmode"); if(m==="block"||m==="glow") uwMode="block"; }catch{}
 const UW_STOPS=[[-3,[242,214,122]],[-5,[242,210,122]],[-10,[224,138,74]],[-15,[194,80,122]],[-22,[122,92,200]],[-40,[80,70,160]]];
 function uwRGB(z){ if(z>=UW_STOPS[0][0]) return UW_STOPS[0][1];
   for(let i=1;i<UW_STOPS.length;i++){ const [z1,c1]=UW_STOPS[i-1],[z2,c2]=UW_STOPS[i]; if(z>=z2){ const t=(z1-z)/(z1-z2); return c1.map((v,k)=>Math.round(v+(c2[k]-v)*t)); } }
@@ -13516,7 +13515,6 @@ function uwLinkInfo(l,D){ const a=D.byId[l.a],b=D.byId[l.b];
 let uwFetching=false;
 function uwEnsure(){ if(S&&S.underworld) return true; if(uwFetching) return false; uwFetching=true;
   fetchJSON("underworld.json",true).then(o=>{ uwFetching=false; if(o&&o.underworld){ S.underworld=o.underworld; try{ save(); }catch{} if(wView==="under") renderRegion(); } }).catch(()=>{ uwFetching=false; }); return false; }
-const UW_ICON={uw_wetoar:"🛢",uw_shop:"📦",uw_mid:"🪜",uw_salt:"🧂",uw_den:"🔥",uw_dryw:"⛰",uw_fork:"🪧",uw_shroom:"🍄",uw_lake:"💧",uw_breach:"⛏",uw_redearth:"🦎",uw_pit:"⛓",uw_deep:"🐟"};
 /* ---- 평면 ---- */
 function drawUnder(svg){
   uwEnsure(); const D=uwData();
@@ -13552,7 +13550,6 @@ function drawUnder(svg){
     else{ grp.appendChild(el("circle",{cx:n.x,cy:n.y,r:n.r*1.7,fill:c,opacity:.14}));
       grp.appendChild(el("circle",{cx:n.x,cy:n.y,r:n.r,fill:n.kind==="unknown"?"#05060a":c,stroke:n.kind==="unknown"?c:"#05060a","stroke-width":n.kind==="unknown"?3:2.5,"stroke-dasharray":n.kind==="unknown"?"4 4":"",opacity:.95})); }
     if(n.kind==="pit"){ grp.appendChild(el("circle",{cx:n.x,cy:n.y,r:n.r*.45,fill:"#2b6f9e"})); }
-    const ic=UW_ICON[n.id]; if(ic) rgText(grp,n.x,n.y,ic,"rgi","middle",0,0.36);
     if(n.group) return;
     const left=n.x<700||n.id==="uw_fork"||n.id==="uw_breach"||n.id==="uw_shroom";
     rgText(grp,n.x+(left?-1:1)*(n.r+8),n.y,n.name,"rgu",left?"end":"start",0,0.35);
@@ -13567,13 +13564,13 @@ function drawUnder(svg){
 /* ---- 3D 공통 ---- */
 let UW3=null; const UW_CAM0={yaw:-0.62,pitch:0.4,dist:980,tx:60,ty:-120,tz:110};
 function uw3dStop(){ if(!UW3) return; cancelAnimationFrame(UW3.raf); try{ UW3.renderer.dispose(); UW3.scene.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material){ [].concat(o.material).forEach(m=>{ if(m.map) m.map.dispose(); m.dispose(); }); } }); }catch{}
-  UW3.renderer.domElement.remove(); $("uwLabels").innerHTML=""; window.removeEventListener("resize",UW3.onResize); UW3=null; }
+  UW3.renderer.domElement.remove(); $("uwLabels").innerHTML=""; window.removeEventListener("resize",UW3.onResize); try{ UW3.ro&&UW3.ro.disconnect(); }catch{} UW3=null; }
 function uw3dRender(){
   if(wView!=="under"||uwMode==="plan") return;
   if(!uwEnsure()) return;
   btNeedThree(ok=>{ if(!ok){ $("wInfo").innerHTML="이 기기에서는 3D를 띄우지 못해 평면으로 보입니다."; uwSetMode("plan"); return; }
     const key=uwMode+"|"+JSON.stringify(S.underworld||{}).length+"|"+JSON.stringify((S.npcs||[]).map(c=>c.room)).length;
-    if(UW3&&UW3.key===key) return; uw3dStop(); uw3dBuild(uwMode,key); });
+    if(UW3&&UW3.key===key&&UW3.renderer.domElement.isConnected) return; uw3dStop(); uw3dBuild(uwMode,key); });
 }
 const UW_DY=12;                       /* 깊이 1m = 7칸(가로 축척보다 크게 — 깊이가 보이게) */
 const uwV=(x,y,z)=>new THREE.Vector3(x-860,z*UW_DY,y-760);
@@ -13590,16 +13587,18 @@ function uw3dBuild(mode,key){
   UW3={renderer,scene,camera,st,labels,key,raf:0,mode};
   /* 땅 위 카를렌 — 반투명 판 */
   const tex=new THREE.TextureLoader().load("./assets/karlen_city5.jpg");
-  const plane=new THREE.Mesh(new THREE.PlaneGeometry(1480,987),new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:mode==="glow"?0.13:0.06,depthWrite:false,side:THREE.DoubleSide}));
-  plane.renderOrder=-1; plane.rotation.x=-Math.PI/2; plane.position.copy(uwV(20+740,16+493.5,0)); plane.position.y=mode==="glow"?6:12; scene.add(plane);
+  const plane=new THREE.Mesh(new THREE.PlaneGeometry(1480,987),new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:0.06,depthWrite:false,side:THREE.DoubleSide}));
+  plane.renderOrder=-1; plane.rotation.x=-Math.PI/2; plane.position.copy(uwV(20+740,16+493.5,0)); plane.position.y=12; scene.add(plane);
   CITY_FEATS.filter(f=>f[5]==="shop"||f[5]==="own").forEach(f=>{ const p=uwV(f[0]+f[2]/2,f[1]+f[3]/2,0); p.y+=14; if(/물약 가게|소금꽃|젖은 노/.test(f[4])) labels.push({p,t:"▲ "+f[4].replace("★ ",""),c:"dim"}); });
-  (mode==="glow"?uwBuildGlow:uwBuildBlock)(scene,D,labels);
-  D.nodes.forEach(n=>{ if(n.group) return; const p=uwV(n.x,n.y,n.z); p.y+=mode==="glow"?n.r*0.5+8:24; labels.push({p,t:n.name+"  "+n.z+"m"}); const w=uwWho(n.id); if(w.length) labels.push({p:p.clone(),t:w.join(" · "),c:"who"}); });
-  { const p=uwV(1013,560,-5); p.y+=mode==="glow"?14:24; labels.push({p,t:"땅 밑 길"}); }
+  uwBuildBlock(scene,D,labels);
+  D.nodes.forEach(n=>{ if(n.group) return; const p=uwV(n.x,n.y,n.z); p.y+=24; labels.push({p,t:n.name+"  "+n.z+"m"}); const w=uwWho(n.id); if(w.length) labels.push({p:p.clone(),t:w.join(" · "),c:"who"}); });
+  { const p=uwV(1013,560,-5); p.y+=24; labels.push({p,t:"땅 밑 길"}); }
   const lab=$("uwLabels"); lab.innerHTML=""; labels.forEach(L=>{ L.el=document.createElement("span"); if(L.c) L.el.className=L.c; L.el.textContent=L.t; lab.appendChild(L.el); });
   uwControls(wrap);
   UW3.onResize=()=>{ if(!UW3) return; const w=wrap.clientWidth,h=wrap.clientHeight; if(!w||!h) return; renderer.setSize(w,h); camera.aspect=w/h; camera.updateProjectionMatrix(); };
   window.addEventListener("resize",UW3.onResize);
+  /* 숨은 탭에서 만들어졌거나 크게 보기로 바뀌면 창 크기가 달라진다 — 따라간다 */
+  try{ UW3.ro=new ResizeObserver(()=>UW3&&UW3.onResize()); UW3.ro.observe(wrap); }catch{}
   const v=new THREE.Vector3();
   const loop=t=>{ if(!UW3) return; UW3.raf=requestAnimationFrame(loop);
     const s=UW3.st; camera.position.set(s.tx+s.dist*Math.cos(s.pitch)*Math.sin(s.yaw), s.ty+s.dist*Math.sin(s.pitch), s.tz+s.dist*Math.cos(s.pitch)*Math.cos(s.yaw)); camera.lookAt(s.tx,s.ty,s.tz);
@@ -13626,39 +13625,6 @@ function uwControls(wrap){
   wrap.addEventListener("wheel",e=>{ if(!UW3) return; e.preventDefault(); UW3.st.dist=Math.max(180,Math.min(3200,UW3.st.dist*Math.exp(e.deltaY*0.0012))); },{passive:false});
 }
 
-/* ---- 3D 빛나는 굴 ---- */
-function uwBuildGlow(scene,D,labels){
-  scene.background=new THREE.Color(0x030308); scene.fog=new THREE.Fog(0x030308,1400,3600);
-  const R={dry:13,walk:6,stream:5,shore:5,crawl:2.6,dug:3,blocked:3,water:3};
-  const colAt=y=>{ const c=uwRGB(y/UW_DY); return [c[0]/255,c[1]/255,c[2]/255]; };
-  D.links.forEach(l=>{
-    const curve=new THREE.CatmullRomCurve3(uwPath(l,D)), r=R[l.kind]||4, segs=Math.max(24,Math.round(curve.getLength()/6));
-    const geo=new THREE.TubeGeometry(curve,segs,r,10,false), pos=geo.attributes.position, cols=new Float32Array(pos.count*3);
-    for(let i=0;i<pos.count;i++){ const c=l.kind==="blocked"?[.45,.43,.4]:colAt(pos.getY(i)); if(l.kind==="stream"||l.kind==="shore"){ c[0]*=.55; c[1]=c[1]*.7+.22; c[2]=c[2]*.5+.45; } cols.set(c,i*3); }
-    geo.setAttribute("color",new THREE.BufferAttribute(cols,3));
-    scene.add(new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:l.kind==="dry"?.55:(l.kind==="crawl"||l.kind==="dug")?.7:.9})));
-    if(l.kind!=="blocked"){ const g2=new THREE.TubeGeometry(curve,segs,r*2.6,8,false); g2.setAttribute("color",new THREE.BufferAttribute(new Float32Array(g2.attributes.position.count*3).map((_,i)=>colAt(g2.attributes.position.getY(Math.floor(i/3)))[i%3]),3));
-      scene.add(new THREE.Mesh(g2,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.12,blending:THREE.AdditiveBlending,depthWrite:false}))); }
-  });
-  D.nodes.forEach(n=>{
-    const p=uwV(n.x,n.y,n.z), c=new THREE.Color(...colAt(p.y));
-    if(n.kind==="lake"){ const m=new THREE.Mesh(new THREE.CylinderGeometry(1,1,4,40),new THREE.MeshBasicMaterial({color:0x2f8ed0,transparent:true,opacity:.85}));
-      m.scale.set(n.rx||n.r,1,n.ry||n.r); m.position.copy(p); scene.add(m);
-      const h=m.clone(); h.material=new THREE.MeshBasicMaterial({color:0x2f8ed0,transparent:true,opacity:.15,blending:THREE.AdditiveBlending,depthWrite:false}); h.scale.multiplyScalar(1.5); scene.add(h); }
-    else{ const m=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,32),new THREE.MeshBasicMaterial({color:n.kind==="unknown"?0x2a2440:c,transparent:true,opacity:n.kind==="unknown"?.6:.55}));
-      m.scale.set(n.r*.95,2,n.r*.95); m.position.copy(p).add(new THREE.Vector3(0,-1,0)); scene.add(m);
-      const h=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.14,blending:THREE.AdditiveBlending,depthWrite:false}));
-      h.scale.set(n.r*1.8,n.r*1.1,n.r*1.8); h.position.copy(p); scene.add(h); }
-    /* 땅 위까지 가는 실 — 어디 밑인지 보이게 */
-    const g=new THREE.BufferGeometry().setFromPoints([p,new THREE.Vector3(p.x,6,p.z)]);
-    scene.add(new THREE.Line(g,new THREE.LineBasicMaterial({color:c,transparent:true,opacity:.22})));
-  });
-  /* 깊이 눈금 판 */
-  [-5,-10,-15,-20].forEach(z=>{ const gh=new THREE.GridHelper(1300,26,0x2a2a40,0x16162a); gh.position.set(0,z*UW_DY,40); gh.material.transparent=true; gh.material.opacity=.35; scene.add(gh);
-    labels.push({p:new THREE.Vector3(-650,z*UW_DY,-560),t:z+"m",c:"dim"}); });
-  UW3.tick=uwProps(scene,D,"glow");
-}
-
 /* ---- 3D 블록 동굴 ---- */
 function uwTex(hex,seed,spots){
   const c=document.createElement("canvas"); c.width=c.height=16; const g=c.getContext("2d"), R=rgRand(seed), base=new THREE.Color(hex);
@@ -13667,35 +13633,44 @@ function uwTex(hex,seed,spots){
   const t=new THREE.CanvasTexture(c); t.magFilter=THREE.NearestFilter; t.minFilter=THREE.NearestFilter; return t; }
 function uwBuildBlock(scene,D,labels){
   scene.background=new THREE.Color(0x0c0a08); scene.fog=new THREE.Fog(0x0c0a08,1500,3800);
-  scene.add(new THREE.AmbientLight(0x8a7f70,0.55)); const sun=new THREE.DirectionalLight(0xbfc8ff,0.35); sun.position.set(-300,800,200); scene.add(sun);
-  const V=8, grid=new Map(), air=new Set(), K=(i,j,k)=>i+","+j+","+k, R=rgRand(64);
+  scene.add(new THREE.AmbientLight(0x8a7f70,0.62)); scene.add(new THREE.HemisphereLight(0xcfd6ff,0x3a2a1a,0.35)); const sun=new THREE.DirectionalLight(0xbfc8ff,0.35); sun.position.set(-300,800,200); scene.add(sun);
+  const V=8, grid=new Map(), K=(i,j,k)=>i+","+j+","+k, R=rgRand(64);
   const region=(x,y,z)=>{ const near=id=>{ const n=D.byId[id]; return n&&Math.hypot(n.x-x,n.y-y)<n.r+40; };
     if(near("uw_redearth")||near("uw_pit")||(y>900&&x<1000)) return "clay";
     if(near("uw_shroom")) return "moss"; if(z<=-12) return "deep"; if(z>=-6&&x>990) return "dirt"; return "stone"; };
-  /* 방 자리에는 지나가는 굴의 바닥·벽을 깔지 않는다 — 방 바닥 높이 하나로 */
-  const discs=D.nodes.filter(n=>n.kind!=="unknown"&&n.kind!=="lake").map(n=>({i:n.x/V,j:n.y/V,r:Math.max(3,Math.round(n.r/V*2))+0.6}));
-  const inDisc=(i,j)=>discs.some(c=>Math.hypot(i-c.i,j-c.j)<=c.r);
-  const carve=(x,y,z,w,h,kind)=>{ const ci=Math.round(x/V), cj=Math.round(y/V), fk=Math.round(z*UW_DY/V)-1;
+  /* 2026-12-02 개편: 칸(열)마다 바닥 높이를 하나만 둔다 — 비탈에서 바닥이 겹겹이 쌓여 굴이 막힌 덩어리처럼 보이던 것을 없앤다.
+     가장 가까운 굴 줄기(또는 방)의 높이를 그 칸의 바닥으로 삼고, 그 위는 비워 둔다. 벽은 바닥보다 한두 칸만 높게. */
+  const cols=new Map(), walls=new Map(), CK=(i,j)=>i+","+j;
+  const consider=(m,i,j,o)=>{ const k=CK(i,j), e=m.get(k); if(!e||o.prio>e.prio||(o.prio===e.prio&&o.d<e.d)) m.set(k,o); };
+  const carve=(x,y,z,w,h,kind,prio)=>{ const ci=Math.round(x/V), cj=Math.round(y/V), fk=Math.round(z*UW_DY/V)-1, reg=region(x,y,z);
     for(let di=-w-2;di<=w+2;di++) for(let dj=-w-2;dj<=w+2;dj++){ const d=Math.hypot(di,dj), i=ci+di, j=cj+dj;
-      if(kind!=="room"&&kind!=="lake"&&inDisc(i,j)) continue;
-      if(d<=w+0.3){ for(let k=fk+1;k<=fk+h;k++) air.add(K(i,j,k)); const key=K(i,j,fk);
-        const water=(kind==="stream"&&d<=Math.max(0,w-1.2))||kind==="lake";
-        if(!grid.has(key)||water) grid.set(key,water?"water":region(x,y,z));
-        if(water&&!grid.has(K(i,j,fk-1))) grid.set(K(i,j,fk-1),region(x,y,z));
-        if(kind==="blocked"){ for(let k=fk+1;k<=fk+h;k++) grid.set(K(i,j,k),"gravel"); } }
-      else if(d<=w+1.8){ const top=fk+h+Math.floor(R()*1.6); for(let k=fk;k<=top;k++) if(!grid.has(K(i,j,k))) grid.set(K(i,j,k),"wall:"+region(x,y,z)); } } };
-  const WH={dry:[3,4],walk:[2,3],stream:[2,3],shore:[2,3],crawl:[1,1],dug:[1,1],blocked:[1,2]};
+      if(d<=w+0.3) consider(cols,i,j,{fk,d,w,h,kind,reg,prio});
+      else if(d<=w+1.8) consider(walls,i,j,{fk,d,w,h,kind,reg,prio}); } };
+  const WH={dry:[3,4],walk:[2,3],stream:[2,3],shore:[2,3],crawl:[1,2],dug:[1,2],blocked:[1,2]};
   D.links.forEach(l=>{ const curve=new THREE.CatmullRomCurve3(uwPath(l,D)), n=Math.ceil(curve.getLength()/3), [w,h]=WH[l.kind]||[1,2];
-    for(let s=0;s<=n;s++){ const p=curve.getPoint(s/n); carve(p.x+860,p.z+760,p.y/UW_DY,w,h,l.kind); } });
+    for(let s=0;s<=n;s++){ const p=curve.getPoint(s/n); carve(p.x+860,p.z+760,p.y/UW_DY,w,h,l.kind,1); } });
   D.nodes.forEach(n=>{ const rr=Math.max(3,Math.round(n.r/V*2));
-    if(n.kind==="lake"){ const rx=(n.rx||n.r)/V, ry=(n.ry||n.r)/V; for(let a=-rx;a<=rx;a+=0.5) for(let b=-ry;b<=ry;b+=0.5){ if((a*a)/(rx*rx)+(b*b)/(ry*ry)<=1) carve(n.x+a*V,n.y+b*V,n.z,0,3,"lake"); } }
-    else if(n.kind!=="unknown") carve(n.x,n.y,n.z,rr,n.kind==="cellar"?2:3,"room"); });
-  air.forEach(k=>{ const t=grid.get(k); if(t&&t.startsWith("wall:")) grid.delete(k); });
-  const TX={stone:["#7b7b7b",1],deep:["#4b4c57",2],dirt:["#6e5137",3],clay:["#9a4a33",4,"#c2694a"],moss:["#4f6a38",5,"#7a9a4c"],gravel:["#8a8580",6],water:["#2f6fb0",7]};
-  const groups={}; grid.forEach((t,k)=>{ const tt=t.replace("wall:",""); (groups[tt]=groups[tt]||[]).push(k); });
+    if(n.kind==="lake"){ const rx=(n.rx||n.r)/V, ry=(n.ry||n.r)/V; for(let a=-rx;a<=rx;a+=0.5) for(let b=-ry;b<=ry;b+=0.5){ if((a*a)/(rx*rx)+(b*b)/(ry*ry)<=1) carve(n.x+a*V,n.y+b*V,n.z,0,3,"lake",3); } }
+    else if(n.kind!=="unknown") carve(n.x,n.y,n.z,rr,n.kind==="cellar"?2:3,"room",2); });
+  const floorAt=(i,j)=>{ const c=cols.get(CK(i,j)); return c?c.fk:null; };
+  const deco=[];   /* 바닥 위 잔돌·이끼·빛버섯 자리 */
+  cols.forEach((c,k)=>{ const [i,j]=k.split(",").map(Number);
+    let lo=c.fk; [[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{ const f=floorAt(i+a,j+b); if(f!=null&&f<lo) lo=f; });
+    const lake=c.kind==="lake", stream=c.kind==="stream"&&c.d<=Math.max(0,c.w-1.2), path=(c.kind==="walk"||c.kind==="dry"||c.kind==="dug"||c.kind==="crawl")&&c.d<=c.w-0.8;
+    const top=lake||stream?"water":c.kind==="blocked"?"gravel":path?(c.reg==="clay"?"clay":"path"):c.reg;
+    grid.set(K(i,j,c.fk),top);
+    for(let kk=c.fk-1;kk>=Math.min(c.fk-2,lo-1);kk--) grid.set(K(i,j,kk),c.reg==="clay"?"clay":c.fk<=-13?"deep":"stone");
+    if(c.kind==="blocked") for(let kk=c.fk+1;kk<=c.fk+c.h;kk++) grid.set(K(i,j,kk),"gravel");
+    else if(!lake&&!stream&&R()<0.07) deco.push({i,j,fk:c.fk,reg:c.reg}); });
+  walls.forEach((w,k)=>{ if(cols.has(k)) return; const [i,j]=k.split(",").map(Number);
+    const hi=w.fk+Math.min(w.h,2)+(R()<0.35?1:0);
+    for(let kk=w.fk-2;kk<=hi;kk++){ let t=w.reg; if((t==="stone"||t==="deep")&&kk>w.fk){ const r=R(); if(r<0.05) t="coal"; else if(r<0.075) t="iron"; else if(r<0.09&&w.fk<=-13) t="glim"; } grid.set(K(i,j,kk),t); } });
+  const TX={stone:["#6f6f72",1],deep:["#45464f",2],dirt:["#6e5137",3],clay:["#94452f",4,"#c2694a"],moss:["#4f6a38",5,"#7a9a4c"],gravel:["#8a8580",6],water:["#2f6fb0",7],
+    path:["#a08a68",8,"#7d6a4e"],coal:["#6f6f72",9,"#1c1c1c"],iron:["#6f6f72",10,"#d8a987"],glim:["#45464f",12,"#6fe0d0"]};
+  const groups={}; grid.forEach((t,k)=>{ (groups[t]=groups[t]||[]).push(k); });
   const box=new THREE.BoxGeometry(V,V,V), m4=new THREE.Matrix4();
   Object.entries(groups).forEach(([t,keys])=>{ const [hex,seed,spot]=TX[t]||TX.stone;
-    const mat=t==="water"?new THREE.MeshLambertMaterial({map:uwTex(hex,seed),transparent:true,opacity:.78}):new THREE.MeshLambertMaterial({map:uwTex(hex,seed,spot)});
+    const mat=t==="water"?new THREE.MeshLambertMaterial({map:uwTex(hex,seed),transparent:true,opacity:.78}):new THREE.MeshLambertMaterial({map:uwTex(hex,seed,spot),emissive:t==="glim"?0x0e3a36:0});
     const im=new THREE.InstancedMesh(box,mat,keys.length);
     keys.forEach((k,idx)=>{ const [i,j,kk]=k.split(",").map(Number); m4.makeTranslation(i*V-860,kk*V+V/2,j*V-760); im.setMatrixAt(idx,m4); });
     scene.add(im); });
@@ -13704,9 +13679,16 @@ function uwBuildBlock(scene,D,labels){
   const torch=(x,y,z)=>{ const fk=Math.round(z*UW_DY/V)-1, base=new THREE.Vector3(x-860,(fk+1)*V,y-760);
     const st=new THREE.Mesh(new THREE.BoxGeometry(1.6,7,1.6),wood); st.position.copy(base).add(new THREE.Vector3(0,3.5,0)); scene.add(st);
     const f=new THREE.Mesh(new THREE.BoxGeometry(2.6,2.6,2.6),flameM); f.position.copy(base).add(new THREE.Vector3(0,8,0)); scene.add(f);
-    if(lights.length<14){ const L=new THREE.PointLight(0xffa64d,1.5,150,1.6); L.position.copy(f.position).add(new THREE.Vector3(0,4,0)); scene.add(L); lights.push({L,f,ph:R()*6}); } };
+    if(lights.length<24){ const L=new THREE.PointLight(0xffa64d,1.5,150,1.6); L.position.copy(f.position).add(new THREE.Vector3(0,4,0)); scene.add(L); lights.push({L,f,ph:R()*6}); } };
   D.nodes.forEach(n=>{ if(n.kind==="unknown"||n.kind==="lake") return; torch(n.x+n.r*0.35,n.y-n.r*0.2,n.z); });
-  D.links.filter(l=>l.kind==="dry"||l.kind==="walk").forEach(l=>{ const c=new THREE.CatmullRomCurve3(uwPath(l,D)); const len=c.getLength(); for(let s=90;s<len-40;s+=130){ const p=c.getPoint(s/len); torch(p.x+860+6,p.z+760,p.y/UW_DY); } });
+  D.links.filter(l=>l.kind!=="blocked").forEach(l=>{ const c=new THREE.CatmullRomCurve3(uwPath(l,D)); const len=c.getLength(), w=(WH[l.kind]||[1])[0]*V;
+    for(let s=60;s<len-30;s+=(l.kind==="dry"?120:95)){ const p=c.getPoint(s/len), t=c.getTangent(s/len); torch(p.x+860-t.z*(w-2),p.z+760+t.x*(w-2),p.y/UW_DY); } });
+  /* 바닥 잔돌 · 이끼 · 빛버섯 */
+  const pebM=new THREE.MeshLambertMaterial({map:uwTex("#5a5a5e",41)}), mosM=new THREE.MeshLambertMaterial({map:uwTex("#5f7a3e",42,"#86a456")}), glM=new THREE.MeshLambertMaterial({color:0x7af0d8,emissive:0x2a8a7a});
+  deco.forEach(o=>{ const x=o.i*V-860+(R()-0.5)*5, z=o.j*V-760+(R()-0.5)*5, y=(o.fk+1)*V, r=R();
+    if(r<0.45){ const b=new THREE.Mesh(new THREE.BoxGeometry(1.6+R()*2,1+R()*1.4,1.6+R()*2),pebM); b.position.set(x,y+0.6,z); b.rotation.y=R()*3; scene.add(b); }
+    else if(r<0.75&&o.reg!=="clay"){ const b=new THREE.Mesh(new THREE.BoxGeometry(V*0.9,0.5,V*0.9),mosM); b.position.set(x,y+0.25,z); scene.add(b); }
+    else if(o.fk<=-9){ for(let q=0;q<3;q++){ const st=new THREE.Mesh(new THREE.BoxGeometry(0.7,1.6+R()*1.5,0.7),pebM); st.position.set(x+(R()-0.5)*4,y+1,z+(R()-0.5)*4); scene.add(st); const cp=new THREE.Mesh(new THREE.BoxGeometry(1.8,0.7,1.8),glM); cp.position.set(st.position.x,y+2.4,st.position.z); scene.add(cp); } } });
   /* 물 구덩이 방 — 기둥 넷과 무너진 바위 */
   const pit=D.byId.uw_pit; if(pit){ const fk=Math.round(pit.z*UW_DY/V)-1; for(let i=0;i<4;i++){ const pp=new THREE.Mesh(new THREE.BoxGeometry(2.4,14,2.4),wood); pp.position.set(pit.x-860-12+i*8,(fk+1)*V+7,pit.y-760-10); scene.add(pp); }
     const rock=new THREE.MeshLambertMaterial({map:uwTex("#5d5a55",31)}); for(let i=0;i<6;i++){ const b=new THREE.Mesh(new THREE.BoxGeometry(V,V,V),rock); b.position.set(pit.x-860+(R()-0.3)*14,(fk+1)*V+V/2+(i>3?V:0),pit.y-760+8+R()*8); scene.add(b); } }
@@ -13716,7 +13698,7 @@ function uwBuildBlock(scene,D,labels){
   UW3.tick=t=>{ lights.forEach(o=>{ const k=0.85+0.15*Math.sin(t*0.008+o.ph)+0.08*Math.sin(t*0.021+o.ph*2); o.L.intensity=1.5*k; o.f.scale.setScalar(0.9+0.2*k); }); pt(t); };
   UW3.st.dist=900; UW3.st.pitch=0.6;
 }
-/* ---- 땅 밑 소품·인물 (아기자기한 맛) — 3D 두 방식이 함께 쓴다 ----
+/* ---- 땅 밑 소품·인물 (아기자기한 맛) — 3D 동굴이 쓴다 ----
    설정에 있는 것만 둔다: 훔친 짐(땅 밑 길), 코볼드 무리와 삽·쇠지레(거점), 갈림목 표지,
    버섯 사람들(버섯 기슭), 화덕·우리·휘장·뼈(붉은 흙 굴), 기둥 넷(물 구덩이 방), 그리고 인물 파일의 room. */
 const UW_FIG={
@@ -13731,7 +13713,7 @@ function uwProps(scene,D,mode){
   const B=(g,w,h,d,c,x,y,z,em)=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c,em)); m.position.set(x,y,z); g.add(m); return m; };
   const C=(g,r1,r2,h,c,x,y,z,seg,em)=>{ const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg||8),M(c,em)); m.position.set(x,y,z); g.add(m); return m; };
   const fy=z=>mode==="block"?Math.round(z*UW_DY/8)*8:z*UW_DY;      /* 바닥 높이 */
-  const SC=mode==="block"?1.7:2.4;
+  const SC=1.7;
   const at=(n,dx,dy)=>{ const p=uwV(n.x+dx*SC,n.y+dy*SC,n.z); p.y=fy(n.z); return p; };
   const put=(g,p,rot)=>{ g.position.copy(p); if(rot!=null) g.rotation.y=rot; g.scale.multiplyScalar(SC); scene.add(g); return g; };
   const bob=[], fires=[];
@@ -13821,7 +13803,6 @@ function uwProps(scene,D,mode){
   if(mode==="block") D.links.filter(l=>l.kind==="walk"||l.kind==="dry"||l.kind==="stream").forEach(l=>{ const c=new THREE.CatmullRomCurve3(uwPath(l,D)), len=c.getLength();
     for(let s=20;s<len;s+=45){ const p=c.getPoint(s/len), t=c.getTangent(s/len), side=R()<0.5?-1:1, w=l.kind==="dry"?20:12;
       const q=new THREE.Vector3(p.x-t.z*w*side,fy(p.y/UW_DY),p.z+t.x*w*side); stalag(q,4+R()*8,p.y<-12*UW_DY?0x5a5b66:0x86868a); } });
-  if(mode==="glow"){ scene.add(new THREE.HemisphereLight(0xd8d0ff,0x302030,0.9)); }
   return t=>{ bob.forEach(o=>{ o.g.position.y=o.y+Math.abs(Math.sin(t*0.004+o.ph))*(o.amp||0.8); });
     fires.forEach(o=>{ const k=0.8+0.2*Math.sin(t*0.011+o.ph)+0.1*Math.sin(t*0.027+o.ph); o.L.intensity=o.base*k; o.g.scale.y=0.85+0.25*k; }); };
 }
