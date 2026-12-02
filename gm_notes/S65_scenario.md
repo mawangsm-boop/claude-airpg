@@ -61,10 +61,11 @@
 - 미정: 배경·기원 재주·기술 둘·예리한 감각 선택·장비 세부 — 합류 장면 전에 확정.
 
 ### 1-4. look (이미지 프롬프트·캐릭터 파일용, 확정)
-Kazra, a female drow barbarian who looks in her early twenties. Dark violet-tinged black skin, long white hair tied high on one side into a single long braid with the other side cut short, pale lilac eyes, pointed elven ears, a lean athletic build with visibly toned but not bulky muscles in her arms, shoulders and abdomen, a few thin straight scars on her arms, a cold, calculating expression with a faint narrow smirk. A choker of woven pale spider silk hiding an old shackle scar around her neck. Wearing pale white spider-silk wraps: an opaque spider-silk band bound tightly around her chest, bare midriff, a short white fur mantle over one shoulder only, a belt strung with carved bone beads holding front and back spider-silk panels that fall above the knee with open sides, bone rings at her wrists and ankles, bare feet, two throwing handaxes at her belt, a long-hafted glaive.
+Kazra, a female drow barbarian who looks in her early twenties. Dark violet-tinged black skin, long white hair tied high on one side into a single long braid with the other side cut short, pale lilac eyes, pointed elven ears, a strong, fit warrior's build with solid muscular arms and shoulders, a firm defined abdomen and powerful thighs — clearly strong and feminine, not skinny and not bodybuilder-bulky, a few thin straight scars on her arms, a cold, calculating expression with a faint narrow smirk. A choker of woven pale spider silk hiding an old shackle scar around her neck. Wearing pale white spider-silk wraps: a thick, opaque band of many layered spider-silk wraps bound tightly around her chest, bare midriff, a short white fur mantle over one shoulder only, a belt strung with carved bone beads holding front and back spider-silk panels that fall above the knee with open sides, bone rings at her wrists and ankles, bare feet, two throwing handaxes at her belt, a long-hafted glaive.
 
 ---
 
 ## 14. 변경 기록
 - (2026-12-02) 사용자와 조율: 1안, 큰 공동, 시트 파티원, 코볼드 통역 문제. 드로우 → 바바리안(늑대). 디자인 두 번 수정(§1-1).
 - (2026-12-02) 베릭스 9레벨 보류. 카즈라 외형에 과하지 않은 근육 추가(look 수정).
+- (2026-12-02) 'lean·toned' 문구로 그리자 오히려 마르고 힘없어 보임(사용자 그림 대조) → '탄탄한 전사의 몸, 마르지도 우락부락하지도 않게'로 고치고 lean·slender를 뺌. 가슴 띠는 여러 겹 두꺼운 거미줄로(첫 그림에서 비침).
