@@ -1,0 +1,39 @@
+{
+  "char": {
+    "id": "ursh",
+    "name": "우르쉬",
+    "role": "코볼드 · 늙은 · 남쪽 붉은 흙 부족의 우두머리",
+    "hp": {
+      "cur": 6,
+      "max": 32
+    },
+    "tag": "64회차 · 베릭스에게 엎드림",
+    "tagc": "",
+    "voice": "용언어만 쓴다(나딘·이르키가 옮긴다). 쉰 목소리로 짧고 무겁게 말한다.",
+    "code": {
+      "does": "강한 쪽에 붙는다, 거래는 지킨다",
+      "wont": "자기 전사를 물에 바치지 않는다"
+    },
+    "drive": "무리를 지키는 것",
+    "fear": "무리 앞에서 약해 보이는 것",
+    "bond": "12월 28일 새벽 자기 굴 큰 방에서, 베릭스의 소리 주문 한 번에 집 지키던 전사 다섯을 잃고 자신도 쓰러질 뻔한 뒤 엎드렸다 — 관계 사건: 힘에 굴복함.",
+    "knows": "자기 부족의 수와 굴(A). 거품 입의 징수 — 열흘마다 산 것 넷, 물 구덩이(A). 북쪽 남의 코볼드를 공물로 잡으려 한 까닭(A — 자기가 시킴).",
+    "unknown": "약탈조 여섯이 베릭스에게 잡혀 살아 있다는 것(아직 못 들음), 베릭스 일행의 정체, 붉은 용 이야기",
+    "look": "Ursh, an old, big kobold, a head taller than the others. Red scales rubbed with red clay, one horn broken off halfway.",
+    "stance": "중립",
+    "sheet": {
+      "race": "코볼드",
+      "cls": "Tough(2024 MM) 수치표, 작은 크기",
+      "ac": 12,
+      "stats": {
+        "STR": 15,
+        "DEX": 12,
+        "CON": 14,
+        "INT": 10,
+        "WIS": 10,
+        "CHA": 11
+      },
+      "profBonus": 2
+    }
+  }
+}

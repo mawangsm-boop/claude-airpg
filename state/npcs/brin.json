@@ -1,0 +1,39 @@
+{
+  "char": {
+    "id": "brin",
+    "name": "브린",
+    "role": "깊은 노움 · 여성 · 서른 남짓으로 보임 · 길 찾는 사람",
+    "hp": {
+      "cur": 16,
+      "max": 16
+    },
+    "tag": "64회차 · 공물 우리",
+    "tagc": "",
+    "voice": "공용어는 낱말을 하나씩 고르며 말한다. 문장이 짧고 동사가 끝에 늦게 온다. \"그 바위… 무르다. 여기, 듣는다.\" 노움어로는 빠르고 날카롭다. 남의 말을 들을 때 고개를 기울인다 — 바위를 들을 때처럼. 웃음이 드물고, 웃으면 한쪽 눈이 먼저 웃는다.",
+    "code": {
+      "does": "값을 받았으면 길을 정직하게 짚는다, 자기 잘못을 남에게 미루지 않는다",
+      "wont": "다시는 산 것을 잡는 자에게 길을 팔지 않는다, 쐐기 바위를 무너뜨리기 전에는 집에 가지 않는다"
+    },
+    "drive": "연 길을 다시 막는 것",
+    "fear": "물에 끌려 들어가는 것",
+    "bond": "12월 28일 새벽, 공물 우리에 묶인 채 베릭스를 처음 만났다.",
+    "knows": "물고기 사람들의 습성(A — 그들과 한 철 지냄), 물 구덩이와 징수(A), 붉은 흙 부족(A — 그들에게 잡힘)",
+    "unknown": "베릭스 일행의 정체, 큰 것이 왜 조용해졌는지",
+    "look": "Brin, a female deep gnome who looks around thirty. Child-sized, smooth grey stone-like skin, hairless, long ears laid back, large dark-grey eyes, long thin fingers with hard fingertips, a small brass ear-trumpet tool hanging at her neck, thick leather clothes stained with red clay.",
+    "stance": "중립",
+    "sheet": {
+      "race": "깊은 노움",
+      "cls": "Scout(2024 MM) 수치표, 작은 크기",
+      "ac": 13,
+      "stats": {
+        "STR": 11,
+        "DEX": 14,
+        "CON": 12,
+        "INT": 11,
+        "WIS": 13,
+        "CHA": 11
+      },
+      "profBonus": 2
+    }
+  }
+}
