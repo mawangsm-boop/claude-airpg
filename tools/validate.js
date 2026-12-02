@@ -349,12 +349,25 @@ if (baseFile) {
   else {
     checkDupIds("state/base.json", bs.rooms, "rooms");
     const ids = new Set([...(bs.rooms || []).map((r) => r.id), ...(bs.outside || []).map((o) => o.id), ...(bs.annexes || []).flatMap((x) => (x.rooms || []).map((r) => r.id))]);
+    /* 2026-12-02: 땅 밑 지도(state/underworld.json)의 지점 id도 인물 room으로 쓴다 */
+    const uwFile = readJSON("state/underworld.json", { required: false });
+    const uw = uwFile && uwFile.underworld;
+    if (uwFile && !uw) err("state/underworld.json", '{"underworld":{...}} 래핑이 아닙니다');
+    if (uw) {
+      checkDupIds("state/underworld.json", uw.nodes, "nodes");
+      const nid = new Set((uw.nodes || []).map((n) => n.id));
+      (uw.nodes || []).forEach((n) => { ["x", "y", "z"].forEach((k) => { if (typeof n[k] !== "number") err("state/underworld.json", `${n.id}: ${k}가 숫자가 아닙니다`); }); ids.add(n.id); });
+      (uw.links || []).forEach((l, i) => {
+        if (!nid.has(l.a) || !nid.has(l.b)) err("state/underworld.json", `links[${i}] ${l.a}→${l.b}: 없는 지점을 잇습니다`);
+        if (!Array.isArray(l.pts) || l.pts.length < 2) err("state/underworld.json", `links[${i}]: pts가 두 점 이상이어야 합니다`);
+      });
+    }
     const fs2 = require("fs"), path2 = require("path");
     for (const dir of ["state/chars", "state/npcs"]) {
       for (const f of fs2.readdirSync(dir).filter((n) => n.endsWith(".json") && !n.startsWith("_"))) {
         const o = readJSON(path2.join(dir, f), { required: false });
         const c = o && o.char;
-        if (c && c.room !== undefined && !ids.has(c.room)) warn(path2.join(dir, f), `room "${c.room}"이 state/base.json에 없습니다 — 거점 탭에 표시되지 않습니다`);
+        if (c && c.room !== undefined && !ids.has(c.room)) warn(path2.join(dir, f), `room "${c.room}"이 state/base.json·underworld.json에 없습니다 — 거점 탭·땅 밑 지도에 표시되지 않습니다`);
         // 거점에 방이 있는 NPC는 at이 있어야 가게 장면 명단(grep '"at": "상점"')에 걸린다(56회차 — 세이 누락)
         if (dir === "state/npcs" && c && c.room && !c.at && !/사망/.test(String(c.tag || "")))
           err(path2.join(dir, f), `${c.id || f}: room("${c.room}")은 있는데 at이 없습니다 — 가게 장면 명단에서 빠집니다("at": "상점")`);
