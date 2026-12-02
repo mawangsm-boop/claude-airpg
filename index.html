@@ -128,6 +128,7 @@ body.lock.mapmax main>section.on>.card:first-child>.wrap{border-radius:0;border-
 #uwHelp{position:absolute;left:8px;bottom:6px;z-index:3;font-size:11px;color:#8d8576;pointer-events:none}
 #rSvg text.rgu{fill:#f3ead0;stroke:#0a0c12;font-size:calc(var(--rfs,30px)*.95)}
 #rSvg text.rgud{fill:#b9ad92;stroke:#0a0c12;font-size:calc(var(--rfs,30px)*.72);font-weight:500}
+#rSvg text.rgi{stroke:none;font-size:calc(var(--rfs,30px)*1.05);fill:#fff}
 #rSvg text.rguw{fill:#f2d27a;stroke:#0a0c12;font-size:calc(var(--rfs,30px)*.7);font-weight:600}
 #rSvg text{font-family:var(--f-body);font-size:var(--rfs,30px);font-weight:700;fill:#2e2619;paint-order:stroke;stroke:#f3ead0;
   stroke-width:calc(var(--rfs,30px)*.24);stroke-linejoin:round;pointer-events:none}
@@ -10069,7 +10070,7 @@ function renderTension(){
   }
   box.innerHTML=h;
 }
-const HB_VERSION="v2.91";
+const HB_VERSION="v2.92";
 function header(){
   $("hTitle").textContent=S.pc.name+" · 핸드북";
   $("hMeta").textContent=`${S.session}회차 · ${S.arc} · 현재 위치 ${S.place} · ${S.checkpoint} · 핸드북 ${HB_VERSION}`;
@@ -13515,6 +13516,7 @@ function uwLinkInfo(l,D){ const a=D.byId[l.a],b=D.byId[l.b];
 let uwFetching=false;
 function uwEnsure(){ if(S&&S.underworld) return true; if(uwFetching) return false; uwFetching=true;
   fetchJSON("underworld.json",true).then(o=>{ uwFetching=false; if(o&&o.underworld){ S.underworld=o.underworld; try{ save(); }catch{} if(wView==="under") renderRegion(); } }).catch(()=>{ uwFetching=false; }); return false; }
+const UW_ICON={uw_wetoar:"🛢",uw_shop:"📦",uw_mid:"🪜",uw_salt:"🧂",uw_den:"🔥",uw_dryw:"⛰",uw_fork:"🪧",uw_shroom:"🍄",uw_lake:"💧",uw_breach:"⛏",uw_redearth:"🦎",uw_pit:"⛓",uw_deep:"🐟"};
 /* ---- 평면 ---- */
 function drawUnder(svg){
   uwEnsure(); const D=uwData();
@@ -13550,6 +13552,7 @@ function drawUnder(svg){
     else{ grp.appendChild(el("circle",{cx:n.x,cy:n.y,r:n.r*1.7,fill:c,opacity:.14}));
       grp.appendChild(el("circle",{cx:n.x,cy:n.y,r:n.r,fill:n.kind==="unknown"?"#05060a":c,stroke:n.kind==="unknown"?c:"#05060a","stroke-width":n.kind==="unknown"?3:2.5,"stroke-dasharray":n.kind==="unknown"?"4 4":"",opacity:.95})); }
     if(n.kind==="pit"){ grp.appendChild(el("circle",{cx:n.x,cy:n.y,r:n.r*.45,fill:"#2b6f9e"})); }
+    const ic=UW_ICON[n.id]; if(ic) rgText(grp,n.x,n.y,ic,"rgi","middle",0,0.36);
     if(n.group) return;
     const left=n.x<700||n.id==="uw_fork"||n.id==="uw_breach"||n.id==="uw_shroom";
     rgText(grp,n.x+(left?-1:1)*(n.r+8),n.y,n.name,"rgu",left?"end":"start",0,0.35);
@@ -13587,7 +13590,7 @@ function uw3dBuild(mode,key){
   UW3={renderer,scene,camera,st,labels,key,raf:0,mode};
   /* 땅 위 카를렌 — 반투명 판 */
   const tex=new THREE.TextureLoader().load("./assets/karlen_city5.jpg");
-  const plane=new THREE.Mesh(new THREE.PlaneGeometry(1480,987),new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:mode==="glow"?0.13:0.1,depthWrite:false,side:THREE.DoubleSide}));
+  const plane=new THREE.Mesh(new THREE.PlaneGeometry(1480,987),new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:mode==="glow"?0.13:0.06,depthWrite:false,side:THREE.DoubleSide}));
   plane.renderOrder=-1; plane.rotation.x=-Math.PI/2; plane.position.copy(uwV(20+740,16+493.5,0)); plane.position.y=mode==="glow"?6:12; scene.add(plane);
   CITY_FEATS.filter(f=>f[5]==="shop"||f[5]==="own").forEach(f=>{ const p=uwV(f[0]+f[2]/2,f[1]+f[3]/2,0); p.y+=14; if(/물약 가게|소금꽃|젖은 노/.test(f[4])) labels.push({p,t:"▲ "+f[4].replace("★ ",""),c:"dim"}); });
   (mode==="glow"?uwBuildGlow:uwBuildBlock)(scene,D,labels);
@@ -13642,8 +13645,8 @@ function uwBuildGlow(scene,D,labels){
     if(n.kind==="lake"){ const m=new THREE.Mesh(new THREE.CylinderGeometry(1,1,4,40),new THREE.MeshBasicMaterial({color:0x2f8ed0,transparent:true,opacity:.85}));
       m.scale.set(n.rx||n.r,1,n.ry||n.r); m.position.copy(p); scene.add(m);
       const h=m.clone(); h.material=new THREE.MeshBasicMaterial({color:0x2f8ed0,transparent:true,opacity:.15,blending:THREE.AdditiveBlending,depthWrite:false}); h.scale.multiplyScalar(1.5); scene.add(h); }
-    else{ const m=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),new THREE.MeshBasicMaterial({color:n.kind==="unknown"?0x2a2440:c,transparent:true,opacity:n.kind==="unknown"?.6:.95}));
-      m.scale.set(n.r*.75,n.r*.42,n.r*.75); m.position.copy(p); scene.add(m);
+    else{ const m=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,32),new THREE.MeshBasicMaterial({color:n.kind==="unknown"?0x2a2440:c,transparent:true,opacity:n.kind==="unknown"?.6:.55}));
+      m.scale.set(n.r*.95,2,n.r*.95); m.position.copy(p).add(new THREE.Vector3(0,-1,0)); scene.add(m);
       const h=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.14,blending:THREE.AdditiveBlending,depthWrite:false}));
       h.scale.set(n.r*1.8,n.r*1.1,n.r*1.8); h.position.copy(p); scene.add(h); }
     /* 땅 위까지 가는 실 — 어디 밑인지 보이게 */
@@ -13653,6 +13656,7 @@ function uwBuildGlow(scene,D,labels){
   /* 깊이 눈금 판 */
   [-5,-10,-15,-20].forEach(z=>{ const gh=new THREE.GridHelper(1300,26,0x2a2a40,0x16162a); gh.position.set(0,z*UW_DY,40); gh.material.transparent=true; gh.material.opacity=.35; scene.add(gh);
     labels.push({p:new THREE.Vector3(-650,z*UW_DY,-560),t:z+"m",c:"dim"}); });
+  UW3.tick=uwProps(scene,D,"glow");
 }
 
 /* ---- 3D 블록 동굴 ---- */
@@ -13668,18 +13672,22 @@ function uwBuildBlock(scene,D,labels){
   const region=(x,y,z)=>{ const near=id=>{ const n=D.byId[id]; return n&&Math.hypot(n.x-x,n.y-y)<n.r+40; };
     if(near("uw_redearth")||near("uw_pit")||(y>900&&x<1000)) return "clay";
     if(near("uw_shroom")) return "moss"; if(z<=-12) return "deep"; if(z>=-6&&x>990) return "dirt"; return "stone"; };
+  /* 방 자리에는 지나가는 굴의 바닥·벽을 깔지 않는다 — 방 바닥 높이 하나로 */
+  const discs=D.nodes.filter(n=>n.kind!=="unknown"&&n.kind!=="lake").map(n=>({i:n.x/V,j:n.y/V,r:Math.max(3,Math.round(n.r/V*2))+0.6}));
+  const inDisc=(i,j)=>discs.some(c=>Math.hypot(i-c.i,j-c.j)<=c.r);
   const carve=(x,y,z,w,h,kind)=>{ const ci=Math.round(x/V), cj=Math.round(y/V), fk=Math.round(z*UW_DY/V)-1;
     for(let di=-w-2;di<=w+2;di++) for(let dj=-w-2;dj<=w+2;dj++){ const d=Math.hypot(di,dj), i=ci+di, j=cj+dj;
+      if(kind!=="room"&&kind!=="lake"&&inDisc(i,j)) continue;
       if(d<=w+0.3){ for(let k=fk+1;k<=fk+h;k++) air.add(K(i,j,k)); const key=K(i,j,fk);
         const water=(kind==="stream"&&d<=Math.max(0,w-1.2))||kind==="lake";
         if(!grid.has(key)||water) grid.set(key,water?"water":region(x,y,z));
         if(water&&!grid.has(K(i,j,fk-1))) grid.set(K(i,j,fk-1),region(x,y,z));
         if(kind==="blocked"){ for(let k=fk+1;k<=fk+h;k++) grid.set(K(i,j,k),"gravel"); } }
-      else if(d<=w+1.8){ const top=fk+h+1+Math.floor(R()*2.2); for(let k=fk;k<=top;k++) if(!grid.has(K(i,j,k))) grid.set(K(i,j,k),"wall:"+region(x,y,z)); } } };
+      else if(d<=w+1.8){ const top=fk+h+Math.floor(R()*1.6); for(let k=fk;k<=top;k++) if(!grid.has(K(i,j,k))) grid.set(K(i,j,k),"wall:"+region(x,y,z)); } } };
   const WH={dry:[3,4],walk:[2,3],stream:[2,3],shore:[2,3],crawl:[1,1],dug:[1,1],blocked:[1,2]};
   D.links.forEach(l=>{ const curve=new THREE.CatmullRomCurve3(uwPath(l,D)), n=Math.ceil(curve.getLength()/3), [w,h]=WH[l.kind]||[1,2];
     for(let s=0;s<=n;s++){ const p=curve.getPoint(s/n); carve(p.x+860,p.z+760,p.y/UW_DY,w,h,l.kind); } });
-  D.nodes.forEach(n=>{ const rr=Math.max(2,Math.round(n.r/V*1.25));
+  D.nodes.forEach(n=>{ const rr=Math.max(3,Math.round(n.r/V*2));
     if(n.kind==="lake"){ const rx=(n.rx||n.r)/V, ry=(n.ry||n.r)/V; for(let a=-rx;a<=rx;a+=0.5) for(let b=-ry;b<=ry;b+=0.5){ if((a*a)/(rx*rx)+(b*b)/(ry*ry)<=1) carve(n.x+a*V,n.y+b*V,n.z,0,3,"lake"); } }
     else if(n.kind!=="unknown") carve(n.x,n.y,n.z,rr,n.kind==="cellar"?2:3,"room"); });
   air.forEach(k=>{ const t=grid.get(k); if(t&&t.startsWith("wall:")) grid.delete(k); });
@@ -13699,20 +13707,125 @@ function uwBuildBlock(scene,D,labels){
     if(lights.length<14){ const L=new THREE.PointLight(0xffa64d,1.5,150,1.6); L.position.copy(f.position).add(new THREE.Vector3(0,4,0)); scene.add(L); lights.push({L,f,ph:R()*6}); } };
   D.nodes.forEach(n=>{ if(n.kind==="unknown"||n.kind==="lake") return; torch(n.x+n.r*0.35,n.y-n.r*0.2,n.z); });
   D.links.filter(l=>l.kind==="dry"||l.kind==="walk").forEach(l=>{ const c=new THREE.CatmullRomCurve3(uwPath(l,D)); const len=c.getLength(); for(let s=90;s<len-40;s+=130){ const p=c.getPoint(s/len); torch(p.x+860+6,p.z+760,p.y/UW_DY); } });
-  /* 버섯 기슭 — 버섯 */
-  const sh=D.byId.uw_shroom; if(sh){ const cap=new THREE.MeshLambertMaterial({map:uwTex("#b8352e",21,"#f0e6d0"),emissive:0x2a0605}), stem=new THREE.MeshLambertMaterial({map:uwTex("#e6dcc4",22)});
-    for(let i=0;i<9;i++){ const x=sh.x+(R()-0.5)*40, y=sh.y+(R()-0.5)*30, fk=Math.round(sh.z*UW_DY/V)-1, h=4+R()*9;
-      const s1=new THREE.Mesh(new THREE.BoxGeometry(2.2,h,2.2),stem); s1.position.set(x-860,(fk+1)*V+h/2,y-760); scene.add(s1);
-      const c1=new THREE.Mesh(new THREE.BoxGeometry(7+R()*4,3,7+R()*4),cap); c1.position.set(x-860,(fk+1)*V+h+1.5,y-760); scene.add(c1); }
-    const glow=new THREE.PointLight(0x9fe07a,1.1,120,1.6); glow.position.copy(uwV(sh.x,sh.y,sh.z)).add(new THREE.Vector3(0,20,0)); scene.add(glow); }
   /* 물 구덩이 방 — 기둥 넷과 무너진 바위 */
   const pit=D.byId.uw_pit; if(pit){ const fk=Math.round(pit.z*UW_DY/V)-1; for(let i=0;i<4;i++){ const pp=new THREE.Mesh(new THREE.BoxGeometry(2.4,14,2.4),wood); pp.position.set(pit.x-860-12+i*8,(fk+1)*V+7,pit.y-760-10); scene.add(pp); }
     const rock=new THREE.MeshLambertMaterial({map:uwTex("#5d5a55",31)}); for(let i=0;i<6;i++){ const b=new THREE.Mesh(new THREE.BoxGeometry(V,V,V),rock); b.position.set(pit.x-860+(R()-0.3)*14,(fk+1)*V+V/2+(i>3?V:0),pit.y-760+8+R()*8); scene.add(b); } }
   /* 검은 물에 쏟아지는 물줄기 */
   const lk=D.byId.uw_lake; if(lk){ const fall=new THREE.Mesh(new THREE.BoxGeometry(6,lk.z*-UW_DY,6),new THREE.MeshBasicMaterial({color:0x7cc4f0,transparent:true,opacity:.55})); const p=uwV(lk.x+(lk.rx||lk.r)*0.7,lk.y,lk.z); fall.position.set(p.x,p.y/2,p.z); scene.add(fall); }
-  UW3.tick=t=>lights.forEach(o=>{ const k=0.85+0.15*Math.sin(t*0.008+o.ph)+0.08*Math.sin(t*0.021+o.ph*2); o.L.intensity=1.5*k; o.f.scale.setScalar(0.9+0.2*k); });
+  const pt=uwProps(scene,D,"block");
+  UW3.tick=t=>{ lights.forEach(o=>{ const k=0.85+0.15*Math.sin(t*0.008+o.ph)+0.08*Math.sin(t*0.021+o.ph*2); o.L.intensity=1.5*k; o.f.scale.setScalar(0.9+0.2*k); }); pt(t); };
   UW3.st.dist=900; UW3.st.pitch=0.6;
 }
+/* ---- 땅 밑 소품·인물 (아기자기한 맛) — 3D 두 방식이 함께 쓴다 ----
+   설정에 있는 것만 둔다: 훔친 짐(땅 밑 길), 코볼드 무리와 삽·쇠지레(거점), 갈림목 표지,
+   버섯 사람들(버섯 기슭), 화덕·우리·휘장·뼈(붉은 흙 굴), 기둥 넷(물 구덩이 방), 그리고 인물 파일의 room. */
+const UW_FIG={
+  irki:{k:"kob",body:0x8c8c86,belly:0xb8b4a6,wing:0x6e6e6a,torn:true,neck:0x3a3a3a,s:1},
+  shak:{k:"kob",body:0x3f7a62,belly:0x7fae8e,wing:0x2f5c4a,eye:0xd8dde2,s:1.05},
+  ursh:{k:"kob",body:0xa83a2a,belly:0xc9774f,s:1.4,horn:"broken"},
+  tik:{k:"kob",body:0x9a3a2a,belly:0xc27a55,s:1,vest:0xe8e2d0,blind:true},
+  brin:{k:"gnome",skin:0x8a8f94,cloth:0x6b4a32,brass:0xc9a43a,s:1}
+};
+function uwProps(scene,D,mode){
+  const R=rgRand(4242), mats={}, M=(c,em)=>{ const k=c+"|"+(em||0); return mats[k]||(mats[k]=new THREE.MeshLambertMaterial({color:c,emissive:em||0})); };
+  const B=(g,w,h,d,c,x,y,z,em)=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c,em)); m.position.set(x,y,z); g.add(m); return m; };
+  const C=(g,r1,r2,h,c,x,y,z,seg,em)=>{ const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg||8),M(c,em)); m.position.set(x,y,z); g.add(m); return m; };
+  const fy=z=>mode==="block"?Math.round(z*UW_DY/8)*8:z*UW_DY;      /* 바닥 높이 */
+  const SC=mode==="block"?1.7:2.4;
+  const at=(n,dx,dy)=>{ const p=uwV(n.x+dx*SC,n.y+dy*SC,n.z); p.y=fy(n.z); return p; };
+  const put=(g,p,rot)=>{ g.position.copy(p); if(rot!=null) g.rotation.y=rot; g.scale.multiplyScalar(SC); scene.add(g); return g; };
+  const bob=[], fires=[];
+  /* 코볼드 — 작은 도마뱀 사람 */
+  const kobold=(o)=>{ const g=new THREE.Group(), s=o.s||1, b=o.body||0x8c8c86, be=o.belly||0xb8b4a6;
+    B(g,1.6,3,1.6,b,-1.1,1.5,0); B(g,1.6,3,1.6,b,1.1,1.5,0);                       /* 다리 */
+    B(g,4,4.6,3,b,0,5.2,0); B(g,2.6,3.4,0.4,be,0,5,1.6);                            /* 몸 · 배 */
+    if(o.vest) B(g,4.4,3.2,3.4,o.vest,0,5.6,0);
+    B(g,3.4,3,3.2,b,0,8.8,0.2); B(g,2.2,1.6,2.6,b,0,8.3,2.4);                       /* 머리 · 주둥이 */
+    B(g,0.7,0.7,0.3,o.blind?0xf2f2ee:0x111111,-1,9.4,1.8); B(g,0.7,0.7,0.3,o.eye||0x111111,1,9.4,1.8);
+    if(o.horn==="broken"){ B(g,0.8,1.8,0.8,0xe2d6b8,-1,11,-0.6); B(g,0.8,0.8,0.8,0xe2d6b8,1,10.5,-0.6); }
+    else { B(g,0.7,1.6,0.7,0xe2d6b8,-1,10.8,-0.6); B(g,0.7,1.6,0.7,0xe2d6b8,1,10.8,-0.6); }
+    const t=B(g,1.2,1.2,4,b,0,3.4,-3); t.rotation.x=0.5;                            /* 꼬리 */
+    B(g,1.1,3.4,1.1,b,-2.6,5.4,0.4); B(g,1.1,3.4,1.1,b,2.6,5.4,0.4);                /* 팔 */
+    if(o.wing){ const w1=B(g,0.4,4.5,o.torn?2.6:4.2,o.wing,-2.4,7.2,-2.2); w1.rotation.z=0.5; const w2=B(g,0.4,4.5,4.2,o.wing,2.4,7.2,-2.2); w2.rotation.z=-0.5; }
+    if(o.neck) for(let i=-1;i<=1;i++) B(g,0.5,0.9,0.5,o.neck,i*0.9,7.2,1.7);
+    if(o.tool==="shovel"){ B(g,0.5,8,0.5,0x6b4a2a,3,5,1.2); B(g,2,2.4,0.4,0x9aa0a6,3,0.8,1.2); }
+    if(o.tool==="bar"){ const bar=B(g,0.6,9,0.6,0x5a5e66,3,4.6,1.2); bar.rotation.z=0.3; }
+    if(o.tool==="spear"){ B(g,0.5,12,0.5,0x6b4a2a,3,6,0.8); B(g,1,2,0.6,0xb8bcc2,3,12.6,0.8); }
+    g.scale.setScalar(s*(mode==="block"?0.9:0.8)); return g; };
+  /* 깊은 노움 — 브린 */
+  const gnome=(o)=>{ const g=new THREE.Group(), sk=o.skin;
+    B(g,1.4,2.6,1.4,o.cloth,-0.9,1.3,0); B(g,1.4,2.6,1.4,o.cloth,0.9,1.3,0);
+    B(g,3.6,4,2.6,o.cloth,0,4.6,0); B(g,3.4,3.4,3.2,sk,0,8.2,0);
+    B(g,0.9,0.9,0.3,0x2a2d33,-0.8,8.4,1.6); B(g,0.9,0.9,0.3,0x2a2d33,0.8,8.4,1.6);
+    const e1=B(g,0.5,1,3,sk,-2.2,8.8,-0.6); e1.rotation.y=0.5; const e2=B(g,0.5,1,3,sk,2.2,8.8,-0.6); e2.rotation.y=-0.5;   /* 뒤로 누운 귀 */
+    C(g,0.4,1.2,2,o.brass,0,6.4,1.6,8);                                                /* 놋쇠 돌 청진기 */
+    B(g,1,3.2,1,sk,-2.3,4.8,0.3); B(g,1,3.2,1,sk,2.3,4.8,0.3);
+    g.scale.setScalar(mode==="block"?0.85:0.75); return g; };
+  const figure=(id,p,rot)=>{ const f=UW_FIG[id]; if(!f) return; const g=f.k==="gnome"?gnome(f):kobold(f); put(g,p,rot); bob.push({g,y:p.y,ph:R()*6}); };
+  /* 소품 */
+  const barrel=(p)=>{ const g=new THREE.Group(); C(g,3,3,7,0x7a5432,0,3.5,0,10); C(g,3.15,3.15,0.8,0x3a3a3a,0,1.5,0,10); C(g,3.15,3.15,0.8,0x3a3a3a,0,5.5,0,10); return put(g,p,R()*6); };
+  const crate=(p,sz)=>{ const g=new THREE.Group(), z=sz||5; B(g,z,z,z,0x9b7346,0,z/2,0); B(g,z+0.3,0.8,z+0.3,0x6b4a2a,0,z-0.4,0); B(g,z+0.3,0.8,z+0.3,0x6b4a2a,0,0.4,0); return put(g,p,R()*0.6); };
+  const ladder=(p,h)=>{ const g=new THREE.Group(); B(g,0.7,h,0.7,0x7a5432,-2,h/2,0); B(g,0.7,h,0.7,0x7a5432,2,h/2,0); for(let y=3;y<h;y+=4) B(g,4,0.6,0.6,0x8a6440,0,y,0); return put(g,p); };
+  const fire=(p,big)=>{ const g=new THREE.Group(), k=big?1.5:1; for(let i=0;i<4;i++){ const l=B(g,1.2*k,1.2*k,6*k,0x5a3a20,0,0.7,0); l.rotation.y=i*Math.PI/4; }
+    for(let i=0;i<5;i++) B(g,(2.4-i*0.3)*k,(1.6+i*0.2)*k,(2.4-i*0.3)*k,i<2?0xff7a1a:0xffc94a,(R()-0.5)*1.5*k,(1.6+i*1.4)*k,(R()-0.5)*1.5*k,i<2?0x7a2a00:0x7a5a10);
+    put(g,p); const L=new THREE.PointLight(0xff9a3c,big?1.8:1.3,big?170:120,1.6); L.position.copy(p).add(new THREE.Vector3(0,8,0)); scene.add(L); fires.push({g,L,ph:R()*6,base:L.intensity}); return g; };
+  const hay=(p)=>{ const g=new THREE.Group(); B(g,9,1.4,6,0xc9a44a,0,0.7,0); B(g,7,1.2,4,0xd8b85a,0.4,1.8,0.3); return put(g,p,R()*3); };
+  const tool=(p,kind)=>{ const g=new THREE.Group(); const st=B(g,0.6,9,0.6,0x6b4a2a,0,4.5,0); st.rotation.z=0.25;
+    if(kind==="pick"){ const h=B(g,5,0.8,0.8,0x8a9096,-1.2,8.8,0); h.rotation.z=0.25; } else B(g,2.2,2.6,0.4,0x9aa0a6,1.1,0.9,0);
+    return put(g,p,R()*6); };
+  const sign=(p,txt)=>{ const g=new THREE.Group(); B(g,0.9,10,0.9,0x6b4a2a,0,5,0); const a=B(g,7,1.8,0.5,0x9b7346,2.4,8.6,0); a.rotation.z=0.12; const b=B(g,7,1.8,0.5,0x9b7346,-2.4,6.4,0); b.rotation.z=-0.12; return put(g,p,0.6); };
+  const shroomGuy=(p,h,cap)=>{ const g=new THREE.Group(); B(g,2.6,h,2.6,0xe6dcc4,0,h/2,0); B(g,0.6,0.8,0.3,0x2a2020,-0.6,h*0.62,1.3); B(g,0.6,0.8,0.3,0x2a2020,0.6,h*0.62,1.3);
+    B(g,7,2.4,7,cap,0,h+1.2,0,0x301010); B(g,5,1.2,5,cap,0,h+2.8,0,0x301010); for(let i=0;i<3;i++) B(g,1,0.4,1,0xf6efe0,(R()-0.5)*5,h+2.5,(R()-0.5)*5);
+    put(g,p,R()*6); bob.push({g,y:p.y,ph:R()*6,amp:0.6}); return g; };
+  const glowCap=(p)=>{ const g=new THREE.Group(); B(g,1,2.4,1,0xe6dcc4,0,1.2,0); B(g,3,1,3,0x7af0c8,0,2.8,0,0x2a8a6a); return put(g,p,R()*6); };
+  const cage=(p)=>{ const g=new THREE.Group(); for(let i=0;i<5;i++){ B(g,0.8,11,0.8,0x6b4a2a,-8+i*4,5.5,-5); B(g,0.8,11,0.8,0x6b4a2a,-8+i*4,5.5,5); }
+    for(let i=1;i<3;i++){ B(g,0.8,11,0.8,0x6b4a2a,-8,5.5,-5+i*3.3); B(g,0.8,11,0.8,0x6b4a2a,8,5.5,-5+i*3.3); }
+    B(g,17,0.8,0.8,0xb8a06a,0,7,-5); B(g,17,0.8,0.8,0xb8a06a,0,3,5); return put(g,p,0.3); };      /* 밧줄 매듭 */
+  const curtain=(p)=>{ const g=new THREE.Group(); B(g,1,12,1,0x5a3a20,-5,6,0); B(g,1,12,1,0x5a3a20,5,6,0); B(g,11,1,1,0x5a3a20,0,12,0); B(g,9,10,0.6,0x8a5a3a,0,6.6,0); return put(g,p,-0.4); };
+  const bones=(p)=>{ const g=new THREE.Group(); for(let i=0;i<7;i++){ const b=B(g,0.8,0.8,4,0xece4d0,(R()-0.5)*6,0.5+R()*1.2,(R()-0.5)*6); b.rotation.y=R()*3; } B(g,2.4,2,2.6,0xece4d0,0,1,0); return put(g,p); };
+  const jars=(p)=>{ const g=new THREE.Group(); for(let i=0;i<4;i++){ C(g,1.6,2,4,0xa8603a,(i%2)*4-2,2,Math.floor(i/2)*4-2,8); C(g,0.9,1.2,1,0x8a4a2a,(i%2)*4-2,4.4,Math.floor(i/2)*4-2,8); } return put(g,p,R()*3); };
+  const post=(p)=>{ const g=new THREE.Group(); B(g,2,14,2,0x5a3e24,0,7,0); B(g,2.6,0.7,2.6,0xb8a06a,0,9,0); B(g,2.6,0.7,2.6,0xb8a06a,0,4,0); return put(g,p); };
+  const lantern=(p)=>{ const g=new THREE.Group(); B(g,0.6,8,0.6,0x3a3a3a,0,4,0); B(g,2,2.4,2,0xffd27a,0,8.8,0,0x8a6a20); return put(g,p); };
+  const stalag=(p,h,c)=>{ const m=new THREE.Mesh(new THREE.ConeGeometry(2+h*0.12,h,5),M(c||0x77777a)); m.position.copy(p).add(new THREE.Vector3(0,h/2,0)); scene.add(m); };
+  const N=D.byId;
+  /* 땅 밑 길 — 훔친 짐, 사다리, 등잔 */
+  if(N.uw_shop){ const n=N.uw_shop; crate(at(n,-6,-6)); crate(at(n,-1,-8),4); barrel(at(n,6,-4)); barrel(at(n,7,3)); crate(at(n,-6,4),6); ladder(at(n,0,8),26); }
+  if(N.uw_wetoar){ const n=N.uw_wetoar; barrel(at(n,-4,0)); barrel(at(n,3,-3)); ladder(at(n,4,4),26); }
+  if(N.uw_mid){ ladder(at(N.uw_mid,3,0),26); lantern(at(N.uw_mid,-5,-3)); }
+  if(N.uw_salt){ ladder(at(N.uw_salt,2,0),26); barrel(at(N.uw_salt,-4,2)); }
+  /* 마른 굴 거점 — 코볼드 무리의 잠자리 */
+  if(N.uw_den){ const n=N.uw_den; fire(at(n,0,0),true);
+    [[-14,-8],[12,-10],[-10,12],[14,10]].forEach(([x,y])=>hay(at(n,x,y)));
+    [[-18,2],[-16,6],[18,-2],[16,4]].forEach(([x,y],i)=>tool(at(n,x,y),i%2?"pick":"shovel"));
+    const ring=[["shovel",0x7d7d78],[null,0x8c8c86],["bar",0x9a9a92],[null,0x7a7a74],["shovel",0x86868a],[null,0x6f8a6a]];
+    ring.forEach(([t,c],i)=>{ const a=i/ring.length*Math.PI*2, p=at(n,Math.cos(a)*9,Math.sin(a)*9); const g=kobold({body:c,belly:0xb8b4a6,tool:t}); put(g,p,-a+Math.PI/2); bob.push({g,y:p.y,ph:R()*6}); });
+    jars(at(n,4,-15)); }
+  /* 갈림목 — 표지 */
+  if(N.uw_fork) sign(at(N.uw_fork,3,-2));
+  /* 남쪽 갈래 — 파는 코볼드 둘 */
+  const sl=D.links.find(l=>l.kind==="dug"&&l.name==="남쪽 갈래");
+  if(sl){ const c=new THREE.CatmullRomCurve3(uwPath(sl,D)); [0.35,0.7].forEach((t,i)=>{ const p=c.getPoint(t); p.y=fy(p.y/UW_DY); const g=kobold({body:i?0xa0503a:0x8c8c86,tool:"shovel"}); put(g,p,1.6); bob.push({g,y:p.y,ph:R()*6}); }); }
+  /* 버섯 기슭 — 버섯 사람들 */
+  if(N.uw_shroom){ const n=N.uw_shroom; shroomGuy(at(n,-6,-4),9,0xb8352e); shroomGuy(at(n,4,-8),12,0xc0563a); shroomGuy(at(n,6,6),7,0xa82e48);
+    for(let i=0;i<7;i++) glowCap(at(n,(R()-0.5)*30,(R()-0.5)*22));
+    const L=new THREE.PointLight(0x8af0c0,1.2,130,1.6); L.position.copy(at(n,0,0)).add(new THREE.Vector3(0,18,0)); scene.add(L); }
+  /* 붉은 흙 굴 — 화덕, 우리, 휘장, 뼈, 항아리, 붉은 비늘 */
+  if(N.uw_redearth){ const n=N.uw_redearth; fire(at(n,0,2),true); cage(at(n,16,8)); curtain(at(n,15,-14)); bones(at(n,-14,-8)); jars(at(n,-16,6)); jars(at(n,8,-18));
+    [[-6,10,0xa83a2a,"spear"],[6,12,0x9a3a2a,null],[-10,-2,0xb04a32,"spear"]].forEach(([x,y,c,t])=>{ const p=at(n,x,y); const g=kobold({body:c,belly:0xc9774f,tool:t}); put(g,p,R()*6); bob.push({g,y:p.y,ph:R()*6}); }); }
+  /* 물 구덩이 방 — 기둥 넷(블록 방식은 따로 세운다) */
+  if(N.uw_pit&&mode!=="block"){ [-9,-3,3,9].forEach(x=>post(at(N.uw_pit,x,-6))); }
+  /* 인물 — 파일의 room 그대로 */
+  D.nodes.forEach(n=>{ const ids=[...(S.party||[]),...(S.npcs||[])].filter(c=>c&&c.room===n.id&&UW_FIG[c.id]).map(c=>c.id);
+    ids.forEach((id,i)=>{ const a=-0.9+i*0.75, p=at(n,Math.cos(a)*(n.r*0.45+6),Math.sin(a)*(n.r*0.45+6)+4); figure(id,p,Math.PI-a); }); });
+  /* 종유석 · 석순 — 굴 가장자리에 드문드문 */
+  if(mode==="block") D.links.filter(l=>l.kind==="walk"||l.kind==="dry"||l.kind==="stream").forEach(l=>{ const c=new THREE.CatmullRomCurve3(uwPath(l,D)), len=c.getLength();
+    for(let s=20;s<len;s+=45){ const p=c.getPoint(s/len), t=c.getTangent(s/len), side=R()<0.5?-1:1, w=l.kind==="dry"?20:12;
+      const q=new THREE.Vector3(p.x-t.z*w*side,fy(p.y/UW_DY),p.z+t.x*w*side); stalag(q,4+R()*8,p.y<-12*UW_DY?0x5a5b66:0x86868a); } });
+  if(mode==="glow"){ scene.add(new THREE.HemisphereLight(0xd8d0ff,0x302030,0.9)); }
+  return t=>{ bob.forEach(o=>{ o.g.position.y=o.y+Math.abs(Math.sin(t*0.004+o.ph))*(o.amp||0.8); });
+    fires.forEach(o=>{ const k=0.8+0.2*Math.sin(t*0.011+o.ph)+0.1*Math.sin(t*0.027+o.ph); o.L.intensity=o.base*k; o.g.scale.y=0.85+0.25*k; }); };
+}
+
 function uwSetMode(m){ uwMode=m; try{ localStorage.setItem("berix_uwmode",m); }catch{}
   document.querySelectorAll("[data-uwmode]").forEach(b=>b.classList.toggle("on",b.dataset.uwmode===m));
   $("s-world").dataset.uw3d=m==="plan"?"0":"1";
