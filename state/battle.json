@@ -3,48 +3,448 @@
     "name": "큰 공동 — 북쪽 턱과 층계 턱",
     "cols": 30,
     "rows": 20,
-    "round": 0,
+    "round": 1,
     "ground": "stone",
-    "note": "준비 판(1일째 오후). 위쪽 세 줄은 북쪽 바위 턱(층계 턱보다 15m 높음) — 일행이 엎드려 숨어 있다(무리 은신 성공, 코볼드 쪽에서 창 자루 소리 한 번). 우리 코볼드 열둘은 좁은 통로 입구에 웅크림, 둘은 통로 안. 층계 턱에 사냥조(홉고블린 둘·고블린 넷, 그물·장대)가 동쪽 내리막으로 올라왔다. 일행 쪽은 아직 들키지 않았다. 빛: 빛 버섯이 층계 턱 바닥에 드문드문(희미한 빛). 이자벨·리브는 빛 없이 아래를 보지 못한다.",
+    "note": "1라운드. 사냥조가 지그재그 내리막을 오르는 중(턱까지 한 번 더 꺾음) — 일행을 모른다(기습: 우선권 불리점). 우선권: 베릭스 20 · 리브 12 · 고블린 넷 11 · 홉고블린 둘 8 · 우리 코볼드(샥·우르쉬 포함) 6 · 이자벨 4 · 나딘 3. 베릭스가 나딘에게 태우라 이르고, 올라오는 놈은 하나씩 처리하자고 했다. 빛: 턱 위는 어둠, 이자벨·리브는 아래를 못 본다. 판 밖: 코볼드 전사 둘(통로 안), 브린(싸우지 않음).",
     "terrain": [
-      {"x":0,"y":0,"w":30,"h":3,"type":"hazard","kind":"high","elev":10,"surf":"stone","label":"북쪽 바위 턱(15m 위)"},
-      {"x":2,"y":0,"w":12,"h":1,"type":"hazard","kind":"mark","label":"좁은 통로 입구"},
-      {"x":24,"y":3,"w":3,"h":3,"type":"hazard","kind":"stairs","elev":5,"label":"지그재그 내리막(턱으로, 폭 3m)"},
-      {"x":0,"y":8,"w":2,"h":8,"type":"hazard","kind":"stairs","elev":-1,"label":"내리막(바닥으로, 서쪽)"},
-      {"x":28,"y":9,"w":2,"h":7,"type":"hazard","kind":"stairs","elev":-1,"label":"내리막(바닥으로, 동쪽)"},
-      {"x":0,"y":16,"w":30,"h":4,"type":"pit","kind":"pit","label":"낭떠러지(바닥까지 25m)"},
-      {"x":8,"y":6,"w":1,"h":1,"type":"hazard","kind":"rock","elev":2,"label":"석순(엄폐 반)"},
-      {"x":15,"y":11,"w":1,"h":1,"type":"hazard","kind":"rock","elev":2,"label":"석순(엄폐 반)"},
-      {"x":20,"y":5,"w":1,"h":1,"type":"hazard","kind":"rock","elev":2,"label":"석순(엄폐 반)"},
-      {"x":11,"y":13,"w":2,"h":1,"type":"hazard","kind":"mark","label":"빛 버섯"},
-      {"x":23,"y":9,"w":2,"h":1,"type":"hazard","kind":"mark","label":"빛 버섯"}
+      {
+        "x": 0,
+        "y": 0,
+        "w": 30,
+        "h": 3,
+        "type": "hazard",
+        "kind": "high",
+        "elev": 10,
+        "surf": "stone",
+        "label": "북쪽 바위 턱(15m 위)"
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "w": 12,
+        "h": 1,
+        "type": "hazard",
+        "kind": "mark",
+        "label": "좁은 통로 입구"
+      },
+      {
+        "x": 24,
+        "y": 3,
+        "w": 3,
+        "h": 3,
+        "type": "hazard",
+        "kind": "stairs",
+        "elev": 5,
+        "label": "지그재그 내리막(턱으로, 폭 3m)"
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "w": 2,
+        "h": 8,
+        "type": "hazard",
+        "kind": "stairs",
+        "elev": -1,
+        "label": "내리막(바닥으로, 서쪽)"
+      },
+      {
+        "x": 28,
+        "y": 9,
+        "w": 2,
+        "h": 7,
+        "type": "hazard",
+        "kind": "stairs",
+        "elev": -1,
+        "label": "내리막(바닥으로, 동쪽)"
+      },
+      {
+        "x": 0,
+        "y": 16,
+        "w": 30,
+        "h": 4,
+        "type": "pit",
+        "kind": "pit",
+        "label": "낭떠러지(바닥까지 25m)"
+      },
+      {
+        "x": 8,
+        "y": 6,
+        "w": 1,
+        "h": 1,
+        "type": "hazard",
+        "kind": "rock",
+        "elev": 2,
+        "label": "석순(엄폐 반)"
+      },
+      {
+        "x": 15,
+        "y": 11,
+        "w": 1,
+        "h": 1,
+        "type": "hazard",
+        "kind": "rock",
+        "elev": 2,
+        "label": "석순(엄폐 반)"
+      },
+      {
+        "x": 20,
+        "y": 5,
+        "w": 1,
+        "h": 1,
+        "type": "hazard",
+        "kind": "rock",
+        "elev": 2,
+        "label": "석순(엄폐 반)"
+      },
+      {
+        "x": 11,
+        "y": 13,
+        "w": 2,
+        "h": 1,
+        "type": "hazard",
+        "kind": "mark",
+        "label": "빛 버섯"
+      },
+      {
+        "x": 23,
+        "y": 9,
+        "w": 2,
+        "h": 1,
+        "type": "hazard",
+        "kind": "mark",
+        "label": "빛 버섯"
+      }
     ],
     "tokens": [
-      {"id":"verrix","name":"베릭스","side":"pc","x":17,"y":2,"hp":"106/106","st":["숨음"],"move":6,"range":24,"note":"턱 가장자리에 엎드림 · 슬롯 1레벨 4/4 · 2레벨 3/3 · 3레벨 3/3 · 4레벨 2/2"},
-      {"id":"isabel","name":"이자벨","side":"ally","x":19,"y":2,"hp":"29/29","st":["숨음"],"move":6,"note":"빛 없이는 아래가 안 보임"},
-      {"id":"liv","name":"리브","side":"ally","x":21,"y":2,"hp":"44/44","st":["숨음"],"move":6,"range":16,"note":"등잔 덮개 내림 · 빛 없이는 아래가 안 보임"},
-      {"id":"nadin","name":"나딘","side":"ally","x":15,"y":2,"hp":"44/44","st":["숨음"],"move":6,"range":24},
-      {"id":"brin","name":"브린","side":"neutral","x":13,"y":1,"hp":"16/16","st":["숨음"],"note":"싸우지 않는다 — 길잡이"},
-      {"id":"shak","name":"샥","side":"ally","x":10,"y":1,"hp":"10/10","sprite":"kb_warrior","note":"코볼드 무리를 이끈다"},
-      {"id":"ursh","name":"우르쉬","side":"ally","x":12,"y":0,"hp":"6/32","sprite":"kb_warrior","note":"붉은 흙 무리를 이끈다"},
-      {"id":"kb1","name":"코볼드 전사","side":"ally","x":2,"y":0,"hp":"7/7","sprite":"kb_warrior"},
-      {"id":"kb2","name":"코볼드 전사","side":"ally","x":3,"y":0,"hp":"7/7","sprite":"kb_warrior"},
-      {"id":"kb3","name":"코볼드 전사","side":"ally","x":4,"y":0,"hp":"7/7","sprite":"kb_warrior"},
-      {"id":"kb4","name":"코볼드 전사","side":"ally","x":5,"y":0,"hp":"7/7","sprite":"kb_warrior"},
-      {"id":"kb5","name":"코볼드 전사","side":"ally","x":6,"y":0,"hp":"7/7","sprite":"kb_warrior"},
-      {"id":"kb6","name":"코볼드 전사","side":"ally","x":7,"y":0,"hp":"7/7","sprite":"kb_warrior"},
-      {"id":"kb7","name":"코볼드 전사","side":"ally","x":8,"y":0,"hp":"7/7","sprite":"kb_warrior"},
-      {"id":"kb8","name":"코볼드 전사","side":"ally","x":9,"y":0,"hp":"7/7","sprite":"kb_warrior"},
-      {"id":"kb9","name":"코볼드 전사","side":"ally","x":2,"y":1,"hp":"7/7","sprite":"kb_warrior"},
-      {"id":"kb10","name":"코볼드 전사","side":"ally","x":3,"y":1,"hp":"7/7","sprite":"kb_warrior"},
-      {"id":"kb11","name":"코볼드 전사","side":"ally","x":4,"y":1,"hp":"7/7","sprite":"kb_warrior"},
-      {"id":"kb12","name":"코볼드 전사","side":"ally","x":5,"y":1,"hp":"7/7","sprite":"kb_warrior"},
-      {"id":"hob1","name":"홉고블린 전사","side":"enemy","x":24,"y":7,"hp":"11/11","sprite":"m_guard","move":6,"note":"롱소드·방패·장궁"},
-      {"id":"hob2","name":"홉고블린 전사","side":"enemy","x":22,"y":8,"hp":"11/11","sprite":"m_guard","move":6,"note":"롱소드·방패·장궁 · 내리막을 가리킴"},
-      {"id":"gob1","name":"고블린 전사","side":"enemy","x":25,"y":9,"hp":"10/10","sprite":"sh_human","move":6,"note":"그물"},
-      {"id":"gob2","name":"고블린 전사","side":"enemy","x":23,"y":10,"hp":"10/10","sprite":"sh_human","move":6,"note":"끝에 고리 달린 장대"},
-      {"id":"gob3","name":"고블린 전사","side":"enemy","x":26,"y":10,"hp":"10/10","sprite":"sh_human","move":6,"note":"그물·쇠목줄 꾸러미"},
-      {"id":"gob4","name":"고블린 전사","side":"enemy","x":21,"y":9,"hp":"10/10","sprite":"sh_human","move":6,"note":"쇼트보우 · 천장을 자꾸 올려다봄"}
-    ]
+      {
+        "id": "verrix",
+        "name": "베릭스",
+        "side": "pc",
+        "x": 17,
+        "y": 2,
+        "hp": "106/106",
+        "st": [
+          "숨음"
+        ],
+        "move": 6,
+        "range": 24,
+        "note": "턱 가장자리에 엎드림 · 슬롯 1레벨 4/4 · 2레벨 3/3 · 3레벨 3/3 · 4레벨 2/2"
+      },
+      {
+        "id": "isabel",
+        "name": "이자벨",
+        "side": "ally",
+        "x": 19,
+        "y": 2,
+        "hp": "29/29",
+        "st": [
+          "숨음"
+        ],
+        "move": 6,
+        "note": "빛 없이는 아래가 안 보임"
+      },
+      {
+        "id": "liv",
+        "name": "리브",
+        "side": "ally",
+        "x": 21,
+        "y": 2,
+        "hp": "44/44",
+        "st": [
+          "숨음"
+        ],
+        "move": 6,
+        "range": 16,
+        "note": "등잔 덮개 내림 · 빛 없이는 아래가 안 보임"
+      },
+      {
+        "id": "nadin",
+        "name": "나딘",
+        "side": "ally",
+        "x": 15,
+        "y": 2,
+        "hp": "44/44",
+        "st": [
+          "숨음"
+        ],
+        "move": 6,
+        "range": 24
+      },
+      {
+        "id": "brin",
+        "name": "브린",
+        "side": "neutral",
+        "x": 13,
+        "y": 1,
+        "hp": "16/16",
+        "st": [
+          "숨음"
+        ],
+        "note": "싸우지 않는다 — 길잡이"
+      },
+      {
+        "id": "shak",
+        "name": "샥",
+        "side": "ally",
+        "x": 10,
+        "y": 1,
+        "hp": "10/10",
+        "sprite": "kb_warrior",
+        "note": "코볼드 무리를 이끈다"
+      },
+      {
+        "id": "ursh",
+        "name": "우르쉬",
+        "side": "ally",
+        "x": 12,
+        "y": 0,
+        "hp": "6/32",
+        "sprite": "kb_warrior",
+        "note": "붉은 흙 무리를 이끈다"
+      },
+      {
+        "id": "kb1",
+        "name": "코볼드 전사",
+        "side": "ally",
+        "x": 2,
+        "y": 0,
+        "hp": "7/7",
+        "sprite": "kb_warrior"
+      },
+      {
+        "id": "kb2",
+        "name": "코볼드 전사",
+        "side": "ally",
+        "x": 3,
+        "y": 0,
+        "hp": "7/7",
+        "sprite": "kb_warrior"
+      },
+      {
+        "id": "kb3",
+        "name": "코볼드 전사",
+        "side": "ally",
+        "x": 4,
+        "y": 0,
+        "hp": "7/7",
+        "sprite": "kb_warrior"
+      },
+      {
+        "id": "kb4",
+        "name": "코볼드 전사",
+        "side": "ally",
+        "x": 5,
+        "y": 0,
+        "hp": "7/7",
+        "sprite": "kb_warrior"
+      },
+      {
+        "id": "kb5",
+        "name": "코볼드 전사",
+        "side": "ally",
+        "x": 6,
+        "y": 0,
+        "hp": "7/7",
+        "sprite": "kb_warrior"
+      },
+      {
+        "id": "kb6",
+        "name": "코볼드 전사",
+        "side": "ally",
+        "x": 7,
+        "y": 0,
+        "hp": "7/7",
+        "sprite": "kb_warrior"
+      },
+      {
+        "id": "kb7",
+        "name": "코볼드 전사",
+        "side": "ally",
+        "x": 8,
+        "y": 0,
+        "hp": "7/7",
+        "sprite": "kb_warrior"
+      },
+      {
+        "id": "kb8",
+        "name": "코볼드 전사",
+        "side": "ally",
+        "x": 9,
+        "y": 0,
+        "hp": "7/7",
+        "sprite": "kb_warrior"
+      },
+      {
+        "id": "kb9",
+        "name": "코볼드 전사",
+        "side": "ally",
+        "x": 2,
+        "y": 1,
+        "hp": "7/7",
+        "sprite": "kb_warrior"
+      },
+      {
+        "id": "kb10",
+        "name": "코볼드 전사",
+        "side": "ally",
+        "x": 3,
+        "y": 1,
+        "hp": "7/7",
+        "sprite": "kb_warrior"
+      },
+      {
+        "id": "kb11",
+        "name": "코볼드 전사",
+        "side": "ally",
+        "x": 4,
+        "y": 1,
+        "hp": "7/7",
+        "sprite": "kb_warrior"
+      },
+      {
+        "id": "kb12",
+        "name": "코볼드 전사",
+        "side": "ally",
+        "x": 5,
+        "y": 1,
+        "hp": "7/7",
+        "sprite": "kb_warrior"
+      },
+      {
+        "id": "hob1",
+        "name": "홉고블린 전사",
+        "side": "enemy",
+        "x": 25,
+        "y": 4,
+        "hp": "11/11",
+        "sprite": "m_guard",
+        "move": 6,
+        "note": "롱소드·방패·장궁",
+        "from": {
+          "x": 24,
+          "y": 7
+        },
+        "st": [
+          "기습당함"
+        ]
+      },
+      {
+        "id": "hob2",
+        "name": "홉고블린 전사",
+        "side": "enemy",
+        "x": 24,
+        "y": 5,
+        "hp": "11/11",
+        "sprite": "m_guard",
+        "move": 6,
+        "note": "롱소드·방패·장궁 · 내리막을 가리킴",
+        "from": {
+          "x": 22,
+          "y": 8
+        },
+        "st": [
+          "기습당함"
+        ]
+      },
+      {
+        "id": "gob1",
+        "name": "고블린 전사",
+        "side": "enemy",
+        "x": 26,
+        "y": 5,
+        "hp": "10/10",
+        "sprite": "sh_human",
+        "move": 6,
+        "note": "그물",
+        "from": {
+          "x": 25,
+          "y": 9
+        },
+        "st": [
+          "기습당함"
+        ]
+      },
+      {
+        "id": "gob2",
+        "name": "고블린 전사",
+        "side": "enemy",
+        "x": 25,
+        "y": 6,
+        "hp": "10/10",
+        "sprite": "sh_human",
+        "move": 6,
+        "note": "끝에 고리 달린 장대",
+        "from": {
+          "x": 23,
+          "y": 10
+        },
+        "st": [
+          "기습당함"
+        ]
+      },
+      {
+        "id": "gob3",
+        "name": "고블린 전사",
+        "side": "enemy",
+        "x": 24,
+        "y": 6,
+        "hp": "10/10",
+        "sprite": "sh_human",
+        "move": 6,
+        "note": "그물·쇠목줄 꾸러미",
+        "from": {
+          "x": 26,
+          "y": 10
+        },
+        "st": [
+          "기습당함"
+        ]
+      },
+      {
+        "id": "gob4",
+        "name": "고블린 전사",
+        "side": "enemy",
+        "x": 26,
+        "y": 6,
+        "hp": "10/10",
+        "sprite": "sh_human",
+        "move": 6,
+        "note": "쇼트보우 · 천장을 자꾸 올려다봄",
+        "from": {
+          "x": 21,
+          "y": 9
+        },
+        "st": [
+          "기습당함"
+        ]
+      }
+    ],
+    "init": [
+      "verrix",
+      "liv",
+      "gob1",
+      "gob2",
+      "gob3",
+      "gob4",
+      "hob1",
+      "hob2",
+      "shak",
+      "ursh",
+      "kb1",
+      "kb2",
+      "kb3",
+      "kb4",
+      "kb5",
+      "kb6",
+      "kb7",
+      "kb8",
+      "kb9",
+      "kb10",
+      "kb11",
+      "kb12",
+      "isabel",
+      "nadin"
+    ],
+    "turn": "verrix"
   }
 }
