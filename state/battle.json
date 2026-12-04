@@ -1,0 +1,414 @@
+{
+  "battle": {
+    "name": "큰 공동 — 동쪽 언덕 진지(카즈라)",
+    "cols": 30,
+    "rows": 24,
+    "round": 0,
+    "ground": "stone",
+    "terrain": [
+      {
+        "x": 7,
+        "y": 4,
+        "w": 8,
+        "h": 1,
+        "type": "hazard",
+        "kind": "lowwall",
+        "elev": 1,
+        "label": "석순 울타리(가슴 높이, 엄폐 반)"
+      },
+      {
+        "x": 16,
+        "y": 4,
+        "w": 8,
+        "h": 1,
+        "type": "hazard",
+        "kind": "lowwall",
+        "elev": 1,
+        "label": "석순 울타리(가슴 높이, 엄폐 반)"
+      },
+      {
+        "x": 7,
+        "y": 20,
+        "w": 8,
+        "h": 1,
+        "type": "hazard",
+        "kind": "lowwall",
+        "elev": 1,
+        "label": "석순 울타리(가슴 높이, 엄폐 반)"
+      },
+      {
+        "x": 16,
+        "y": 20,
+        "w": 8,
+        "h": 1,
+        "type": "hazard",
+        "kind": "lowwall",
+        "elev": 1,
+        "label": "석순 울타리(가슴 높이, 엄폐 반)"
+      },
+      {
+        "x": 7,
+        "y": 5,
+        "w": 1,
+        "h": 6,
+        "type": "hazard",
+        "kind": "lowwall",
+        "elev": 1,
+        "label": "석순 울타리(가슴 높이, 엄폐 반)"
+      },
+      {
+        "x": 7,
+        "y": 13,
+        "w": 1,
+        "h": 7,
+        "type": "hazard",
+        "kind": "lowwall",
+        "elev": 1,
+        "label": "석순 울타리(가슴 높이, 엄폐 반)"
+      },
+      {
+        "x": 23,
+        "y": 5,
+        "w": 1,
+        "h": 15,
+        "type": "hazard",
+        "kind": "lowwall",
+        "elev": 1,
+        "label": "석순 울타리(가슴 높이, 엄폐 반)"
+      },
+      {
+        "x": 7,
+        "y": 11,
+        "w": 1,
+        "h": 2,
+        "type": "hazard",
+        "kind": "wall",
+        "elev": 1,
+        "label": "서쪽 문(금 감 — 남은 내구 5/17)"
+      },
+      {
+        "x": 15,
+        "y": 4,
+        "w": 1,
+        "h": 1,
+        "type": "hazard",
+        "kind": "high",
+        "elev": 2,
+        "surf": "wood",
+        "label": "북쪽 망루(높이 3m, 엄폐 3/4)"
+      },
+      {
+        "x": 15,
+        "y": 20,
+        "w": 1,
+        "h": 1,
+        "type": "hazard",
+        "kind": "high",
+        "elev": 2,
+        "surf": "wood",
+        "label": "남쪽 망루(높이 3m, 엄폐 3/4)"
+      },
+      {
+        "x": 13,
+        "y": 10,
+        "w": 4,
+        "h": 4,
+        "type": "hazard",
+        "kind": "building",
+        "elev": 2,
+        "label": "대장 천막(열린 궤짝)"
+      },
+      {
+        "x": 10,
+        "y": 12,
+        "w": 1,
+        "h": 1,
+        "type": "hazard",
+        "kind": "mark",
+        "label": "모닥불(밝은 빛 6m)"
+      },
+      {
+        "x": 20,
+        "y": 7,
+        "w": 2,
+        "h": 2,
+        "type": "hazard",
+        "kind": "crate",
+        "elev": 1,
+        "label": "우리(문 열림 — 비었음)"
+      },
+      {
+        "x": 20,
+        "y": 10,
+        "w": 2,
+        "h": 2,
+        "type": "hazard",
+        "kind": "crate",
+        "elev": 1,
+        "label": "우리(고블린 둘 시체)"
+      },
+      {
+        "x": 20,
+        "y": 13,
+        "w": 2,
+        "h": 2,
+        "type": "hazard",
+        "kind": "crate",
+        "elev": 1,
+        "label": "우리(빔)"
+      },
+      {
+        "x": 24,
+        "y": 0,
+        "w": 6,
+        "h": 24,
+        "type": "hazard",
+        "kind": "mark",
+        "label": "가파른 비탈(오르기 어려운 지형)"
+      },
+      {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 24,
+        "type": "hazard",
+        "kind": "mark",
+        "label": "완만한 비탈"
+      },
+      {
+        "x": 9,
+        "y": 17,
+        "w": 4,
+        "h": 3,
+        "type": "hazard",
+        "kind": "mark",
+        "label": "불타는 움막"
+      }
+    ],
+    "tokens": [
+      {
+        "id": "verrix",
+        "name": "베릭스",
+        "side": "pc",
+        "x": 18,
+        "y": 8,
+        "hp": "106/106",
+        "st": [
+          "집중: 환상력"
+        ],
+        "move": 6,
+        "range": 24,
+        "note": "슬롯 1레벨 4/4 · 2레벨 0/3 · 3레벨 3/3 · 4레벨 2/2 · 영감의 말 4/6 · 매혹의 마법 0/1"
+      },
+      {
+        "id": "kazra",
+        "name": "카즈라",
+        "side": "neutral",
+        "x": 19,
+        "y": 8,
+        "hp": "57/65",
+        "st": [
+          "공포(베릭스)",
+          "환상: 목을 감은 가시 사슬"
+        ],
+        "move": 7,
+        "note": "장대 칼(사거리 3m)·손도끼 둘 · 분노 3/4 남음, 지금은 분노 아님 · 공포: 베릭스가 보이는 동안 판정·공격 불리점, 그에게 다가갈 수 없음 · 차례 끝마다 지혜 내성 DC 17"
+      },
+      {
+        "id": "isabel",
+        "name": "이자벨",
+        "side": "ally",
+        "x": 17,
+        "y": 11,
+        "hp": "26/29",
+        "move": 6,
+        "note": "레이피어 칼집에 넣음"
+      },
+      {
+        "id": "nadin",
+        "name": "나딘",
+        "side": "ally",
+        "x": 18,
+        "y": 10,
+        "hp": "44/44",
+        "move": 6,
+        "range": 24,
+        "note": "임시 HP 10 · 슬롯 1레벨 4/4 · 2레벨 3/3 · 3레벨 2/3"
+      },
+      {
+        "id": "liv",
+        "name": "리브",
+        "side": "ally",
+        "x": 17,
+        "y": 10,
+        "hp": "44/44",
+        "move": 6,
+        "range": 16,
+        "note": "임시 HP 10"
+      },
+      {
+        "id": "shak",
+        "name": "샥",
+        "side": "ally",
+        "x": 20,
+        "y": 9,
+        "hp": "10/10",
+        "sprite": "kb_warrior",
+        "note": "임시 HP 10 · 비늘 흐린 작은 것들 곁"
+      },
+      {
+        "id": "ursh",
+        "name": "우르쉬",
+        "side": "ally",
+        "x": 11,
+        "y": 12,
+        "hp": "32/32",
+        "sprite": "kb_warrior",
+        "note": "임시 HP 10 · 모닥불 곁"
+      },
+      {
+        "id": "hob_c",
+        "name": "항복한 홉고블린",
+        "side": "enemy",
+        "x": 19,
+        "y": 9,
+        "hp": "0/11",
+        "down": true,
+        "sprite": "m_guard",
+        "note": "이자벨이 처형함"
+      },
+      {
+        "id": "boss",
+        "name": "한쪽 귀 홉고블린",
+        "side": "enemy",
+        "x": 11,
+        "y": 11,
+        "hp": "0/58",
+        "down": true,
+        "sprite": "m_guard",
+        "note": "카즈라에게 죽음"
+      },
+      {
+        "id": "kb1",
+        "name": "코볼드 전사",
+        "side": "ally",
+        "x": 8,
+        "y": 8,
+        "hp": "7/7",
+        "sprite": "kb_warrior",
+        "note": "진지 안에서 쉬는 중"
+      },
+      {
+        "id": "kb2",
+        "name": "코볼드 전사",
+        "side": "ally",
+        "x": 8,
+        "y": 9,
+        "hp": "7/7",
+        "sprite": "kb_warrior",
+        "note": "진지 안에서 쉬는 중"
+      },
+      {
+        "id": "kb3",
+        "name": "코볼드 전사",
+        "side": "ally",
+        "x": 8,
+        "y": 10,
+        "hp": "7/7",
+        "sprite": "kb_warrior",
+        "note": "진지 안에서 쉬는 중"
+      },
+      {
+        "id": "kb4",
+        "name": "코볼드 전사",
+        "side": "ally",
+        "x": 8,
+        "y": 13,
+        "hp": "7/7",
+        "sprite": "kb_warrior",
+        "note": "진지 안에서 쉬는 중"
+      },
+      {
+        "id": "kb5",
+        "name": "코볼드 전사",
+        "side": "ally",
+        "x": 9,
+        "y": 11,
+        "hp": "7/7",
+        "sprite": "kb_warrior",
+        "note": "진지 안에서 쉬는 중"
+      },
+      {
+        "id": "kb6",
+        "name": "코볼드 전사",
+        "side": "ally",
+        "x": 9,
+        "y": 12,
+        "hp": "7/7",
+        "sprite": "kb_warrior",
+        "note": "진지 안에서 쉬는 중"
+      },
+      {
+        "id": "kb7",
+        "name": "코볼드 전사",
+        "side": "ally",
+        "x": 9,
+        "y": 13,
+        "hp": "7/7",
+        "sprite": "kb_warrior",
+        "note": "진지 안에서 쉬는 중"
+      },
+      {
+        "id": "kb8",
+        "name": "코볼드 전사",
+        "side": "ally",
+        "x": 10,
+        "y": 9,
+        "hp": "7/7",
+        "sprite": "kb_warrior",
+        "note": "진지 안에서 쉬는 중"
+      },
+      {
+        "id": "kb9",
+        "name": "코볼드 전사",
+        "side": "ally",
+        "x": 10,
+        "y": 10,
+        "hp": "7/7",
+        "sprite": "kb_warrior",
+        "note": "진지 안에서 쉬는 중"
+      },
+      {
+        "id": "kb10",
+        "name": "코볼드 전사",
+        "side": "ally",
+        "x": 11,
+        "y": 9,
+        "hp": "7/7",
+        "sprite": "kb_warrior",
+        "note": "진지 안에서 쉬는 중"
+      },
+      {
+        "id": "kb11",
+        "name": "코볼드 전사",
+        "side": "ally",
+        "x": 12,
+        "y": 14,
+        "hp": "7/7",
+        "sprite": "kb_warrior",
+        "note": "진지 안에서 쉬는 중"
+      },
+      {
+        "id": "kb12",
+        "name": "코볼드 전사",
+        "side": "ally",
+        "x": 12,
+        "y": 15,
+        "hp": "7/7",
+        "sprite": "kb_warrior",
+        "note": "진지 안에서 쉬는 중"
+      }
+    ],
+    "note": "준비 판. 1일째 해 질 무렵. 베릭스가 우리 앞에서 카즈라에게 환상력(2레벨 슬롯 1→0, 지능 내성 1d20[8]+1=9 vs 17 실패, 가시 사슬이 목을 감는 환상, 2d8[3,5]=8 정신) → 매혹의 마법 공포(지혜 내성 1d20[6]+0=6 vs 17 실패). 베릭스 차례 진행 중 — 보조 행동·이동 남음. 일행은 \"잠시 기다려 주시오\"로 대기. 비늘 흐린 작은 것 여섯은 샥 곁(판에는 샥만). 고블린 시체 둘은 우리 안."
+  }
+}
