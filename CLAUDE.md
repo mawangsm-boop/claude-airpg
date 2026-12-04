@@ -211,6 +211,7 @@ logs/rolls.log           굴림 기록 (dice.js가 자동으로 남긴다)
 transcripts/S{회차}/      회차 대화 원본 (record.js가 녹화, git 제외 — 이 Mac에만 있다)
 log.md                   GM 자신의 진행 메모(사용자에게 보이지 않음)
 characters.md            캐릭터 외모 잠금 (이미지 프롬프트 만들 때만)
+world_canon.md           세계관 정본 — 신 다섯·에스바리 등 종족(포가튼 렐름 아님, '드로우'·롤스 없음). 신·종족·문화를 서술하기 전에 연다
 gm_notes/S{회차}_scenario.md  아크 설계 문서, GM 전용 비공개
 archive/state_schema.md  state 파일 스키마 상세 — 구조가 헷갈릴 때만 연다
 archive/novelization_style.md  소설화 문체 지침 — 정식 소설화를 쓸 때만 연다
