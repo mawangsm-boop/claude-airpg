@@ -10071,7 +10071,7 @@ function renderTension(){
   }
   box.innerHTML=h;
 }
-const HB_VERSION="v2.96";
+const HB_VERSION="v2.97";
 function header(){
   $("hTitle").textContent=S.pc.name+" · 핸드북";
   $("hMeta").textContent=`${S.session}회차 · ${S.arc} · 현재 위치 ${S.place} · ${S.checkpoint} · 핸드북 ${HB_VERSION}`;
@@ -11315,8 +11315,8 @@ const ISO_OBJ={building:["#cbb894","#a8946f","#8a7758"],wall:["#b5b0a2","#8f8a7c
 const BT_PB="./assets/sprites/party_c.png?v=275", BT_FB="./assets/sprites/foes_c.png";
 const BT_KBC="./assets/sprites/kobold_c.png", BT_F2C="./assets/sprites/foes2_c.png", BT_F3C="./assets/sprites/foes3_c.png", BT_ALC="./assets/sprites/allies_c.png"; const BT_RSC="./assets/sprites/residents_c.png";
 /* 네 방향 모두 따로 그린 그림. 처음 받은 둘째 장은 첫 장을 거울처럼 뒤집은 그림이라(무기 든 손이 바뀜) 손 위치를 못 박아 다시 받았다(v2.52). */
-/* v2.95: 장비 층 — 칸에 layers:[{item:"아이템 id"(또는 re:"이름 정규식"),src}]를 두면, 그 인물이 그 아이템을 장착(equipped)했을 때만
-   같은 크기의 투명 층 그림을 같은 칸 위치에 겹쳐 그린다. 층 그림은 sprite3d/chars/<인물>/ 스크립트로 만든다(망토 cape.js·막대 wand.js). */
+/* v2.95: 장비 층 — 칸에 layers:[{item:"아이템 id"(또는 re:"이름 정규식"),src 또는 full}]를 두면, 그 인물이 그 아이템을 장착(equipped)했을 때만
+   같은 크기의 투명 층 그림(src)을 같은 칸 위치에 겹쳐 그린다. full은 바탕 대신 통째로 바꿔 끼우는 완성 그림(v2.97 — 손 모양이 바뀌는 무기). 층 그림은 sprite3d/chars/<인물>/ 스크립트로 만든다(망토 cape.js·막대 wand.js). */
 const BT_SHEETS=[
   /* v2.76~: 파티 여섯 명 모두 층 방식(기본 몸 + 옷 + 무기, 3D 틀·마스크 편집)으로 다시 그려 인물별 그림표(pd_*.png)로 뺌. 칸은 몸 중심이 가운데·발끝이 아래 — 긴 무기는 반대쪽에 빈 여백 */
   /* v2.73: 파티를 거점 식구(아이린 세트)와 같은 그림체·비율로 다시 그림(2026-11-20). 인물마다 칸을 따로 떼어 담아 옆 사람 조각이 섞이지 않게 함. 네 방향 모두 같은 손에 같은 물건 */
@@ -11327,8 +11327,8 @@ const BT_SHEETS=[
     liv:{f:[0,2,170,290,"./assets/sprites/pd_liv.png?v=276"],b:[176,0,134,292,"./assets/sprites/pd_liv.png?v=276"],fr:[316,2,170,290,"./assets/sprites/pd_liv.png?v=276"],bl:[492,0,146,292,"./assets/sprites/pd_liv.png?v=276"]},
     neri:{f:[0,0,134,290,"./assets/sprites/pd_neri.png?v=279"],b:[140,1,194,289,"./assets/sprites/pd_neri.png?v=279"],fr:[340,1,174,289,"./assets/sprites/pd_neri.png?v=279"],bl:[520,0,162,290,"./assets/sprites/pd_neri.png?v=279"]},
     idra:{f:[0,0,160,291,"./assets/sprites/pd_idra.png?v=283"],b:[166,3,142,288,"./assets/sprites/pd_idra.png?v=283"],fr:[314,2,138,289,"./assets/sprites/pd_idra.png?v=283"],bl:[458,4,174,287,"./assets/sprites/pd_idra.png?v=283"]},
-    nadin:{f:[0,0,146,290,"./assets/sprites/pd_nadin.png?v=301"],b:[152,3,138,287,"./assets/sprites/pd_nadin.png?v=301"],fr:[296,2,140,288,"./assets/sprites/pd_nadin.png?v=301"],bl:[442,2,166,288,"./assets/sprites/pd_nadin.png?v=301"],
-      layers:[{item:"item_war_mage_wand_s62",src:"./assets/sprites/pd_nadin_wand.png?v=301"}]}}},
+    nadin:{f:[0,0,142,290,"./assets/sprites/pd_nadin.png?v=302"],b:[148,3,148,287,"./assets/sprites/pd_nadin.png?v=302"],fr:[302,2,140,288,"./assets/sprites/pd_nadin.png?v=302"],bl:[448,2,138,288,"./assets/sprites/pd_nadin.png?v=302"],
+      layers:[{item:"item_war_mage_wand_s62",full:"./assets/sprites/pd_nadin_wand.png?v=302"}]}}},
   /* v2.63: 코볼드 — 네 방향, 작은 크기라 0.78배. 날개 코볼드 셋 중 특정 개체는 토큰 sprite로 지정 */
   {src:"./assets/sprites/kobold.png",w:1024,h:682,scale:0.78,cells:{
     kb_warrior:{f:[17,89,159,225],b:[17,369,159,228],fr:[14,87,155,228,BT_KBC],bl:[9,367,160,232,BT_KBC]},
@@ -11594,7 +11594,7 @@ function bt3Img(src){ let im=BT3_IMG[src];
 function btEquipLayers(t,C){ if(!C||!C.layers||!t) return [];
   const who=[S.pc,...(S.party||[]),...(S.npcs||[])].find(c=>c&&c.id===t.id); if(!who) return [];
   const eq=(who.items||(who.sheet&&who.sheet.items)||[]).filter(i=>i&&i.equipped);
-  return C.layers.filter(L=>eq.some(i=>i.id===L.item||(L.re&&new RegExp(L.re).test(i.n||"")))).map(L=>L.src); }
+  return C.layers.filter(L=>eq.some(i=>i.id===L.item||(L.re&&new RegExp(L.re).test(i.n||"")))); }
 function bt3Tex(src,rect,flip,over){
   over=over||[];
   const key=src+"|"+rect.join(",")+"|"+(flip?1:0)+"|"+over.join("+"); if(BT3_TEX[key]) return BT3_TEX[key];
@@ -12280,7 +12280,8 @@ function bt3Faces(){
     let cell,flip=false;
     if(front){ if(right&&C.fr) cell=C.fr; else{ cell=C.f; flip=right; } }
     else{ if(!right&&C.bl) cell=C.bl; else{ cell=C.b||C.f; flip=!right; } }
-    const tex=bt3Tex(cell[4]||k.spr.s.src,cell.slice(0,4),flip,btEquipLayers(k.t,C));
+    const lay=btEquipLayers(k.t,C), full=lay.filter(L=>L.full).pop();   /* full: 장착하면 바탕을 통째로 바꾼 완성 그림(손이 옮겨 가는 무기 등), src: 위에 겹치는 층 */
+    const tex=bt3Tex(full?full.full:(cell[4]||k.spr.s.src),cell.slice(0,4),flip,lay.filter(L=>L.src).map(L=>L.src));
     if(tex&&k.sp.material.map!==tex){ k.sp.material.map=tex; k.sp.material.needsUpdate=true;
       const H=1.6*cell[3]/250*(k.spr.s.scale||1)*(k.spr.c.k||1); k.sp.scale.set(H*cell[2]/cell[3],H,1); }
   });
