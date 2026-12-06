@@ -157,7 +157,7 @@ CLAUDE.md의 축약 규칙만으로 판단이 서지 않을 때만 여는 문서
   - (v2.62 추가) 적 — 남녀·보통/덩치·근접/원거리/마법: `f_sword`(여검사·여도적) `f_brute`(여장사·도끼) `m_hxbow`(중쇠뇌) `f_javelin`(투창·투석) `m_mage`(마법사·주술사) `f_witch`(마녀) `m_priest`(사제·신관, 덩치) `f_bigmage`(노파·대마녀, 덩치) `m_spear`(창병) `f_dagger`(단검·자객) `m_guard`(경비·위병·기사, 덩치) `f_xbow`(척후·여쇠뇌). 괄호 안 낱말이 이름·메모에 있으면 자동, 아니면 `sprite`로 지정.
   - (v2.62 추가) 직업 없는 아군: `marta` `gro` `dorik` `moira` `seva`(이름으로 자동) `militia`(자경단·민병·마을 사람·일꾼).
   - (v2.62 추가) 그림이 없으면 검은 그림자가 선다(3D 핀 대신): `sh_human`(기본) `sh_brute`(덩치·거한) `sh_wolf`(늑대·개·곰·짐승) `sh_bird`(부엉이·까마귀·박쥐·새) `sh_ogre`(오우거·트롤·거인·괴물·골렘) `sh_spider`(거미·지네·전갈). 이것도 `sprite`로 지정할 수 있다.
-  - (v2.95 추가) 장비 층: 그림 칸에 `layers:[{item:"아이템 id", src}]`(또는 `re`: 아이템 이름 정규식)를 두면 그 인물이 그 아이템을 `equipped:true`로 갖고 있을 때만 같은 크기의 투명 층을 겹쳐 그린다. 지금: 이자벨 보호의 망토(`pd_isabel_cape.png`, 바탕은 `pd_isabel_base.png`), 나딘 전쟁 마법사의 지팡이(`pd_nadin_wand.png`). 층 그림은 `~/Claude/sprite3d/chars/<인물>/`의 스크립트(cape.js·wand.js)로 만든다.
+  - (v2.95 추가) 장비 층: 그림 칸에 `layers:[{item:"아이템 id", src}]`(또는 `re`: 아이템 이름 정규식)를 두면 그 인물이 그 아이템을 `equipped:true`로 갖고 있을 때만 같은 크기의 투명 층을 겹쳐 그린다. 지금: 이자벨 보호의 망토(`pd_isabel_cape.png`, 바탕은 `pd_isabel_base.png`) (나딘 막대는 ChatGPT 층으로 다시 받는 중). 층 그림은 `~/Claude/sprite3d/chars/<인물>/`의 스크립트(cape.js·wand.js)로 만든다.
   - (v2.63 추가) 코볼드: `kb_warrior`(기본) `kb_thrower`(투척) `kb_digger`(곡괭이) `kb_winged`(날개 코볼드 기본) `kb_winged_old`(잿빛·찢긴 날개) `kb_winged_young`(녹청·이빨 칼) — 개별 날개 코볼드는 토큰 `sprite`로 지정.
   - (v2.72 추가) 거점 식구: `rea` `npc_vesperhusk_s36`(빈 그릇 베스퍼) `cora` `irene` `ines_calo` `halde_brunn` — 토큰 id가 같으면 저절로, 아니면 이름(레아·코라·아이린·이네스·할데·빈 그릇 베스퍼)으로 고른다.
   - (v2.64 추가) 정령·빛(빛나는 실루엣): `sp_wisp`(불빛·도깨비불·정령) `sp_ghost`(유령·망령) `sp_fire`(불 정령) `sp_water`(물 정령) `sp_air`(바람 정령) `sp_earth`(흙·돌 정령).
