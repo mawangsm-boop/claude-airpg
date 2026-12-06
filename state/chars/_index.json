@@ -4,7 +4,8 @@
     "isabel",
     "liv",
     "neri",
-    "idra"
+    "idra",
+    "kazra"
   ],
   "npcs": [
     "entity",
@@ -51,8 +52,7 @@
     "berta",
     "ursh",
     "tik",
-    "brin",
-    "kazra"
+    "brin"
   ],
   "npcMinor": "_minor"
 }

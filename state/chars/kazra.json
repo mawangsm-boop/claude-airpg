@@ -2,7 +2,7 @@
   "char": {
     "id": "kazra",
     "name": "카즈라",
-    "role": "에스바리(땅 밑 엘프) · 여성 · 스무 남짓으로 보임 · 장대 칼을 쓰는 전사 · 큰 공동의 책임자(베릭스가 임명)",
+    "role": "여성 · 에스바리(땅 밑 엘프) · 스무 남짓으로 보임 · 바바리안(야성의 심장) 6레벨 · 큰 공동의 책임자",
     "hp": {
       "cur": 65,
       "max": 65
@@ -21,7 +21,7 @@
     "unknown": "베릭스 일행이 누구인지·어디서 왔는지, 지하도시, 붉은 흙 일",
     "look": "Kazra, a female dark elf barbarian who looks in her early twenties. Dark violet-tinged black skin, long white hair tied high on one side into a single long braid with the other side cut short, pale lilac eyes, pointed elven ears, a strong, fit warrior's build with solid muscular arms and shoulders, a firm defined abdomen and powerful thighs — clearly strong and feminine, not skinny and not bodybuilder-bulky, a few thin straight scars on her arms, a cold, calculating expression with a faint narrow smirk. A choker of woven pale spider silk hiding an old shackle scar around her neck. Wearing pale white spider-silk wraps: a band of layered spider-silk wraps bound tightly around her chest, softly semi-sheer like the rest of the silk but layered thick enough over the front to cover her nipples, bare midriff, a short white fur mantle over one shoulder only, a belt strung with carved bone beads holding front and back spider-silk panels that fall above the knee with open sides, bone rings at her wrists and ankles, bare feet, two throwing handaxes at her belt, a long-hafted glaive.",
     "stance": "호의",
-    "at": "큰 공동 — 동쪽 언덕 진지(책임자)",
+    "at": "큰 공동",
     "stanceWhy": "",
     "items": [
       {
@@ -44,6 +44,127 @@
         "d": "65회차 1일째 밤, 북동쪽 천장 바위 굴 어귀에서 카즈라가 자리 싸움의 법대로 패배를 인정하며 자루 쪽으로 내민 장대 칼(글레이브). 1d10 베기·무거움·간격 3m·양손. 베릭스는 숙련이 없다. / 65회차 3일째 밤 남쪽 기슭에서 베릭스가 '이미 내 식구가 되었으니 돌려주겠소. 나를 위해 싸워주시오'라며 돌려줌.",
         "sum": "카즈라가 바친 장대 칼 · 1d10 베기 · 간격 3m"
       }
-    ]
+    ],
+    "align": "중립",
+    "spotlight": "땅 밑 길·물길·거미(동물과 말하기 의식), 용언어로 코볼드를 부림, 장대 칼로 앞에 서는 싸움. 물고기 놈들과 오르셀 이야기가 나오면 먼저 나선다.",
+    "susp": {
+      "cur": 0,
+      "max": 6,
+      "note": "숨은 본성을 의심하는 칸은 쓰지 않는다 — 그녀는 베릭스가 남의 머릿속에 손을 넣는다는 것을 65회차에 직접 겪어 안다(사실로 앎). 그가 다시 그녀에게 정신 마법을 쓰면 관계 사건으로 적는다."
+    },
+    "sheet": {
+      "race": "에스바리(땅 밑 엘프 — 2024 PHB 엘프 종족 수치)",
+      "cls": "바바리안 (야성의 심장)",
+      "level": 6,
+      "ac": 15,
+      "ac_note": "아버지의 사슬 셔츠(엘프 사슬: 사슬 셔츠 13 + 민첩 1 + 1). 셔츠를 벗으면 비무장 방어 14(10+민첩 1+건강 3).",
+      "stats": {
+        "STR": 18,
+        "DEX": 13,
+        "CON": 16,
+        "INT": 12,
+        "WIS": 10,
+        "CHA": 8
+      },
+      "profBonus": 3,
+      "speed": "12m(빠른 이동 포함, 중갑 아닐 때)",
+      "senses": "어둠 시야 36m",
+      "languages": "공용어 · 용언어 · 땅 밑 말",
+      "skills": {
+        "proficient": [
+          "지각"
+        ],
+        "note": "65회차 GM 확정: 예리한 감각=지각. 바바리안 기술 둘·배경·기원 재주는 아직 미정 — 다음에 사용자와 정한다."
+      },
+      "saves": "근력·건강 숙련",
+      "resources": [
+        {
+          "id": "res_kazra_rage",
+          "n": "분노",
+          "dice": "",
+          "cur": 4,
+          "max": 4,
+          "recharge": "long",
+          "note": "2024 바바리안: 짧은 휴식에 1회 회복, 긴 휴식에 전부. 분노 중 근력 판정·내성 이점, 베기·찌르기·때리기 저항, 근력 무기 피해 +2. 보조 행동으로 켜고 매 차례 공격·내성 강요·보조 행동으로 이어 감.",
+          "act": "bonus",
+          "sum": "4회 · 피해 +2 · 물리 저항"
+        },
+        {
+          "id": "res_kazra_wild_aspect",
+          "n": "야성의 모습(6레벨)",
+          "dice": "",
+          "cur": 1,
+          "max": 1,
+          "recharge": "long",
+          "note": "긴 휴식마다 하나를 고름 — 올빼미(어둠 시야 +18m) · 표범(오르기 속도) · 연어(헤엄 속도). 지금: 연어(12월 30일 밤에 고름).",
+          "sum": "지금: 연어(헤엄 속도)"
+        }
+      ],
+      "abilities": [
+        {
+          "id": "ab_kazra_unarmored",
+          "n": "비무장 방어",
+          "t": "1레벨",
+          "d": "갑옷을 입지 않으면 AC 10+민첩+건강 = 14. 지금은 사슬 셔츠가 더 높다."
+        },
+        {
+          "id": "ab_kazra_reckless",
+          "n": "무모한 공격",
+          "t": "2레벨",
+          "d": "자기 차례 첫 공격 때 고른다 — 그 차례 근력 공격에 이점, 다음 차례 시작까지 그녀를 노리는 공격도 이점."
+        },
+        {
+          "id": "ab_kazra_danger",
+          "n": "위험 감지",
+          "t": "2레벨",
+          "d": "민첩 내성에 이점(무력화되지 않았을 때)."
+        },
+        {
+          "id": "ab_kazra_primal",
+          "n": "원초의 지식",
+          "t": "3레벨",
+          "d": "분노 중 곡예·위협·지각·은신·생존 판정을 근력으로 할 수 있다."
+        },
+        {
+          "id": "ab_kazra_extra",
+          "n": "추가 공격",
+          "t": "5레벨",
+          "d": "공격 행동에 공격 둘."
+        },
+        {
+          "id": "ab_kazra_fast",
+          "n": "빠른 이동",
+          "t": "5레벨",
+          "d": "중갑을 입지 않으면 속도 +3m."
+        },
+        {
+          "id": "ab_kazra_heart",
+          "n": "야성의 심장 — 동물과 말하기·짐승 감각(의식) / 분노의 야성",
+          "t": "3레벨",
+          "d": "의식으로 동물과 말하기·짐승 감각. 분노를 켤 때마다 곰·독수리·늑대 중 하나 — 늑대: 분노 중 그녀 곁 1.5m 안의 적에게 아군이 공격할 때 이점."
+        },
+        {
+          "id": "ab_kazra_fey",
+          "n": "엘프 혈통",
+          "t": "종족",
+          "d": "매혹 내성 이점, 마법 수면 면역, 긴 휴식은 4시간 명상(눈을 뜬 채 앉아 쉰다). 춤추는 빛·요정 불꽃(3레벨)·어둠(5레벨) 각 긴 휴식 1회."
+        }
+      ],
+      "attacks": [
+        {
+          "n": "장대 칼(글레이브)",
+          "atk": "+7",
+          "dmg": "1d10+4 베기(분노 +2)",
+          "note": "무거움·간격 3m·양손 · 숙달 '스침' — 빗나가도 근력 수정치(4) 피해"
+        },
+        {
+          "n": "손도끼(둘)",
+          "atk": "+7",
+          "dmg": "1d6+4 베기(분노 +2)",
+          "note": "가벼움·던짐 6/18m · 숙달 '성가심' — 맞히면 다음 공격 이점"
+        }
+      ],
+      "note": "65회차 설계 §1-3 시트 초안(2024 PHB 대조)을 옮김. HP 65(d12: 15+5×10). 숙달 셋째·배경·기원 재주·기술 둘은 미정."
+    }
   }
 }
