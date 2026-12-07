@@ -10071,7 +10071,7 @@ function renderTension(){
   }
   box.innerHTML=h;
 }
-const HB_VERSION="v2.99";
+const HB_VERSION="v3.00";
 function header(){
   $("hTitle").textContent=S.pc.name+" · 핸드북";
   $("hMeta").textContent=`${S.session}회차 · ${S.arc} · 현재 위치 ${S.place} · ${S.checkpoint} · 핸드북 ${HB_VERSION}`;
@@ -11313,7 +11313,7 @@ const ISO_OBJ={building:["#cbb894","#a8946f","#8a7758"],wall:["#b5b0a2","#8f8a7c
   crate:["#b98f57","#93703f","#74572f"],rock:["#a3a3a7","#7c7c82","#5f5f66"]};
 /* 캐릭터 그림표 — 한 장에 여러 인물. cells[key]={f:[x,y,w,h](앞모습, 왼쪽 아래를 봄), b:[...](뒷모습, 오른쪽 위를 봄)} */
 const BT_PB="./assets/sprites/party_c.png?v=275", BT_FB="./assets/sprites/foes_c.png";
-const BT_KBC="./assets/sprites/kobold_c.png", BT_F2C="./assets/sprites/foes2_c.png", BT_F3C="./assets/sprites/foes3_c.png", BT_ALC="./assets/sprites/allies_c.png"; const BT_RSC="./assets/sprites/residents_c.png";
+const BT_KBC="./assets/sprites/kobold_c.png", BT_F2C="./assets/sprites/foes2_c.png", BT_F3C="./assets/sprites/foes3_c.png", BT_ALC="./assets/sprites/allies_c.png"; const BT_RSC="./assets/sprites/residents_c.png"; const BT_KFC="./assets/sprites/kazra_fish_c.png";
 /* 네 방향 모두 따로 그린 그림. 처음 받은 둘째 장은 첫 장을 거울처럼 뒤집은 그림이라(무기 든 손이 바뀜) 손 위치를 못 박아 다시 받았다(v2.52). */
 /* v2.95: 장비 층 — 칸에 layers:[{item:"아이템 id"(또는 re:"이름 정규식"),src 또는 full}]를 두면, 그 인물이 그 아이템을 장착(equipped)했을 때만
    같은 크기의 투명 층 그림(src)을 같은 칸 위치에 겹쳐 그린다. full은 바탕 대신 통째로 바꿔 끼우는 완성 그림(v2.97). v2.98: 손에 드는 무기는 '손가락 덮개' — 무기 낱장 층 다음에 원본 주먹만 오린 층을 한 번 더 덮는다(옛 게임 방식, 손은 다시 그리지 않음). 층 그림은 sprite3d/chars/<인물>/ 스크립트로 만든다(망토 cape.js·막대 wand.js). */
@@ -11337,6 +11337,16 @@ const BT_SHEETS=[
     kb_winged_young:{f:[682,91,171,224],b:[682,369,171,227],fr:[672,90,175,225,BT_KBC],bl:[679,366,174,231,BT_KBC]},
     kb_winged:{f:[866,95,144,219],b:[866,368,139,229],fr:[860,97,151,217,BT_KBC],bl:[863,365,153,233,BT_KBC]}},
    match:[[/날개 코볼드|날개 코볼트/,"kb_winged"],[/코볼[드트].*(투척|던지)/,"kb_thrower"],[/코볼[드트].*(곡괭이|굴꾼|파는)/,"kb_digger"],[/코볼[드트]/,"kb_warrior"]]},
+  /* v3.00: 카즈라 + 물고기 사람(쿠오토아) 다섯 — ChatGPT 그림(2026-12-07). 둘째 장은 A장을 참고로 인물마다 무기 손을 못 박아 다시 받음(거울 그림 아님).
+     '대사제'가 아래 foes3의 '사제'에 먼저 걸리지 않게 foes3보다 앞에 둔다 */
+  {src:"./assets/sprites/kazra_fish.png",w:1042,h:654,scale:0.86,cells:{
+    kazra:{f:[8,13,151,310],b:[8,331,151,315],fr:[13,18,142,305,BT_KFC],bl:[8,333,152,313,BT_KFC]},
+    kt_harpoon:{f:[173,24,153,299],b:[174,340,151,306],fr:[170,19,160,304,BT_KFC],bl:[168,335,164,311,BT_KFC]},
+    kt_net:{f:[340,47,176,276],b:[349,365,157,281],fr:[347,46,161,277,BT_KFC],bl:[348,360,160,286,BT_KFC]},
+    kt_whip:{f:[524,13,163,310],b:[526,334,158,312],fr:[525,20,161,303,BT_KFC],bl:[526,332,158,314,BT_KFC]},
+    kt_monitor:{f:[695,48,141,275],b:[696,366,139,280],fr:[700,47,130,276,BT_KFC],bl:[698,361,135,285,BT_KFC]},
+    kt_archpriest:{f:[844,33,190,290],b:[846,344,186,302],fr:[849,39,179,284,BT_KFC],bl:[850,347,178,299,BT_KFC]}},
+   match:[[/카즈라/,"kazra"],[/(물고기|쿠오토아).*대사제/,"kt_archpriest"],[/(물고기|쿠오토아).*(갈고리|집게|채찍)|채찍잡이/,"kt_whip"],[/(물고기|쿠오토아).*(감시자|우두머리)/,"kt_monitor"],[/(물고기|쿠오토아).*그물/,"kt_net"],[/물고기 사람|물고기 놈|쿠오토아|거품 입/,"kt_harpoon"]]},
   /* v2.62: 새 적 — 남녀 · 보통/덩치 · 근접/원거리/마법(ChatGPT 그림, 2026-11-18) */
   {src:"./assets/sprites/foes2.png",w:1024,h:682,cells:{
     f_sword:{f:[11,69,148,251],b:[25,379,135,250],fr:[21,63,147,253,BT_F2C],bl:[14,365,154,258,BT_F2C]},
@@ -11408,7 +11418,7 @@ const BT_SPIRIT={src:"./assets/sprites/spirit.png",w:1024,h:682,scale:1.1,cells:
   match:[[/불의 정령|불 정령|화염 정령|불꽃 정령/,"sp_fire"],[/물의 정령|물 정령/,"sp_water"],[/바람의 정령|바람 정령|공기 정령/,"sp_air"],[/흙의 정령|흙 정령|땅 정령|돌 정령|대지 정령/,"sp_earth"],[/유령|망령|원혼|혼령/,"sp_ghost"],[/불빛|도깨비불|위습|빛덩이|정령/,"sp_wisp"]]};
 BT_SHEETS.push(BT_SPIRIT);
 BT_SHEETS.push(BT_SHADOW);
-[BT_PB,BT_FB,BT_F2C,BT_F3C,BT_ALC,BT_KBC,BT_RSC].forEach(u=>{ const im=new Image(); im.src=u; });
+[BT_PB,BT_FB,BT_F2C,BT_F3C,BT_ALC,BT_KBC,BT_RSC,BT_KFC].forEach(u=>{ const im=new Image(); im.src=u; });
 function btSpriteKey(t){
   if(t.sprite) return t.sprite;
   const all=Object.assign({},...BT_SHEETS.map(s=>s.cells));
