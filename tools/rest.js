@@ -4,6 +4,7 @@
  *   node tools/rest.js long          긴 휴식
  *   node tools/rest.js short         짧은 휴식
  *   node tools/rest.js long --dry    실제로 고치지 않고 무엇이 바뀔지만 출력
+ *   node tools/rest.js long --with nadin,shak,ursh   함께 쉰 NPC(state/npcs)도 회복(65회차 강평 ㅅ)
  *
  * 손으로 파일을 하나씩 고치다 보면 동료의 자원(레아 두 번째 숨, 이자벨·리브 은신 공격)이
  * 소진된 채로 다음 전투에 들어가기 쉬워서 만든 도구다.
@@ -20,10 +21,12 @@ const S = (...p) => path.join(ROOT, "state", ...p);
 const kind = process.argv[2];
 const dry = process.argv.includes("--dry") || process.argv.includes("--dry-run");
 if (!["long", "short"].includes(kind)) {
-  console.log('사용법: node tools/rest.js long|short [--dry]');
+  console.log('사용법: node tools/rest.js long|short [--dry] [--with npc1,npc2]');
   process.exit(1);
 }
 const isLong = kind === "long";
+const wi = process.argv.indexOf("--with");
+const withNpcs = wi > 0 && process.argv[wi + 1] ? process.argv[wi + 1].split(",").map((x) => x.trim()).filter(Boolean) : [];
 
 const rj = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
 const wj = (p, o) => { if (!dry) fs.writeFileSync(p, JSON.stringify(o, null, 2) + "\n"); };
@@ -101,6 +104,32 @@ const idx = rj(S("chars", "_index.json"));
   wj(p, d);
 });
 
+/* --- 함께 쉰 NPC(--with) — 65회차 강평 ㅅ: 우르쉬·나딘·샥이 rest.js에서 빠져 손으로 고쳤다 --- */
+function restChar(c) {
+  if (isLong && c.hp && c.hp.cur < c.hp.max) { changes.push(`${c.name}: HP ${c.hp.cur}→${c.hp.max}`); c.hp.cur = c.hp.max; }
+  if (isLong && c.hp && c.hp.tmp) { changes.push(`${c.name}: 임시HP ${c.hp.tmp}→0`); c.hp.tmp = 0; }
+  restoreCharges(c.items, c.name);
+  restoreCharges(c.equipment, c.name);
+  ((c.sheet && c.sheet.resources) || []).forEach((r) => refillRes(r, c.name));
+  ((c.sheet && Array.isArray(c.sheet.slots) && c.sheet.slots) || []).forEach((sl) => {
+    if (sl.cur < sl.max && refills(sl.recharge || "long")) { changes.push(`${c.name}: ${sl.lvl}레벨 슬롯 ${sl.cur}→${sl.max}`); sl.cur = sl.max; }
+  });
+}
+withNpcs.forEach((id) => {
+  const p = S("npcs", id + ".json");
+  if (!fs.existsSync(p)) { changes.push(`(--with ${id}: state/npcs/${id}.json 없음 — 건너뜀)`); return; }
+  const d = rj(p); restChar(d.char || d); wj(p, d);
+});
+/* --with에 넣지 않은 NPC 가운데 덜 회복된 이를 알린다(함께 쉬었다면 --with로 다시) */
+const tired = (idx.npcs || []).filter((id) => !withNpcs.includes(id)).filter((id) => {
+  const p = S("npcs", id + ".json"); if (!fs.existsSync(p)) return false;
+  const d = rj(p), c = d.char || d;
+  if (/사망/.test(c.tag || "") || (c.hp && c.hp.cur === 0)) return false; /* 죽은 이는 알리지 않는다 */
+  const hpLow = c.hp && typeof c.hp.cur === "number" && c.hp.cur < c.hp.max;
+  const slotLow = ((c.sheet && Array.isArray(c.sheet.slots) && c.sheet.slots) || []).some((sl) => sl.cur < sl.max);
+  return hpLow || slotLow;
+});
+
 /* --- 체크포인트 카운터 --- */
 const cpPath = S("checkpoint.json");
 const cp = rj(cpPath);
@@ -131,4 +160,5 @@ wj(revPath, rev);
 console.log((isLong ? "긴 휴식" : "짧은 휴식") + (dry ? " (미리보기 — 파일은 그대로)" : "") + "\n");
 console.log(changes.length ? changes.map((c) => "  · " + c).join("\n") : "  회복할 것이 없었습니다.");
 if (!dry) console.log(`\n  rev → ${rev.rev}`);
+if (tired.length) console.log("\n  ! 덜 회복된 NPC: " + tired.join(", ") + " — 함께 쉬었다면 --with로 넣어 다시 돌리세요");
 if (cpNotice) console.log("\n  ▶ " + cpNotice);
