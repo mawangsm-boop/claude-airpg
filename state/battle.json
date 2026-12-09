@@ -1,0 +1,29 @@
+{
+  "battle": {
+    "name": "큰 공동 — 아랫물 거래 기슭(밤)",
+    "cols": 22,
+    "rows": 16,
+    "round": 1,
+    "ground": "stone",
+    "init": ["isabel", "verrix", "scout", "kazra", "kb_net1", "kb_net2"],
+    "turn": "verrix",
+    "note": "1월 4일 밤. 빛 없음(버섯 빛은 언덕 밑에서만) — 이자벨은 보지 못함. 은신: 베릭스 11·이자벨 18·카즈라 16 vs 정찰꾼 수동 지각 14 — 베릭스만 들킴. 우선권: 이자벨 13, 베릭스 9, 정찰꾼 9(동점, 민첩으로 베릭스 먼저), 카즈라 2(자연 1), 그물 코볼드는 카즈라 바로 뒤. 이자벨 차례: 숨은 채 기다림.",
+    "terrain": [
+      {"x": 0, "y": 11, "w": 22, "h": 5, "type": "water", "kind": "water", "label": "아랫물(깊음 — 헤엄, 물가에서 바로 허리 깊이)"},
+      {"x": 0, "y": 4, "w": 22, "h": 7, "type": "hazard", "kind": "mark", "label": "자갈 기슭(비탈)"},
+      {"x": 9, "y": 2, "w": 3, "h": 1, "type": "hazard", "kind": "rock", "elev": 1.5, "label": "비탈 위 큰 바위(엄폐)"},
+      {"x": 7, "y": 10, "w": 1, "h": 1, "type": "hazard", "kind": "rock", "elev": 1, "label": "물가 서쪽 바위(엄폐 반)"},
+      {"x": 15, "y": 7, "w": 2, "h": 1, "type": "hazard", "kind": "rock", "elev": 1, "label": "그물 곁 바위(엄폐 반)"},
+      {"x": 13, "y": 9, "w": 1, "h": 1, "type": "hazard", "kind": "mark", "label": "그물(거미줄·밧줄)"},
+      {"x": 18, "y": 9, "w": 1, "h": 1, "type": "hazard", "kind": "mark", "label": "그물(거미줄·밧줄)"}
+    ],
+    "tokens": [
+      {"id": "verrix", "name": "베릭스", "side": "pc", "x": 10, "y": 1, "hp": "106/106", "move": 6, "range": 24, "st": ["들킴"], "note": "비탈 위 큰 바위 뒤. 4레벨 슬롯 1/2, 메달 5/5."},
+      {"id": "isabel", "name": "이자벨", "side": "ally", "x": 16, "y": 6, "hp": "29/29", "move": 6, "st": ["은신", "보지 못함(빛 없음)"], "note": "그물 곁 바위 뒤. 등불 없음."},
+      {"id": "kazra", "name": "카즈라", "side": "ally", "x": 8, "y": 10, "hp": "65/65", "move": 8, "st": ["은신"], "note": "물가 서쪽 바위 뒤. 분노 4/4, 연어(헤엄 12m). 수중 호흡 모자 허리에."},
+      {"id": "kb_net1", "name": "그물 코볼드", "side": "ally", "x": 13, "y": 8, "hp": "7/7", "move": 4, "sprite": "kb_warrior", "st": ["엎드림"], "note": "그물을 들고 엎드림 — 카즈라 지휘"},
+      {"id": "kb_net2", "name": "그물 코볼드", "side": "ally", "x": 18, "y": 8, "hp": "7/7", "move": 4, "sprite": "kb_warrior", "st": ["엎드림"], "note": "그물을 들고 엎드림 — 카즈라 지휘"},
+      {"id": "scout", "name": "물고기 정찰꾼(짧은 창)", "side": "enemy", "x": 10, "y": 11, "hp": "18/18", "move": 6, "sprite": "m_spear", "note": "물가에서 허리 깊이로 섬, 비탈 위 바위(베릭스)를 노려봄. 빛 이끼."}
+    ]
+  }
+}
