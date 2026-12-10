@@ -225,7 +225,7 @@ details.actgrp[open]>summary::before{transform:rotate(90deg)}
 #bt3d .bt3cv{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 #bt3d .bt3cv:active{cursor:grabbing}
 .bt3ov{position:absolute;inset:0;pointer-events:none;overflow:hidden;font-family:var(--f-body)}
-.bt3tag{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;text-align:center;white-space:nowrap;line-height:1.15;will-change:transform}
+.bt3tag{position:absolute;left:0;top:0;pointer-events:none;text-align:center;white-space:nowrap;line-height:1.15;will-change:transform}
 .bt3tag b{display:inline-block;font-size:12.5px;font-weight:700;color:#fff4dc;padding:1px 6px;border-radius:9px;background:rgba(10,12,18,.72);border:1.5px solid rgba(255,255,255,.2)}
 .bt3tag.enemy b{color:#ffd9d6;border-color:#e0666a;background:rgba(70,14,18,.85)}
 .bt3tag.ally b{border-color:#7ac68f}.bt3tag.pc b{border-color:#6ea8e8}.bt3tag.neutral b{border-color:#c9a457}
@@ -10071,7 +10071,7 @@ function renderTension(){
   }
   box.innerHTML=h;
 }
-const HB_VERSION="v3.00";
+const HB_VERSION="v3.01";
 function header(){
   $("hTitle").textContent=S.pc.name+" · 핸드북";
   $("hMeta").textContent=`${S.session}회차 · ${S.arc} · 현재 위치 ${S.place} · ${S.checkpoint} · 핸드북 ${HB_VERSION}`;
@@ -11346,7 +11346,7 @@ const BT_SHEETS=[
     kt_whip:{f:[524,13,163,310],b:[526,334,158,312],fr:[525,20,161,303,BT_KFC],bl:[526,332,158,314,BT_KFC]},
     kt_monitor:{f:[695,48,141,275],b:[696,366,139,280],fr:[700,47,130,276,BT_KFC],bl:[698,361,135,285,BT_KFC]},
     kt_archpriest:{f:[844,33,190,290],b:[846,344,186,302],fr:[849,39,179,284,BT_KFC],bl:[850,347,178,299,BT_KFC]}},
-   match:[[/카즈라/,"kazra"],[/(물고기|쿠오토아).*대사제/,"kt_archpriest"],[/(물고기|쿠오토아).*(갈고리|집게|채찍)|채찍잡이/,"kt_whip"],[/(물고기|쿠오토아).*(감시자|우두머리)/,"kt_monitor"],[/(물고기|쿠오토아).*그물/,"kt_net"],[/물고기 사람|물고기 놈|쿠오토아|거품 입/,"kt_harpoon"]]},
+   match:[[/카즈라/,"kazra"],[/(물고기|쿠오토아).*대사제|관 쓴 (놈|것|늙은)|물고기 왕/,"kt_archpriest"],[/(물고기|쿠오토아).*(갈고리|집게|채찍)|채찍잡이/,"kt_whip"],[/(물고기|쿠오토아).*(감시자|우두머리)|^감시자/,"kt_monitor"],[/(물고기|쿠오토아).*그물/,"kt_net"],[/물고기 사람|물고기 놈|쿠오토아|거품 입/,"kt_harpoon"]]},
   /* v2.62: 새 적 — 남녀 · 보통/덩치 · 근접/원거리/마법(ChatGPT 그림, 2026-11-18) */
   {src:"./assets/sprites/foes2.png",w:1024,h:682,cells:{
     f_sword:{f:[11,69,148,251],b:[25,379,135,250],fr:[21,63,147,253,BT_F2C],bl:[14,365,154,258,BT_F2C]},
@@ -11604,16 +11604,45 @@ function btEquipLayers(t,C){ if(!C||!C.layers||!t) return [];
   const who=[S.pc,...(S.party||[]),...(S.npcs||[])].find(c=>c&&c.id===t.id); if(!who) return [];
   const eq=(who.items||(who.sheet&&who.sheet.items)||[]).filter(i=>i&&i.equipped);
   return C.layers.filter(L=>eq.some(i=>i.id===L.item||(L.re&&new RegExp(L.re).test(i.n||"")))); }
+/* v3.01: 그림 칸 깨끗이 오리기 — 여러 인물을 한 장에 그린 그림을 직선 칸으로 자르면 옆 사람 무기 조각이 들어오고 제 무기 끝은 잘렸다.
+   그림 한 장마다 이어진 덩어리(불투명 픽셀 연결)를 한 번 세고, 칸마다 '칸 안에 가장 많이 든 덩어리'(그 인물)와 절반 이상 칸 안에 든 작은 덩어리만 남긴다.
+   그 인물 덩어리가 칸 밖으로 삐져나간 만큼(잘린 무기 끝)은 칸을 넓혀 함께 담는다. 발 디딤점은 원래 칸 기준 그대로. */
+const BT3_LAB={};
+function bt3Labels(src,im){ let L=BT3_LAB[src]; if(L) return L;
+  try{ const W=im.naturalWidth,H=im.naturalHeight, c=document.createElement("canvas"); c.width=W; c.height=H; const g=c.getContext("2d"); g.drawImage(im,0,0);
+    const a=g.getImageData(0,0,W,H).data, lab=new Int32Array(W*H), size=[0], bb=[null]; let n=0; const st=[];
+    for(let p=0;p<W*H;p++){ if(lab[p]||a[p*4+3]<24) continue; n++; lab[p]=n; st.push(p); let cnt=0,x0=W,y0=H,x1=0,y1=0;
+      while(st.length){ const q=st.pop(); cnt++; const x=q%W,y=(q/W)|0; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y;
+        if(x>0&&!lab[q-1]&&a[(q-1)*4+3]>=24){lab[q-1]=n;st.push(q-1);} if(x<W-1&&!lab[q+1]&&a[(q+1)*4+3]>=24){lab[q+1]=n;st.push(q+1);}
+        if(y>0&&!lab[q-W]&&a[(q-W)*4+3]>=24){lab[q-W]=n;st.push(q-W);} if(y<H-1&&!lab[q+W]&&a[(q+W)*4+3]>=24){lab[q+W]=n;st.push(q+W);} }
+      size.push(cnt); bb.push([x0,y0,x1,y1]); }
+    L={W,H,lab,size,bb}; }catch(e){ L={fail:true}; }
+  return BT3_LAB[src]=L; }
+function bt3Clean(src,im,rect){
+  const [x,y,w,h]=rect, L=bt3Labels(src,im); if(L.fail) return null;
+  const cnt=new Map(); for(let yy=Math.max(0,y);yy<Math.min(L.H,y+h);yy++) for(let xx=Math.max(0,x);xx<Math.min(L.W,x+w);xx++){ const k=L.lab[yy*L.W+xx]; if(k) cnt.set(k,(cnt.get(k)||0)+1); }
+  if(!cnt.size) return null; let main=0,mc=0; cnt.forEach((c,k)=>{ if(c>mc){mc=c;main=k;} });
+  const keep=new Set([main]); cnt.forEach((c,k)=>{ if(k!==main&&c/L.size[k]>=0.5) keep.add(k); });
+  let nx0=x,ny0=y,nx1=x+w-1,ny1=y+h-1; keep.forEach(k=>{ const b=L.bb[k]; if(k===main||(b[0]>=x-24&&b[2]<x+w+24&&b[1]>=y-24&&b[3]<y+h+24)){ nx0=Math.min(nx0,b[0]); ny0=Math.min(ny0,b[1]); nx1=Math.max(nx1,b[2]); ny1=Math.max(ny1,b[3]); } });
+  const nw=nx1-nx0+1, nh=ny1-ny0+1, cv=document.createElement("canvas"); cv.width=nw; cv.height=nh; const g=cv.getContext("2d");
+  g.drawImage(im,nx0,ny0,nw,nh,0,0,nw,nh); const d=g.getImageData(0,0,nw,nh), px=d.data;
+  for(let yy=0;yy<nh;yy++) for(let xx=0;xx<nw;xx++){ const k=L.lab[(ny0+yy)*L.W+nx0+xx]; if(k&&!keep.has(k)) px[(yy*nw+xx)*4+3]=0; }
+  g.putImageData(d,0,0); return {cv,box:[nx0,ny0,nw,nh]}; }
 function bt3Tex(src,rect,flip,over){
   over=over||[];
   const key=src+"|"+rect.join(",")+"|"+(flip?1:0)+"|"+over.join("+"); if(BT3_TEX[key]) return BT3_TEX[key];
   const im=bt3Img(src), ovs=over.map(bt3Img);
   if(!im||ovs.some(o=>!o)) return null;
-  const cv=document.createElement("canvas"); cv.width=rect[2]; cv.height=rect[3]; const g=cv.getContext("2d");
-  if(flip){ g.translate(rect[2],0); g.scale(-1,1); }
-  g.drawImage(im,rect[0],rect[1],rect[2],rect[3],0,0,rect[2],rect[3]);
-  ovs.forEach(o=>g.drawImage(o,rect[0],rect[1],rect[2],rect[3],0,0,rect[2],rect[3]));
-  const t=new THREE.CanvasTexture(cv); t.anisotropy=4; BT3_TEX[key]=t; return t;
+  const cl=bt3Clean(src,im,rect), box=cl?cl.box:rect.slice(0,4);
+  const cv=document.createElement("canvas"); cv.width=box[2]; cv.height=box[3]; const g=cv.getContext("2d");
+  if(flip){ g.translate(box[2],0); g.scale(-1,1); }
+  if(cl) g.drawImage(cl.cv,0,0); else g.drawImage(im,box[0],box[1],box[2],box[3],0,0,box[2],box[3]);
+  ovs.forEach(o=>g.drawImage(o,box[0],box[1],box[2],box[3],0,0,box[2],box[3]));
+  const t=new THREE.CanvasTexture(cv); t.anisotropy=4;
+  /* 발 디딤점(원래 칸 가운데 아래)을 새 칸 비율로 — 스프라이트 center */
+  let fx=(rect[0]+rect[2]/2-box[0])/box[2]; if(flip) fx=1-fx;
+  const fy=(box[1]+box[3]-(rect[1]+rect[3]*0.97))/box[3];
+  t.userData={w:box[2],h:box[3],cx:fx,cy:fy}; BT3_TEX[key]=t; return t;
 }
 /* 면 모음 — 정점 빛깔을 가진 사각형들을 한 덩어리로 */
 function bt3GB(){ return {p:[],c:[]}; }
@@ -12292,7 +12321,8 @@ function bt3Faces(){
     const lay=btEquipLayers(k.t,C), full=lay.filter(L=>L.full).pop();   /* full: 장착하면 바탕을 통째로 바꾼 완성 그림(손이 옮겨 가는 무기 등), src: 위에 겹치는 층 */
     const tex=bt3Tex(full?full.full:(cell[4]||k.spr.s.src),cell.slice(0,4),flip,lay.filter(L=>L.src).map(L=>L.src));
     if(tex&&k.sp.material.map!==tex){ k.sp.material.map=tex; k.sp.material.needsUpdate=true;
-      const H=1.6*cell[3]/250*(k.spr.s.scale||1)*(k.spr.c.k||1); k.sp.scale.set(H*cell[2]/cell[3],H,1); }
+      const u=tex.userData||{}, pp=1.6/250*(k.spr.s.scale||1)*(k.spr.c.k||1);   /* 픽셀 하나의 세계 크기 — 넓힌 칸도 같은 비율 */
+      k.sp.scale.set((u.w||cell[2])*pp,(u.h||cell[3])*pp,1); k.sp.center.set(u.cx!=null?u.cx:0.5,u.cy!=null?u.cy:0.03); }
   });
 }
 /* 사람을 가리는 벽·건물·나무는 반투명하게 */
@@ -12313,8 +12343,14 @@ function bt3Overlay(){
   const w=BT3.w, h=BT3.h, v=new THREE.Vector3(), put=[];
   const proj=p=>{ v.set(p[0],p[1],p[2]).project(BT3.camera); return v.z<1&&v.z>-1?[(v.x+1)/2*w,(1-v.y)/2*h]:null; };
   const ts=BT3.tags.map(T0=>({T0,q:proj(T0.pos)})).filter(o=>{ if(!o.q){ o.T0.el.style.display="none"; return false; } o.T0.el.style.display=""; return true; });
-  ts.sort((a,b)=>b.q[1]-a.q[1]).forEach(o=>{ const hw=o.T0.el.offsetWidth/2+3, hh=o.T0.el.offsetHeight||18; let y=o.q[1], n=0;
-    while(n<8&&put.some(p=>Math.abs(p.x-o.q[0])<p.hw+hw&&Math.abs(p.y-y)<(p.hh+hh)/2)){ y-=hh*0.9; n++; }
+  /* v3.01: 이름표는 손가락을 막지 않는다(pointer-events 없음 — 사람을 누르면 그림이 잡힌다). 겹치면 위로 두 번까지만 올리고,
+     그래도 겹치면 덜 중요한 이름표(쓰러진 자 → 아군 → 적 → 우리 편 → 지금 차례 순으로 먼저 숨김)를 숨긴다 — 줄줄이 쌓여 하늘로 솟던 것 */
+  const rank=o=>o.T0.cls.includes("turn")?0:o.T0.cls.includes("dead")?4:/\bpc\b/.test(o.T0.cls)?1:/\benemy\b/.test(o.T0.cls)?2:3;
+  ts.forEach(o=>{ o.T0.cls=o.T0.el.className; });
+  ts.sort((a,b)=>rank(a)-rank(b)||b.q[1]-a.q[1]).forEach(o=>{ const hw=o.T0.el.offsetWidth/2+3, hh=o.T0.el.offsetHeight||18; let y=o.q[1], n=0;
+    const hit=()=>put.some(p=>Math.abs(p.x-o.q[0])<p.hw+hw&&Math.abs(p.y-y)<(p.hh+hh)/2);
+    while(n<2&&hit()){ y-=hh*0.9; n++; }
+    if(hit()&&rank(o)>0){ o.T0.el.style.display="none"; return; }
     put.push({x:o.q[0],y,hw,hh});
     o.T0.el.style.transform=`translate(${o.q[0].toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;
     o.T0.el.style.setProperty("--stem",Math.max(0,o.q[1]-y).toFixed(0)+"px"); o.T0.el.classList.toggle("moved",o.q[1]-y>2); });
