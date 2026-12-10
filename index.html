@@ -10071,7 +10071,7 @@ function renderTension(){
   }
   box.innerHTML=h;
 }
-const HB_VERSION="v3.02";
+const HB_VERSION="v3.03";
 function header(){
   $("hTitle").textContent=S.pc.name+" · 핸드북";
   $("hMeta").textContent=`${S.session}회차 · ${S.arc} · 현재 위치 ${S.place} · ${S.checkpoint} · 핸드북 ${HB_VERSION}`;
@@ -11323,11 +11323,11 @@ const BT_SHEETS=[
   {src:"./assets/sprites/party.png?v=275",w:1360,h:693,scale:0.86,cells:{
     verrix:{f:[0,0,190,289,"./assets/sprites/pd_verrix.png?v=277"],b:[196,4,148,285,"./assets/sprites/pd_verrix.png?v=277"],fr:[350,0,122,289,"./assets/sprites/pd_verrix.png?v=277"],bl:[478,2,114,287,"./assets/sprites/pd_verrix.png?v=277"]},
     isabel:{f:[0,5,262,284,"./assets/sprites/pd_isabel_base.png?v=300"],b:[268,3,190,286,"./assets/sprites/pd_isabel_base.png?v=300"],fr:[464,0,146,289,"./assets/sprites/pd_isabel_base.png?v=300"],bl:[616,1,160,288,"./assets/sprites/pd_isabel_base.png?v=300"],
-      layers:[{item:"item_isabel_cloak_protection_s60",src:"./assets/sprites/pd_isabel_cape.png?v=300"}]},
-    liv:{f:[0,2,170,290,"./assets/sprites/pd_liv.png?v=276"],b:[176,0,134,292,"./assets/sprites/pd_liv.png?v=276"],fr:[316,2,170,290,"./assets/sprites/pd_liv.png?v=276"],bl:[492,0,146,292,"./assets/sprites/pd_liv.png?v=276"]},
-    neri:{f:[0,0,134,290,"./assets/sprites/pd_neri.png?v=279"],b:[140,1,194,289,"./assets/sprites/pd_neri.png?v=279"],fr:[340,1,174,289,"./assets/sprites/pd_neri.png?v=279"],bl:[520,0,162,290,"./assets/sprites/pd_neri.png?v=279"]},
-    idra:{f:[0,0,160,291,"./assets/sprites/pd_idra.png?v=283"],b:[166,3,142,288,"./assets/sprites/pd_idra.png?v=283"],fr:[314,2,138,289,"./assets/sprites/pd_idra.png?v=283"],bl:[458,4,174,287,"./assets/sprites/pd_idra.png?v=283"]},
-    nadin:{f:[0,0,142,290,"./assets/sprites/pd_nadin.png?v=285"],b:[148,3,132,287,"./assets/sprites/pd_nadin.png?v=285"],fr:[286,2,140,288,"./assets/sprites/pd_nadin.png?v=285"],bl:[432,2,138,288,"./assets/sprites/pd_nadin.png?v=285"]}}},
+      layers:[{item:"item_isabel_cloak_protection_s60",src:"./assets/sprites/pd_isabel_cape.png?v=300"}],ko:[0,0,460,314,"./assets/sprites/ko_isabel.png?v=303"]},
+    liv:{f:[0,2,170,290,"./assets/sprites/pd_liv.png?v=276"],b:[176,0,134,292,"./assets/sprites/pd_liv.png?v=276"],fr:[316,2,170,290,"./assets/sprites/pd_liv.png?v=276"],bl:[492,0,146,292,"./assets/sprites/pd_liv.png?v=276"],ko:[0,0,473,308,"./assets/sprites/ko_liv.png?v=303"]},
+    neri:{f:[0,0,134,290,"./assets/sprites/pd_neri.png?v=279"],b:[140,1,194,289,"./assets/sprites/pd_neri.png?v=279"],fr:[340,1,174,289,"./assets/sprites/pd_neri.png?v=279"],bl:[520,0,162,290,"./assets/sprites/pd_neri.png?v=279"],ko:[0,0,489,354,"./assets/sprites/ko_neri.png?v=303"]},
+    idra:{f:[0,0,160,291,"./assets/sprites/pd_idra.png?v=283"],b:[166,3,142,288,"./assets/sprites/pd_idra.png?v=283"],fr:[314,2,138,289,"./assets/sprites/pd_idra.png?v=283"],bl:[458,4,174,287,"./assets/sprites/pd_idra.png?v=283"],ko:[0,0,466,352,"./assets/sprites/ko_idra.png?v=303"]},
+    nadin:{f:[0,0,142,290,"./assets/sprites/pd_nadin.png?v=285"],b:[148,3,132,287,"./assets/sprites/pd_nadin.png?v=285"],fr:[286,2,140,288,"./assets/sprites/pd_nadin.png?v=285"],bl:[432,2,138,288,"./assets/sprites/pd_nadin.png?v=285"],ko:[0,0,488,316,"./assets/sprites/ko_nadin.png?v=303"]}}},
   /* v2.63: 코볼드 — 네 방향, 작은 크기라 0.78배. 날개 코볼드 셋 중 특정 개체는 토큰 sprite로 지정 */
   {src:"./assets/sprites/kobold.png",w:1024,h:682,scale:0.78,cells:{
     kb_warrior:{f:[17,89,159,225],b:[17,369,159,228],fr:[14,87,155,228,BT_KBC],bl:[9,367,160,232,BT_KBC]},
@@ -11340,7 +11340,7 @@ const BT_SHEETS=[
   /* v3.00: 카즈라 + 물고기 사람(쿠오토아) 다섯 — ChatGPT 그림(2026-12-07). 둘째 장은 A장을 참고로 인물마다 무기 손을 못 박아 다시 받음(거울 그림 아님).
      '대사제'가 아래 foes3의 '사제'에 먼저 걸리지 않게 foes3보다 앞에 둔다 */
   {src:"./assets/sprites/kazra_fish.png",w:1042,h:654,scale:0.86,cells:{
-    kazra:{f:[8,13,151,310],b:[8,331,151,315],fr:[13,18,142,305,BT_KFC],bl:[8,333,152,313,BT_KFC]},
+    kazra:{f:[8,13,151,310],b:[8,331,151,315],fr:[13,18,142,305,BT_KFC],bl:[8,333,152,313,BT_KFC],ko:[0,0,478,359,"./assets/sprites/ko_kazra.png?v=303"]},
     kt_harpoon:{f:[173,24,153,299],b:[174,340,151,306],fr:[170,19,160,304,BT_KFC],bl:[168,335,164,311,BT_KFC]},
     kt_net:{f:[340,47,176,276],b:[349,365,157,281],fr:[347,46,161,277,BT_KFC],bl:[348,360,160,286,BT_KFC]},
     kt_whip:{f:[524,13,163,310],b:[526,334,158,312],fr:[525,20,161,303,BT_KFC],bl:[526,332,158,314,BT_KFC]},
@@ -12273,7 +12273,13 @@ function bt3Build(B){
     else{ const foes=live.filter(q=>q!==t&&!isDead(q)&&(t.side==="enemy"?(q.side==="pc"||q.side==="ally"):q.side==="enemy"));
       let best=null,bd=1e9; foes.forEach(q=>{ const d=Math.hypot(q.x-t.x,q.y-t.y); if(d<bd){bd=d;best=q;} }); if(best&&bd>0){ dx=best.x-t.x; dy=best.y-t.y; } }
     const spr=btSprite(btSpriteKey(t)||btShadowKey(t)); let headY=1.0, sp=null;   /* 그림이 없으면 검은 그림자 */
-    if(dead&&spr){
+    if(dead&&spr&&spr.c.ko){
+      /* v3.03: 주요 인물 — 따로 그린 쓰러진 그림(옷이 찢긴 채 누운 모습, 2026-12-10)을 그대로 세워 둔다 */
+      const pool=new T.Mesh(new T.CircleGeometry(0.4,20),new T.MeshBasicMaterial({color:0x3a0a0c,transparent:true,opacity:.5,depthWrite:false}));
+      pool.rotation.x=-Math.PI/2; pool.scale.set(1.4,0.8,1); pool.position.set(0,0.03,0.05); grp.add(pool);
+      sp=new T.Sprite(new T.SpriteMaterial({transparent:true,alphaTest:0.08,opacity:ghost?.3:1}));
+      sp.center.set(0.5,0.12); sp.position.y=0.02; sp.userData.ko=true; grp.add(sp); headY=0.75;
+    }else if(dead&&spr){
       /* v3.02: 쓰러진 엑스트라 — 핀 대신 제 그림을 옆으로 눕혀 바닥에 둔다(빛을 죽이고, 밑에 검붉은 웅덩이). 주요 인물은 따로 그린 그림으로 바꿀 예정 */
       const pool=new T.Mesh(new T.CircleGeometry(0.4,20),new T.MeshBasicMaterial({color:0x3a0a0c,transparent:true,opacity:.55,depthWrite:false}));
       pool.rotation.x=-Math.PI/2; pool.scale.set(1.25,0.75,1); pool.position.set(0.05,0.03,0.05); grp.add(pool);
@@ -12322,6 +12328,10 @@ function bt3Faces(){
   BT3.toks.forEach(k=>{ if(!k.sp||!k.spr) return;
     const front=(k.dx*s+k.dy*c)>=0, right=(k.dx*c-k.dy*s)>0, C=k.spr.c;
     let cell,flip=false;
+    if(k.sp.userData.ko){ const c=C.ko, tex=bt3Tex(c[4],c.slice(0,4),false,[]);
+      if(tex&&k.sp.material.map!==tex){ k.sp.material.map=tex; k.sp.material.needsUpdate=true; const u=tex.userData||{}, pp=1.6/250*0.56;
+        k.sp.scale.set((u.w||c[2])*pp,(u.h||c[3])*pp,1); k.sp.center.set(0.5,0.12); }
+      return; }
     if(k.sp.userData.down){ cell=C.f; }
     else if(front){ if(right&&C.fr) cell=C.fr; else{ cell=C.f; flip=right; } }
     else{ if(!right&&C.bl) cell=C.bl; else{ cell=C.b||C.f; flip=!right; } }
