@@ -1,0 +1,49 @@
+{
+  "char": {
+    "id": "irven",
+    "name": "이르벤",
+    "role": "여성 · 에스바리(땅 밑 엘프) · 서른 남짓으로 보임 · 사슬 짓는 장인(벨렌 공방의 제자)",
+    "hp": {
+      "cur": 4,
+      "max": 4
+    },
+    "tag": "66회차",
+    "tagc": "",
+    "voice": "땅 밑 말만 한다(공용어 모름, 용언어 조금). 말이 빠르고 낮다. 고개를 숙이고 말한다.",
+    "code": {
+      "does": "쇠는 정직하게 짠다(고리마다 자기 무늬), 이긴 자의 법을 따른다",
+      "wont": "무늬 없는 물건을 짓지 않는다, 물속으로 다시 끌려가지 않는다"
+    },
+    "drive": "제 손으로 이름난 것을 짓는 것",
+    "fear": "물(우리가 물 밑이었다)",
+    "bond": "1027년 1월 5일 밤 큰 공동 아랫물 기슭 — 관 쓴 늙은 것에게 사슬로 끌려 올라왔다가, 베릭스의 소리 주문에 사슬 쥔 쿠오토아가 죽어 풀려났다. 카즈라가 이름을 불렀다. 베릭스: '곱상한 여자는 내가 욕심부리는 일 순위인데, 지금은 여력이 없소. 일단 가서 쉽시다.'",
+    "knows": "벨렌의 공방(A). 물 밑 마을 — 고랑과 사슬을 지었다(A). 카즈라(A — 공방에서 함께 자람).",
+    "unknown": "베릭스 일행, 땅 위, 공동의 코볼드 일",
+    "look": "Irven, a dark elf woman who looks around thirty, dark violet-tinged black skin, white hair cropped very short, an iron shackle locked around her neck, calloused, burn-scarred fingertips, a leather-wrapped tool bundle on her back, thin ragged clothes.",
+    "stance": "중립",
+    "items": [
+      {
+        "id": "item_irven_tools",
+        "n": "사슬 짓는 연장 꾸러미",
+        "q": 1,
+        "d": "가죽으로 싼 작은 집게·끌·고리 틀. 비늘 갑옷용 대장장이 도구는 아님.",
+        "cat": "misc"
+      }
+    ],
+    "sheet": {
+      "race": "에스바리",
+      "cls": "평민(2024 MM) + 비전·대장장이 도구 숙련",
+      "ac": 10,
+      "stats": {
+        "STR": 10,
+        "DEX": 10,
+        "CON": 10,
+        "INT": 12,
+        "WIS": 10,
+        "CHA": 10
+      },
+      "profBonus": 2
+    },
+    "at": "큰 공동"
+  }
+}
