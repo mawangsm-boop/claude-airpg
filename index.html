@@ -10071,7 +10071,7 @@ function renderTension(){
   }
   box.innerHTML=h;
 }
-const HB_VERSION="v3.01";
+const HB_VERSION="v3.02";
 function header(){
   $("hTitle").textContent=S.pc.name+" · 핸드북";
   $("hMeta").textContent=`${S.session}회차 · ${S.arc} · 현재 위치 ${S.place} · ${S.checkpoint} · 핸드북 ${HB_VERSION}`;
@@ -12273,7 +12273,13 @@ function bt3Build(B){
     else{ const foes=live.filter(q=>q!==t&&!isDead(q)&&(t.side==="enemy"?(q.side==="pc"||q.side==="ally"):q.side==="enemy"));
       let best=null,bd=1e9; foes.forEach(q=>{ const d=Math.hypot(q.x-t.x,q.y-t.y); if(d<bd){bd=d;best=q;} }); if(best&&bd>0){ dx=best.x-t.x; dy=best.y-t.y; } }
     const spr=btSprite(btSpriteKey(t)||btShadowKey(t)); let headY=1.0, sp=null;   /* 그림이 없으면 검은 그림자 */
-    if(dead){
+    if(dead&&spr){
+      /* v3.02: 쓰러진 엑스트라 — 핀 대신 제 그림을 옆으로 눕혀 바닥에 둔다(빛을 죽이고, 밑에 검붉은 웅덩이). 주요 인물은 따로 그린 그림으로 바꿀 예정 */
+      const pool=new T.Mesh(new T.CircleGeometry(0.4,20),new T.MeshBasicMaterial({color:0x3a0a0c,transparent:true,opacity:.55,depthWrite:false}));
+      pool.rotation.x=-Math.PI/2; pool.scale.set(1.25,0.75,1); pool.position.set(0.05,0.03,0.05); grp.add(pool);
+      sp=new T.Sprite(new T.SpriteMaterial({transparent:true,alphaTest:0.08,opacity:.92,color:0x8a8a90,rotation:Math.PI/2}));
+      sp.center.set(0.5,0.5); sp.position.y=0.22; sp.userData.down=true; grp.add(sp); headY=0.5;
+    }else if(dead){
       const body=new T.Mesh(new T.CylinderGeometry(0.16,0.16,0.62,10),new T.MeshLambertMaterial({color:col,transparent:true,opacity:.75}));
       body.rotation.z=Math.PI/2; body.position.set(0,0.17,0); grp.add(body);
       const hd=new T.Mesh(new T.SphereGeometry(0.15,12,10),new T.MeshLambertMaterial({color:0xe9cfae,transparent:true,opacity:.75})); hd.position.set(-0.42,0.16,0); grp.add(hd); headY=0.45;
@@ -12316,13 +12322,16 @@ function bt3Faces(){
   BT3.toks.forEach(k=>{ if(!k.sp||!k.spr) return;
     const front=(k.dx*s+k.dy*c)>=0, right=(k.dx*c-k.dy*s)>0, C=k.spr.c;
     let cell,flip=false;
-    if(front){ if(right&&C.fr) cell=C.fr; else{ cell=C.f; flip=right; } }
+    if(k.sp.userData.down){ cell=C.f; }
+    else if(front){ if(right&&C.fr) cell=C.fr; else{ cell=C.f; flip=right; } }
     else{ if(!right&&C.bl) cell=C.bl; else{ cell=C.b||C.f; flip=!right; } }
     const lay=btEquipLayers(k.t,C), full=lay.filter(L=>L.full).pop();   /* full: 장착하면 바탕을 통째로 바꾼 완성 그림(손이 옮겨 가는 무기 등), src: 위에 겹치는 층 */
     const tex=bt3Tex(full?full.full:(cell[4]||k.spr.s.src),cell.slice(0,4),flip,lay.filter(L=>L.src).map(L=>L.src));
     if(tex&&k.sp.material.map!==tex){ k.sp.material.map=tex; k.sp.material.needsUpdate=true;
       const u=tex.userData||{}, pp=1.6/250*(k.spr.s.scale||1)*(k.spr.c.k||1);   /* 픽셀 하나의 세계 크기 — 넓힌 칸도 같은 비율 */
-      k.sp.scale.set((u.w||cell[2])*pp,(u.h||cell[3])*pp,1); k.sp.center.set(u.cx!=null?u.cx:0.5,u.cy!=null?u.cy:0.03); }
+      k.sp.scale.set((u.w||cell[2])*pp,(u.h||cell[3])*pp,1);
+      if(k.sp.userData.down){ k.sp.center.set(0.5,0.5); k.sp.position.y=Math.min(0.3,(u.w||cell[2])*pp*0.32); }   /* 누운 그림: 가운데를 바닥에 */
+      else k.sp.center.set(u.cx!=null?u.cx:0.5,u.cy!=null?u.cy:0.03); }
   });
 }
 /* 사람을 가리는 벽·건물·나무는 반투명하게 */
