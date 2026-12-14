@@ -10071,7 +10071,7 @@ function renderTension(){
   }
   box.innerHTML=h;
 }
-const HB_VERSION="v3.06";
+const HB_VERSION="v3.07";
 function header(){
   $("hTitle").textContent=S.pc.name+" · 핸드북";
   $("hMeta").textContent=`${S.session}회차 · ${S.arc} · 현재 위치 ${S.place} · ${S.checkpoint} · 핸드북 ${HB_VERSION}`;
@@ -12016,7 +12016,7 @@ function bt3Build(B){
       bt3TBox(tg,"stoneside",r[0],r[1],r[2],r[3],top,h,"cobble",0.75); } }
   }
   const gm=bt3TMesh(tg,{cast:true}); gm.userData.pick={ground:true}; root.add(gm); BT3.pick.push(gm);
-  if(Object.keys(wg).length){ const wm=bt3TMesh(wg,{cast:false}); wm.renderOrder=2; root.add(wm); BT3.water=true; } else BT3.water=false;
+  if(Object.keys(wg).length){ const wm=bt3TMesh(wg,{cast:false}); wm.children.forEach(c=>c.renderOrder=2); root.add(wm);   /* v3.07: 순서는 무리(Group)가 아니라 물 그물 하나하나에 — 무리 순서는 사람 그림(20)보다 먼저 따져져 물이 사람 위에 그려졌다 */ BT3.water=true; } else BT3.water=false;
   /* 풀 포기 — 지형물이 없는 풀밭 칸에 */
   { const cells=[]; for(let x=0;x<C;x++) for(let y=0;y<R;y++){ const k=x+","+y; if(G[k].surf==="grass"&&!occCell.has(k)&&!stairDir[k]) cells.push([x,y]); }
     const rr=bt3Rng(C*131+R*7), list=[]; cells.forEach(([x,y])=>{ const n=rr()<0.55?1+Math.floor(rr()*2):0; for(let i=0;i<n;i++) list.push([x+0.15+rr()*0.7,G[x+","+y].dz,y+0.15+rr()*0.7,rr()*3.14,0.7+rr()*0.6]); });
