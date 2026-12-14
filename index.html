@@ -10071,7 +10071,7 @@ function renderTension(){
   }
   box.innerHTML=h;
 }
-const HB_VERSION="v3.03";
+const HB_VERSION="v3.04";
 function header(){
   $("hTitle").textContent=S.pc.name+" · 핸드북";
   $("hMeta").textContent=`${S.session}회차 · ${S.arc} · 현재 위치 ${S.place} · ${S.checkpoint} · 핸드북 ${HB_VERSION}`;
@@ -11939,7 +11939,7 @@ function bt3Build(B){
   const F0=BT3.cfg.getFloor();
   ter.forEach(o=>{
     o.elev=o.t.elev!=null?Number(o.t.elev):(ISO_H[o.kind]||0);
-    if(o.kind==="building"||o.kind==="wall"){ const ins=live.filter(k=>inRect(o,k));
+    if(o.kind==="building"||o.kind==="wall"){ const ins=live.filter(k=>inRect(o,k)&&!(k.elev!=null&&Number(k.elev)>=(Number(o.t.floors)||1)*FH-0.1));   /* v3.04: 지붕 위에 올린 토큰(elev)은 안에 든 사람으로 치지 않는다 — 지붕을 걷지 않게 */
       o.floors=Math.max(Number(o.t.floors)||1,...ins.map(floorOf),1);
       /* 지붕: 판의 roof가 off면 모두 걷고, on이면 모두 덮는다. 정하지 않으면 사람이 든 집만 걷는다(전투판) */
       o.open=o.kind==="building"&&(B.roof==="off"||(F0!=="all"&&+F0<=0)||(B.roof!=="on"&&ins.length>0)); o.cut=ins.length>0&&o.kind==="wall"; }
