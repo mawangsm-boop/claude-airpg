@@ -10071,7 +10071,7 @@ function renderTension(){
   }
   box.innerHTML=h;
 }
-const HB_VERSION="v3.08";
+const HB_VERSION="v3.09";
 function header(){
   $("hTitle").textContent=S.pc.name+" · 핸드북";
   $("hMeta").textContent=`${S.session}회차 · ${S.arc} · 현재 위치 ${S.place} · ${S.checkpoint} · 핸드북 ${HB_VERSION}`;
@@ -10180,10 +10180,11 @@ function renderChar(){
     <h2>${p.name}</h2>
     <div class="kv"><span>종족 · 직업</span><span>${p.race} · ${p.cls} ${p.level}레벨</span></div>
     <div class="kv"><span>AC</span><span>${p.ac}</span></div>
-    <div class="kv"><span>소지금</span><span style="color:var(--gold-s)">${p.gold.toLocaleString()} GP</span></div>
+    <div class="kv"><span>소지금</span><span style="color:var(--gold-s)">${p.gold.toLocaleString()} 골드</span></div>
     <div class="barlbl" style="margin-top:9px"><span>HP</span><span>${h.cur}/${h.max}${h.tmp?` <b style="color:var(--violet-s)">+${h.tmp} 임시</b>`:""}</span></div>
     <div class="bar"><i class="${hpClass(h.cur,h.max)}" style="width:${Math.max(0,Math.min(100,h.cur/h.max*100))}%"></i></div>
     ${renderSlots(p.slots)}
+    ${(p.resources||[]).filter(r=>r.id==="res_bardic_inspiration").map(r=>`<div class="barlbl"><span>영감의 말 (${r.dice||""})</span><span>${r.cur}/${r.max}</span></div><div class="bar"><i class="slot" style="width:${r.max?r.cur/r.max*100:0}%;background:#d9b45a"></i></div>`).join("")}
     <div class="stats">${Object.entries(p.stats).map(([k,v])=>{
       const m=Math.floor((v-10)/2); return `<div class="stat"><b>${k}</b><i>${v}</i><b>${m>=0?"+":""}${m}</b></div>`;}).join("")}</div>
   </div>
