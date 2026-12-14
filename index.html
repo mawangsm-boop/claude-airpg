@@ -10071,7 +10071,7 @@ function renderTension(){
   }
   box.innerHTML=h;
 }
-const HB_VERSION="v3.07";
+const HB_VERSION="v3.08";
 function header(){
   $("hTitle").textContent=S.pc.name+" · 핸드북";
   $("hMeta").textContent=`${S.session}회차 · ${S.arc} · 현재 위치 ${S.place} · ${S.checkpoint} · 핸드북 ${HB_VERSION}`;
@@ -11514,7 +11514,7 @@ function bt3Init(){
   try{ renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); sun.shadow.bias=-0.0006; sun.shadow.normalBias=0.03; }catch{}
   const camera=new THREE.PerspectiveCamera(38,1,0.1,600);
   BT3={renderer,scene,camera,box,cv,ov,root:null,cam:{yaw:Math.PI/4,pitch:0.9,dist:22,tx:0,ty:0,tz:0},
-       key:"",toks:[],occ:[],tags:[],labs:[],pick:[],bob:null,dirty:true,lastYaw:null,B:null,ray:new THREE.Raycaster(),sun,mode:null,cfg:null,maxF:2};
+       key:"",toks:[],occ:[],tags:[],labs:[],pick:[],bob:null,dirty:true,lastYaw:null,B:null,ray:(()=>{ const r=new THREE.Raycaster(); r.layers.enableAll(); return r; })(),sun,mode:null,cfg:null,maxF:2};
   BT3.cams={battle:BT3.cam,base:{yaw:Math.PI/4,pitch:0.95,dist:30,tx:0,ty:0,tz:0}};
   Object.keys(BT3_CFG).forEach(m=>{ try{ const c=JSON.parse(localStorage.getItem(BT3_CFG[m].camKey)||"null"); if(c&&isFinite(c.yaw)&&isFinite(c.pitch)){ BT3.cams[m].yaw=c.yaw; BT3.cams[m].pitch=c.pitch; } }catch{} });
   bt3Controls();
@@ -12312,6 +12312,7 @@ function bt3Build(B){
     }
     if(myTurn&&!dead){ const dm=new T.Mesh(new T.OctahedronGeometry(0.12),new T.MeshLambertMaterial({color:0xffe08a,emissive:0x6a4a08})); dm.position.y=headY+0.42; grp.add(dm); BT3.bob={m:dm,y:headY+0.42}; }
     root.add(grp); BT3.pick.push(grp);
+    if(sp) sp.layers.set(1);   /* v3.08: 사람 그림은 둘째 판(맨 나중)에 */
     BT3.toks.push({t,grp,sp,spr,dx,dy,dead,ghost,head:headY});
     const hm=String(t.hp||"").match(/^(\d+)\s*\/\s*(\d+)/);
     /* v2.87: 층을 골라 볼 때는 그 층 사람의 이름만(건물·방 이름은 그대로) */
@@ -12392,6 +12393,12 @@ function bt3Overlay(){
     boxes.push({x:q[0],y:q[1],hw,hh});
     L.el.style.transform=`translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px) translate(-50%,-50%)`; });
 }
+/* v3.08: 두 판으로 그린다 — 첫 판은 땅·집·물·불, 둘째 판은 사람 그림만 맨 나중에(벽·물·불이 사람을 덮지 않게). 앞을 가리는 집은 bt3Occlude가 흐리게 한다 */
+function bt3Draw(){ const R=BT3.renderer,S=BT3.scene,C=BT3.camera;
+  C.layers.set(0); R.render(S,C);
+  const bg=S.background, au=R.shadowMap.autoUpdate; S.background=null; R.shadowMap.autoUpdate=false; R.autoClear=false;
+  C.layers.set(1); R.render(S,C);
+  C.layers.set(0); R.autoClear=true; R.shadowMap.autoUpdate=au; S.background=bg; }
 function bt3Loop(ts){
   requestAnimationFrame(bt3Loop);
   if(!BT3||!BT3.cfg||!BT3.cfg.active()||BT3.box.style.display==="none"||!$(BT3.cfg.section).classList.contains("on")) return;
@@ -12402,7 +12409,7 @@ function bt3Loop(ts){
   if(BT3.fires&&BT3.fires.length){ const t=(ts||0)/1000; BT3.fires.forEach(f=>{ const k=1+Math.sin(t*9+f.userData.ph)*0.18; f.scale.set(1,k,1); }); }
   if(BT3.bob){ BT3.bob.m.position.y=BT3.bob.y+Math.sin((ts||0)/260)*0.08; BT3.bob.m.rotation.y=(ts||0)/700; }
   if(BT3.water&&BT3_MAT.water){ const t=(ts||0)/1000; BT3_MAT.water.map.offset.set(t*0.03,Math.sin(t*0.4)*0.04); }
-  if(moving||BT3.bob||BT3.water||BT3.texWait||(BT3.fires&&BT3.fires.length)) BT3.renderer.render(BT3.scene,BT3.camera);
+  if(moving||BT3.bob||BT3.water||BT3.texWait||(BT3.fires&&BT3.fires.length)) bt3Draw();
 }
 /* 살아 있는 적이 다 들어오게(없으면 모두) */
 function bt3FitEnemies(){
