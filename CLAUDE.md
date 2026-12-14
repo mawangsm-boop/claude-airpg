@@ -248,6 +248,7 @@ node tools/rest.js long              # 긴 휴식 (short: 짧은 휴식, --dry: 
 node tools/seed.js --check           # 핸드북 내장본이 몇 회차인지 확인 (인자 없이 실행하면 갱신)
 node tools/who.js idra shak           # 인물 대사·행동을 쓰기 전 voice·code·drive·bond·장착을 통째로 읽는다(grep으로 자르지 말 것)
 node tools/assist.js [card] [--with id] # 동행 동료의 자원·먼저 꺼낼 만한 능력 / card: 보조 GM에게 넘길 인물 카드
+node tools/recall.js                  # 대화 압축 뒤 다시 읽기 — 동행 인물 파일·자원·전투판·동료 차례 점검 목록(세션 시작 훅이 압축 때 자동으로 돌림, 67회차)
 node tools/gm-guard.js test "문장"   # GM 서술 점검(금지어·억지 의심 신호) 한 문장 시험 — 평소에는 훅이 녹화 중에만 자동으로 돈다
 node tools/record.js start [회차]     # 회차 대화 원본 녹화 시작 (stop: 종료, status: 확인)
 node tools/battle.js board            # 전투판 점검 — 판 크기·판 밖·겹침·물 위 토큰

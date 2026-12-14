@@ -7,6 +7,10 @@ export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 cd "${CLAUDE_PROJECT_DIR:-$(dirname "$0")/../..}" || exit 0
 
+# 훅 입력(JSON)의 source — compact면 끝에 인물·전투 규칙을 다시 읽힌다(67회차)
+HOOK_IN="$(cat 2>/dev/null || true)"
+SOURCE="$(printf "%s" "$HOOK_IN" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).source||"")}catch{console.log("")}})' 2>/dev/null)"
+
 if ! command -v node >/dev/null 2>&1; then
   echo "[세션 시작] node를 찾지 못해 state 검증을 건너뜁니다."
   exit 0
@@ -61,6 +65,11 @@ if command -v git >/dev/null 2>&1 && git rev-parse --git-dir >/dev/null 2>&1; th
       echo "‼ 지금 브랜치가 origin/main보다 ${BEHIND}커밋 뒤처져 있습니다 — 먼저 git merge origin/main 하세요."
     fi
   fi
+fi
+
+if [ "$SOURCE" = "compact" ]; then
+  echo ""
+  node tools/recall.js 2>&1
 fi
 
 exit 0
