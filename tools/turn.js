@@ -61,8 +61,9 @@ if (cmd === "log") {
       if (auto.length) clockNote = "\n[시각이 바뀜 — 자동 칸 확인] " + auto.map((k) => `${k.n} ${k.cur}/${k.max}: ${(k.note.match(/[^.·|]*자동[^.·|]*/g) || []).join(" / ").trim()}`).join("\n  ");
     }
   } catch {}
-  const paths = ["state", "logs", "gm_notes", "characters.md", "archive/sessions/_checkpoints"].filter((p) => fs.existsSync(path.join(ROOT, p)));
+  const paths = ["state", "logs", "gm_notes", "characters.md", "archive/sessions/_checkpoints", "index.html", "sw.js"]   /* 67회차: index.html이 빠져 고친 화면이 배포되지 않았다 — 핸드북도 함께 담는다 */.filter((p) => fs.existsSync(path.join(ROOT, p)));
   execSync(`git add -A ${paths.join(" ")}`, { cwd: ROOT });
+  execSync("git add -u tools", { cwd: ROOT });   /* 이미 올라간 도구의 수정만(새 파일은 손대지 않는다) */
   const msgFile = path.join(ROOT, ".git", "TURN_MSG");
   fs.writeFileSync(msgFile, `${msg}\n\n${TRAILER}\n`);
   const c = spawnSync("git", ["commit", "-q", "-F", msgFile], { cwd: ROOT, encoding: "utf8" });
