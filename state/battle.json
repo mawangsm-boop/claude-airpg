@@ -44,7 +44,8 @@
         "h": 3,
         "kind": "boat",
         "deck": 0.35,
-        "label": "늦가을호"
+        "label": "늦가을호",
+        "mast": "down"
       },
       {
         "x": 6,
