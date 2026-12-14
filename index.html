@@ -10071,7 +10071,7 @@ function renderTension(){
   }
   box.innerHTML=h;
 }
-const HB_VERSION="v3.04";
+const HB_VERSION="v3.05";
 function header(){
   $("hTitle").textContent=S.pc.name+" · 핸드북";
   $("hMeta").textContent=`${S.session}회차 · ${S.arc} · 현재 위치 ${S.place} · ${S.checkpoint} · 핸드북 ${HB_VERSION}`;
@@ -12291,8 +12291,8 @@ function bt3Build(B){
       const hd=new T.Mesh(new T.SphereGeometry(0.15,12,10),new T.MeshLambertMaterial({color:0xe9cfae,transparent:true,opacity:.75})); hd.position.set(-0.42,0.16,0); grp.add(hd); headY=0.45;
     }else if(spr){
       const H=1.6*spr.c.f[3]/250*(spr.s.scale||1)*(spr.c.k||1), W=H*spr.c.f[2]/spr.c.f[3];
-      sp=new T.Sprite(new T.SpriteMaterial({transparent:true,alphaTest:0.08,opacity:op}));
-      sp.center.set(0.5,0.03); sp.scale.set(W,H,1); sp.position.y=0.02; grp.add(sp); headY=H+0.05;
+      sp=new T.Sprite(new T.SpriteMaterial({transparent:true,alphaTest:0.08,opacity:op,depthTest:false}));   /* v3.05: 그림은 카메라 쪽으로 눕는다 — 벽 바로 앞에 선 사람의 윗몸이 벽 속으로 파묻혀 잘리던 것. 깊이로 자르지 않고 집 다음에 그린다(앞을 가리는 집은 bt3Occlude가 이미 흐리게 한다) */
+      sp.renderOrder=20; sp.center.set(0.5,0.03); sp.scale.set(W,H,1); sp.position.y=0.02; grp.add(sp); headY=H+0.05;
     }else{
       const hs=["#3a2a1e","#6b4a2a","#c9a35a","#8a3a2a","#2a2a35","#7a7a80","#a8623a"], hair=(t.look&&t.look.hair)||hs[[...String(t.id||t.name||"")].reduce((a,ch)=>a+ch.charCodeAt(0),0)%hs.length];
       const body=new T.Mesh(new T.CylinderGeometry(0.17,0.24,0.62,12),new T.MeshLambertMaterial({color:(t.look&&t.look.cloth)||col,transparent:true,opacity:op})); body.position.y=0.34; grp.add(body);
