@@ -6,6 +6,8 @@
 //   node tools/assist.js                 동행 동료 전원의 자원 요약 + 보조 능력 후보(전투 준비·대기 장면용)
 //   node tools/assist.js card [id ...]   보조 GM 첫 호출용 인물 카드(개성·지식·관계·장비·주문 전부)
 //   node tools/assist.js --with nadin    동행 명단에 id를 더한다(at이 낡았을 때) · --without neri 빼기
+//   node tools/assist.js turn [id]       전투 중 동료 차례 점검(battle.json) — 곁의 적이면 근접 무기, 모인 적이면 광역 주문,
+//                                        쓰러진·위태로운 아군. id를 빼면 동료 토큰 전원(67회차 강평 ㄴ — 나딘 불꽃 화살·리브 손쇠뇌)
 //
 // 동행 판단: _index.party 중 at이 없거나 '동행'이 들어간 사람 + npcs 중 at에 '동행'이 들어간 사람.
 // 파일은 바꾸지 않는다.
@@ -26,8 +28,9 @@ const args = process.argv.slice(2);
 const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : null; };
 const plus = (opt("--with") || "").split(",").filter(Boolean);
 const minus = (opt("--without") || "").split(",").filter(Boolean);
-const mode = args[0] === "card" ? "card" : "list";
-const named = mode === "card" ? args.slice(1) : [];
+const fileArg = opt("--file");
+const mode = args[0] === "card" ? "card" : args[0] === "turn" ? "turn" : "list";
+const named = mode !== "list" ? args.slice(1) : [];
 
 function roster() {
   const idx = rj("state/chars/_index.json");
@@ -70,7 +73,53 @@ function supportList(c) {
 const tail = (s, n) => (s && s.length > n ? "…" + s.slice(-n) : s);
 const str = (v) => (typeof v === "string" ? v : JSON.stringify(v));
 
-if (mode === "list") {
+if (mode === "turn") {
+  const bf = path.join(ROOT, "state", "battle.json");
+  const B = JSON.parse(fs.readFileSync(fileArg ? path.resolve(fileArg) : bf, "utf8")).battle;
+  const T = B.tokens || [];
+  const alive = (t) => !t.down && !/^0\//.test(String(t.hp || ""));
+  const party = (t) => t.side === "pc" || t.side === "ally";
+  const D = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+  const hp = (t) => { const m = String(t.hp || "").match(/(\d+)\/(\d+)/); return m ? [+m[1], +m[2]] : null; };
+  const foes = T.filter((t) => t.side === "enemy" && alive(t));
+  const ids = named.length ? named : T.filter((t) => t.side === "ally" && alive(t)).map((t) => t.id);
+  for (const id of ids) {
+    const me = T.find((t) => t.id === id); const c = load(id);
+    if (!me || !c) { console.log(`[${id}] 판이나 파일에 없음`); continue; }
+    const sh = c.sheet || {}; const out = [];
+    const adj = foes.filter((f) => D(me, f) <= 1);
+    const atks = sh.attacks || [];
+    const melee = atks.filter((a) => !/쇠뇌|활|화살|투척|광선/.test(a.n) && !/사거리/.test(a.note || ""));
+    if (adj.length) out.push(`곁에 적 ${adj.length}(${adj.map((f) => f.name).join(", ")}) — 근접 무기 먼저${melee.length ? ": " + melee.map((a) => a.n).join(" · ") : ""}. 원거리는 곁에 적이 있어 불리점`);
+    /* 광역 주문: 설명에서 '반경 Nm'·'사거리 Nm'을 읽고, 아군 없이 적이 가장 많이 드는 중심을 찾는다 */
+    const slots = sh.slots || [];
+    const hasSlot = (lv) => slots.some((x) => x.lvl >= lv && x.cur > 0);
+    for (const sp of sh.spells || []) {
+      const txt = `${sp.sum || ""} ${sp.d || ""}`;
+      const r = txt.match(/(?:반경|반지름)\s?(\d+(?:\.\d+)?)\s?m/); if (!r) continue;
+      const lv = +(String(sp.t || "").match(/(\d)레벨/) || [0, 0])[1];
+      if (lv && !hasSlot(lv)) continue;
+      const rc = Math.floor(+r[1] / 1.5);
+      const rg = txt.match(/사거리\s?(\d+)\s?m/); const rangeC = rg ? Math.floor(+rg[1] / 1.5) : 0;
+      let best = null;
+      for (let x = 0; x < (B.cols || 30); x++) for (let y = 0; y < (B.rows || 30); y++) {
+        if (D(me, { x, y }) > rangeC) continue;
+        const inside = T.filter((t) => alive(t) && D({ x, y }, t) <= rc);
+        if (inside.some(party)) continue;
+        const n = inside.filter((t) => t.side === "enemy").length;
+        if (!best || n > best.n) best = { x, y, n, who: inside.filter((t) => t.side === "enemy").map((t) => t.name) };
+      }
+      if (best && best.n >= 3) out.push(`⚑ 모인 적 — ${sp.n}(${lv ? lv + "레벨" : "소마법"}, 반경 ${r[1]}m): 중심 (${best.x},${best.y})에 적 ${best.n}(${best.who.join(", ")}), 아군 없음`);
+      else if (best && best.n === 2) out.push(`${sp.n}: 아군 없이 적 둘까지 — (${best.x},${best.y}) ${best.who.join(", ")}`);
+    }
+    const hurt = T.filter((t) => party(t) && t.id !== id).filter((t) => { const h = hp(t); return t.down || (h && h[0] <= h[1] / 4); });
+    if (hurt.length) out.push(`위태로운 아군: ${hurt.map((t) => `${t.name} ${t.hp}${t.down ? " 쓰러짐" : ""}`).join(", ")} — 물약·회복 주문을 먼저 볼 것`);
+    const res = (sh.resources || []).filter((x) => x.cur > 0).map((x) => `${x.n} ${x.cur}/${x.max}`);
+    console.log(`=== ${c.name} (${id}) 차례 점검 ===`);
+    (out.length ? out : ["특이점 없음 — code·드라이브대로"]).forEach((l) => console.log("  " + l));
+    if (res.length) console.log("  남은 자원: " + res.join(" · "));
+  }
+} else if (mode === "list") {
   const ids = roster();
   if (!ids.length) { console.log("동행 동료 없음 — --with id로 더할 수 있다"); process.exit(0); }
   console.log(`동행: ${ids.join(", ")}  (낡은 at이면 --with/--without)`);
