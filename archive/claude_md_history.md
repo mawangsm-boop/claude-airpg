@@ -95,3 +95,4 @@
 - 도구: 짧은 휴식 선택지에 생명 주사위 번호 항목(ㅈ).
 - 장치: `assist.js turn [id]`(곁의 적·모인 적·위태로운 아군), `gm-guard` '장부' 금지어(수금 장부 예외)·재생의 부적 점검(전투 중 remind·lint)·remind ㉑~㉕, `turn.js`가 archive/log_archive.json도 담음.
 - 미확인: 보조 GM의 부르는 때·방식은 사용자와 다시 정한다(67회차에 첫 장면 한 번만 부름).
+- (같은 날 추가) 보조 GM 68회차 시험: 첫 장면·전투 준비판에 강제(gm-guard SUBGM_TRIAL), 준비판에서 동료별 싸움 방침(templates/sub_gm_companions.md). 68회차 강평 때 계속 여부를 정한다.

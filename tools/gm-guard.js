@@ -57,6 +57,51 @@ function regenWarn() {
   return "";
 }
 
+// 보조 GM 강제(67회차 강평 ㅇ, 사용자 결정 2026-12-15 "다음 시나리오에서만 1로") — 시험 회차에서만 돈다.
+// ①회차 첫 장면 ②전투 준비판(round 0)마다 보조 GM(Agent '보조 GM…' 또는 SendMessage)을 부르지 않았으면 한 번 막는다.
+// 부른 기록은 transcripts/.subgm.json에 남겨 세션·압축이 바뀌어도 이어 간다(git 제외 폴더).
+const SUBGM_TRIAL = [68];
+const SUBGM = path.join(ROOT, "transcripts", ".subgm.json");
+function subgmCheck(transcriptPath) {
+  let core, rec;
+  try { core = JSON.parse(fs.readFileSync(path.join(ROOT, "state", "core.json"), "utf8")); rec = JSON.parse(fs.readFileSync(REC, "utf8")); } catch { return []; }
+  if (!SUBGM_TRIAL.includes(core.session)) return [];
+  const range = (rec.ranges || []).find((r) => !r.stoppedAt);
+  if (!range) return [];
+  let mk = {};
+  try { mk = JSON.parse(fs.readFileSync(SUBGM, "utf8")); } catch {}
+  if (mk.session !== core.session) mk = { session: core.session, first: false, boards: {} };
+  const calls = [];
+  try {
+    for (const line of fs.readFileSync(transcriptPath, "utf8").split("\n")) {
+      if (!line.includes("tool_use")) continue;
+      let e; try { e = JSON.parse(line); } catch { continue; }
+      const c = e.message && e.message.content;
+      if (e.type !== "assistant" || !Array.isArray(c)) continue;
+      for (const b of c) if (b.type === "tool_use" && ((b.name === "Agent" && /보조/.test((b.input && b.input.description) || "")) || b.name === "SendMessage")) calls.push(Date.parse(e.timestamp || 0));
+    }
+  } catch {}
+  const since = (t) => calls.some((x) => x >= t);
+  const out = [];
+  if (!mk.first) {
+    if (since(Date.parse(range.startedAt))) mk.first = true;
+    else out.push("(68회차 보조 GM 시험) 회차 첫 장면인데 보조 GM을 부르지 않았다 — templates/sub_gm_companions.md·assist.js card·장면 요약으로 부르고, 받은 것으로 동료 대사를 다시 쓴다");
+  }
+  try {
+    const B = JSON.parse(fs.readFileSync(path.join(ROOT, "state", "battle.json"), "utf8")).battle;
+    if (!B.round) {
+      const key = B.name || "board";
+      const b = mk.boards[key] || (mk.boards[key] = { seen: Date.now(), done: false });
+      if (!b.done) {
+        if (since(b.seen - 10 * 60 * 1000)) b.done = true;
+        else out.push(`(68회차 보조 GM 시험) 전투 준비판(round 0 「${key}」)을 그렸는데 보조 GM을 부르지 않았다 — 동료마다 먼저 꺼낼 능력과 이번 싸움의 방침(누구를 노리나·광역 주문·회복·위치)을 받아 battle.json 동료 토큰 note에 적고, 차례마다 그 방침과 assist.js turn으로 정한다`);
+      }
+    }
+  } catch {}
+  try { fs.writeFileSync(SUBGM, JSON.stringify(mk, null, 2)); } catch {}
+  return out;
+}
+
 function strip(text) {
   return text
     .replace(/```[\s\S]*?```/g, "")
@@ -248,6 +293,9 @@ if (cmd === "remind") {
       "\n⑫동료의 무기·장비를 서술에 넣기 전 캐릭터 파일의 equipped·attacks를 본다. 플레이어가 이미 정한 작전·조건은 다시 선택지로 묻지 않고 그대로 진행하며, 빈 곳만 묻는다. '쥐다'는 실제 손동작에만." +
       "\n⑯동료·NPC의 대사·행동을 쓰기 전 node tools/who.js <id>로 voice·code·drive·bond·장착을 통째로 읽는다 — grep으로 자르면 말투 설명이 끊긴다(60회차: 이드라를 아이 말투로, 바친 칼을 샥 허리에 씀). 말투 꼬리표만 흉내 내지 말고 그 인물의 나이·직업·관계에서 나오는 문장으로 쓴다." +
       "\n⑱보조 GM을 부를 자리인가 — 전투 준비·정찰(round 0 판), 동료가 판단·의견을 내는 사회 장면, 긴 대기. 부르면 받은 대사의 [지식근거]를 knows와 대조한다(templates/sub_gm_companions.md, 회차 첫 호출 뒤 SendMessage로 이어 부름)." +
+      (SUBGM_TRIAL.includes((() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, "state", "core.json"), "utf8")).session; } catch { return 0; } })())
+        ? "\n⑱-시험(68회차만) 회차 첫 장면과 전투 준비판(round 0)마다 보조 GM을 반드시 부른다 — 안 부르면 lint가 막는다. 준비판에서는 동료마다 싸움의 방침을 받아 토큰 note에 적고 차례마다 따른다."
+        : "") +
       "\n㉑(67회차 강평) 플레이어가 '결과 본다'고 하면 그 행동의 결과(내성·명중)에서 끊고 차례의 나머지(보조 행동·이동)를 묻는다 — 라운드를 이어 가지 않는다." +
       "\n㉒(67회차 강평) 붙는 조건·제약이 있는 주문(광기의 왕관의 '움직이기 전 근접 공격' 등)은 굴리기 전에 한 줄로 알린다. 플레이어가 주문 이름 없이 효과로 말하면 슬롯을 쓰기 전에 어떤 주문인지 확인한다." +
       "\n㉓(67회차 강평) 새로 나온 NPC가 값·몫을 부르기 전 '이 인물이 무엇을 해 줬나'를 본다 — 한 일이 없으면 값을 먼저 부르지 않는다. 거절당한 일을 원한처럼 되풀이시키지 않는다." +
@@ -273,6 +321,7 @@ if (cmd === "remind") {
   } catch {
     process.exit(0);
   }
+  problems.push(...subgmCheck(info.transcript_path));
   { const rw = fs.existsSync(path.join(ROOT, "state", "battle.json")) ? regenWarn() : ""; if (rw) problems.push(rw); }
   if (!problems.length) process.exit(0);
   console.log(
