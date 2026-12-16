@@ -1,8 +1,8 @@
 {
   "battle": {
-    "title": "서쪽 언덕길 어귀 — 1월 16일 아침",
-    "w": 16,
-    "h": 12,
+    "name": "서쪽 언덕길 어귀 — 1월 16일 아침",
+    "cols": 16,
+    "rows": 12,
     "round": 0,
     "ground": "snow",
     "terrain": [
