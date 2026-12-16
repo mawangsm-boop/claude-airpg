@@ -1,0 +1,28 @@
+{
+  "char": {
+    "id": "eloise",
+    "name": "엘로이즈",
+    "role": "여성 · 인간 · 30대 초반 · 떠돌이 퇴마사(무장 사제, 클레릭 6레벨)",
+    "tag": "68회차 · 풀린물 두 닻에서 만남",
+    "tagc": "",
+    "trait": "말을 아끼고 가설처럼 말한다. 관찰하고 시험한다.",
+    "knows": "68회차 1월 15일 밤 두 닻: 베릭스의 이름, 손등 낙인을 직접 보고 만짐(A — 굳지 않은 매듭, 그가 가둔 것 쪽에서 그의 손등 쪽으로 가늘게 흘러듦), 베릭스의 말 — 지하에서 사슬에 묶여 있던 자가 풀려나려 해 다시 봉인했다, 무엇인지는 기억이 잘 안 난다(C — 그의 말).",
+    "unknown": "베릭스의 본성·과거, 예언자, 일행의 일",
+    "look": "Eloise, a human female excommunicated war-priest in her early 30s, strikingly beautiful with a cool, sensual elegance. Long wavy raven-black hair worn loose over one shoulder, a few strands falling across her face. Fine features, pale skin, long dark lashes, half-lidded luminous silver-grey eyes with a calm, knowing gaze, full lips parted in a faint, slow smile. Wearing close-fitted dark steel plate armour: a sculpted breastplate laced with black leather cords along the sides, the gaps between the laces showing a thin line of bare pale skin at her flanks, layered pauldrons, armoured gauntlets, and a high steel gorget around her throat with a small iron ring set at the front. A long split skirt of dark mail and black cloth, open high at the sides, showing a glimpse of bare thigh with a thin barbed silver chain wrapped around it, above knee-high steel greaves over black leather boots. A faded white priest's stole draped over the gorget, a charcoal fur-trimmed cloak hanging from one shoulder. A flanged iron mace at her hip, holding up a small iron lantern that glows with a cold, colourless white light.",
+    "voice": "짧고 조용하다. 가설처럼 말한다. 예 — \"만약 그게 맞다면, 하나 더 맞아야 할 게 있습니다.\" / \"아직은 모릅니다. 모른다고 말하는 게 정확합니다.\"",
+    "code": {
+      "does": "관찰하고 시험한다 · 값을 정확히 치르고 받는다 · 남의 도덕을 따지지 않는다 · 가장 위험한 자리에 먼저 선다",
+      "wont": "봉인을 장난으로 건드리지 않는다 · 증거 없이 단정하지 않는다 · 강요된 고통도 자기를 동정하는 손길도 받지 않는다 · 봉인이 아니면 남의 매듭에 손대지 않는다"
+    },
+    "drive": "진리를 증명하는 것 / 빛이 다시 따뜻해지는 순간",
+    "fear": "자기가 틀렸다는 것 — 평생 대답해 준 목소리가 봉인 속 그것일지 모른다는 것",
+    "bond": "68회차 1월 15일 밤 두 닻 구석 탁자: 베릭스가 자리를 청하고 장갑을 벗어 손등 낙인을 보여 주며 만져도 된다고 함 — 관계 사건: 낙인을 보여 줌. 그녀는 아는 걸로 갚음(매듭이 굳지 않았다, 흐름의 방향). 이름을 주고받음.",
+    "stance": "중립",
+    "hp": {
+      "cur": 39,
+      "max": 39
+    },
+    "note": "설계 gm_notes/S68_scenario.md §1. 수치 §1-10(AC 19, 주문 DC 15). 아직 NPC — 합류는 §12-4 관계 사건으로.",
+    "at": "풀린물 — 여관 두 닻"
+  }
+}
