@@ -11,6 +11,7 @@
         "w": 16,
         "h": 2,
         "type": "water",
+        "kind": "water",
         "label": "강물(얼지 않음)"
       },
       {
@@ -19,15 +20,76 @@
         "w": 16,
         "h": 2,
         "type": "hazard",
+        "kind": "mark",
         "label": "하역장 널판(보통 지형)"
       },
       {
         "x": 6,
         "y": 2,
         "w": 9,
-        "h": 6,
+        "h": 1,
         "type": "hazard",
-        "label": "창고(돌 기초·판자벽, 문은 서쪽 x6 y4~5)"
+        "kind": "wall",
+        "elev": 2,
+        "label": "창고 북쪽 판자벽"
+      },
+      {
+        "x": 6,
+        "y": 7,
+        "w": 9,
+        "h": 1,
+        "type": "hazard",
+        "kind": "wall",
+        "elev": 2,
+        "label": "창고 남쪽 판자벽"
+      },
+      {
+        "x": 14,
+        "y": 3,
+        "w": 1,
+        "h": 4,
+        "type": "hazard",
+        "kind": "wall",
+        "elev": 2,
+        "label": "창고 동쪽 판자벽"
+      },
+      {
+        "x": 6,
+        "y": 3,
+        "w": 1,
+        "h": 1,
+        "type": "hazard",
+        "kind": "wall",
+        "elev": 2,
+        "label": "창고 서쪽 판자벽"
+      },
+      {
+        "x": 6,
+        "y": 6,
+        "w": 1,
+        "h": 1,
+        "type": "hazard",
+        "kind": "wall",
+        "elev": 2,
+        "label": "창고 서쪽 판자벽"
+      },
+      {
+        "x": 6,
+        "y": 4,
+        "w": 1,
+        "h": 2,
+        "type": "hazard",
+        "kind": "mark",
+        "label": "창고 문(닫힘, 두 짝)"
+      },
+      {
+        "x": 7,
+        "y": 3,
+        "w": 7,
+        "h": 4,
+        "type": "hazard",
+        "kind": "mark",
+        "label": "창고 안 — 나무 바닥, 등잔 하나"
       },
       {
         "x": 1,
@@ -35,6 +97,8 @@
         "w": 3,
         "h": 2,
         "type": "hazard",
+        "kind": "crate",
+        "elev": 1,
         "label": "쌓아 둔 통·궤짝 더미(반 엄폐)"
       },
       {
@@ -43,14 +107,17 @@
         "w": 1,
         "h": 1,
         "type": "hazard",
+        "kind": "hazard",
         "label": "화로"
       },
       {
         "x": 11,
-        "y": 6,
+        "y": 5,
         "w": 3,
         "h": 2,
         "type": "hazard",
+        "kind": "crate",
+        "elev": 0.5,
         "label": "짚더미 — 누워 자는 사람 몇(수 모름)"
       }
     ],
@@ -163,6 +230,7 @@
         ],
         "note": "안쪽 기둥에 손이 묶임"
       }
-    ]
+    ],
+    "ground": "snow"
   }
 }
