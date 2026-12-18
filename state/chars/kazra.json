@@ -66,7 +66,8 @@
         "charge": {
           "cur": 3,
           "max": 3,
-          "recharge": "long"
+          "recharge": "long",
+          "dawn": "1d3"
         },
         "sum": "조율 필요 · 충전 3 · 헤엄치는 짐승에게 야수 지배(DC 15)",
         "note_ui": "조율 안 함"

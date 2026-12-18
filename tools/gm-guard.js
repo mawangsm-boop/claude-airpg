@@ -60,12 +60,12 @@ function regenWarn() {
 // 보조 GM 강제(67회차 강평 ㅇ, 사용자 결정 2026-12-15 "다음 시나리오에서만 1로") — 시험 회차에서만 돈다.
 // ①회차 첫 장면 ②전투 준비판(round 0)마다 보조 GM(Agent '보조 GM…' 또는 SendMessage)을 부르지 않았으면 한 번 막는다.
 // 부른 기록은 transcripts/.subgm.json에 남겨 세션·압축이 바뀌어도 이어 간다(git 제외 폴더).
-const SUBGM_TRIAL = [68];
+const SUBGM_TRIAL = (n) => n >= 68; // 68회차 시험 → 68회차 강평(2026-12-18): 준비판 강제만 계속, 첫 장면 강제는 풂
 const SUBGM = path.join(ROOT, "transcripts", ".subgm.json");
 function subgmCheck(transcriptPath) {
   let core, rec;
   try { core = JSON.parse(fs.readFileSync(path.join(ROOT, "state", "core.json"), "utf8")); rec = JSON.parse(fs.readFileSync(REC, "utf8")); } catch { return []; }
-  if (!SUBGM_TRIAL.includes(core.session)) return [];
+  if (!SUBGM_TRIAL(core.session)) return [];
   const range = (rec.ranges || []).find((r) => !r.stoppedAt);
   if (!range) return [];
   let mk = {};
@@ -94,7 +94,7 @@ function subgmCheck(transcriptPath) {
       const b = mk.boards[key] || (mk.boards[key] = { seen: Date.now(), done: false });
       if (!b.done) {
         if (since(b.seen - 10 * 60 * 1000)) b.done = true;
-        else out.push(`(68회차 보조 GM 시험) 전투 준비판(round 0 「${key}」)을 그렸는데 보조 GM을 부르지 않았다 — 동료마다 먼저 꺼낼 능력과 이번 싸움의 방침(누구를 노리나·광역 주문·회복·위치)을 받아 battle.json 동료 토큰 note에 적고, 차례마다 그 방침과 assist.js turn으로 정한다`);
+        else out.push(`(보조 GM — 준비판 강제) 전투 준비판(round 0 「${key}」)을 그렸는데 보조 GM을 부르지 않았다 — 동료마다 먼저 꺼낼 능력과 이번 싸움의 방침(누구를 노리나·광역 주문·회복·위치)을 받아 battle.json 동료 토큰 note에 적고, 차례마다 그 방침과 assist.js turn으로 정한다`);
       }
     }
   } catch {}
@@ -229,6 +229,9 @@ function check(raw, opts = {}) {
   // 68회차 사용자 지시(즉시 반영 2026-12-17): 인물이 결정권을 말로 선언하지 않는다 — 넬라·엘로이즈가 '내가 고른다·그때 정하지요'를 되풀이.
   const decide = prose.match(/["“][^"”\n]*(?:(?:내가|제가|나는|저는)\s?(?:정한|정합|정할|정하겠|정해|고른|고릅|고를|고르겠|골라|결정)|그때\s?(?:내가\s?|제가\s?)?정하|정하지요|고를\s?일|내\s?선택|제\s?선택)[^"”\n]*["”]/);
   if (decide) out.push(`인물의 결정권 선언 — "${decide[0].slice(0, 40)}…" '내가 정한다·고른다·그때 정하지요'를 쓰지 않는다. 베릭스의 말과 처지를 받아 수락은 말·행동으로, 거절은 그 인물의 이유로, 망설임은 구체적 조건·감정으로(CLAUDE.md 동료 개성 절)`);
+  // 68회차 강평(2026-12-18): '골'을 골짜기 마을의 줄임말로 쓰지 않는다 — 대사의 '우리 골'까지(사용자 지적: 금지 뒤에도 대사에서 계속 나옴)
+  const gol = prose.match(/(?:^|[^가-힣])골(?=$|[\s,.!?…"”'’)]|(?:은|는|이|을|를|에|의|로|도|만|까지|에서|에선|에는|사람|짜기\s?사람)(?![가-힣]))/m);
+  if (gol) out.push(`'골' 줄임말 — 「${gol[0].trim()}」: 골짜기 마을·마을·마을 사람으로 쓴다(68회차 강평, 대사 포함)`);
   const t = prose.match(TURN_NO);
   if (t) out.push(`대사·서술에 회차 번호 — "${t[0].slice(0, 40)}…" 사건·날짜로 바꾼다`);
   // 지식 분리 — GM 전용 용어(아직 장면에서 드러나지 않은 복선·수치). 풀리면 gm_notes/secret_terms.txt에서 지운다.
@@ -296,14 +299,16 @@ if (cmd === "remind") {
       "\n⑫동료의 무기·장비를 서술에 넣기 전 캐릭터 파일의 equipped·attacks를 본다. 플레이어가 이미 정한 작전·조건은 다시 선택지로 묻지 않고 그대로 진행하며, 빈 곳만 묻는다. '쥐다'는 실제 손동작에만." +
       "\n⑯동료·NPC의 대사·행동을 쓰기 전 node tools/who.js <id>로 voice·code·drive·bond·장착을 통째로 읽는다 — grep으로 자르면 말투 설명이 끊긴다(60회차: 이드라를 아이 말투로, 바친 칼을 샥 허리에 씀). 말투 꼬리표만 흉내 내지 말고 그 인물의 나이·직업·관계에서 나오는 문장으로 쓴다." +
       "\n⑱보조 GM을 부를 자리인가 — 전투 준비·정찰(round 0 판), 동료가 판단·의견을 내는 사회 장면, 긴 대기. 부르면 받은 대사의 [지식근거]를 knows와 대조한다(templates/sub_gm_companions.md, 회차 첫 호출 뒤 SendMessage로 이어 부름)." +
-      (SUBGM_TRIAL.includes((() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, "state", "core.json"), "utf8")).session; } catch { return 0; } })())
-        ? "\n⑱-시험(68회차만) 회차 첫 장면과 전투 준비판(round 0)마다 보조 GM을 반드시 부른다 — 안 부르면 lint가 막는다. 준비판에서는 동료마다 싸움의 방침을 받아 토큰 note에 적고 차례마다 따른다."
+      (SUBGM_TRIAL((() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, "state", "core.json"), "utf8")).session; } catch { return 0; } })())
+        ? "\n⑱-강제(68회차 강평) 전투 준비판(round 0)마다 보조 GM을 반드시 부른다 — 안 부르면 lint가 막는다. 동료마다 싸움의 방침을 받아 토큰 note에 적고 차례마다 따른다. 첫 장면은 강제가 아니다(동료가 판단할 자리면 부른다)."
         : "") +
       "\n㉑(67회차 강평) 플레이어가 '결과 본다'고 하면 그 행동의 결과(내성·명중)에서 끊고 차례의 나머지(보조 행동·이동)를 묻는다 — 라운드를 이어 가지 않는다." +
       "\n㉒(67회차 강평) 붙는 조건·제약이 있는 주문(광기의 왕관의 '움직이기 전 근접 공격' 등)은 굴리기 전에 한 줄로 알린다. 플레이어가 주문 이름 없이 효과로 말하면 슬롯을 쓰기 전에 어떤 주문인지 확인한다." +
       "\n㉓(67회차 강평) 새로 나온 NPC가 값·몫을 부르기 전 '이 인물이 무엇을 해 줬나'를 본다 — 한 일이 없으면 값을 먼저 부르지 않는다. 거절당한 일을 원한처럼 되풀이시키지 않는다." +
       "\n㉔(67회차 강평) 짧은 휴식이면 선택지에 '베릭스 생명 주사위 몇 개(남은 수)'를 번호 항목으로 넣는다 — 답이 없으면 안 쓴 것으로 둔다." +
       "\n㉖(68회차 사용자 지시) 인물은 결정권을 말로 선언하지 않는다 — '내가 정한다·고른다·그때 정하지요' 금지. 베릭스의 말과 처지를 받아 수락·거절·망설임을 그 인물의 이유로 쓴다. 성별로 주도권을 한쪽에 몰지 않는다." +
+      "\n㉗(68회차 강평) 동료·NPC가 무언가를 발견하거나 '잠깐' 하고 멈춰 세우면 그 자리가 분기점이다 — 거기서 끊고 베릭스에게 묻는다. 본 줄거리의 결말 조건이 채워지면 남은 곁가지를 메타로 짧게 보이고 마무리부터 묻는다." +
+      "\n㉘(68회차 강평) '골'을 마을·골짜기의 줄임말로 쓰지 않는다 — 대사의 '우리 골·이 골·골 사람'도. 골짜기 마을·마을·마을 사람으로." +
       "\n⑰동료·NPC를 목격자·참여자로 적기 전 지금 동행 명단(_index party·at)과 대조한다 — 위에 남은 사람을 '봤다'고 쓰지 않는다(60회차: 네리)." +
       "\n⑲(65회차 강평) NPC가 반응·조건·거래를 내놓기 전 world_canon.md의 문화·힘 관계와 대조한다 — 진 쪽에 억지 조건을 짜내지 않는다. 설계 문서의 숨긴 사실(날짜·수·값으로 감춘 정보)을 '현재 상황' 목록에도 먼저 적지 않는다." +
       "\n⑬장면에 '모두'를 부르면 at:상점 명단(_minor 포함)을 다시 훑는다 — grep -l '\"at\": \"상점\"' state/npcs/*.json 와 _minor.json." +

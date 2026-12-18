@@ -39,6 +39,17 @@ function restoreCharges(list, who, label) {
   (list || []).forEach((x) => {
     const c = x.charge;
     if (!c || !refills(c.recharge)) return;
+    /* 새벽마다 주사위만큼 차는 물건(charge.dawn = "1d4" 등) — 긴 휴식(밤을 넘김)에 굴려 더한다 (68회차 강평 ㅁ: 메달 새벽 1d4를 다 채워 버리거나 빠뜨림) */
+    if (c.dawn && isLong) {
+      if (c.cur >= c.max) return;
+      const m = /^(\d+)d(\d+)([+-]\d+)?$/.exec(String(c.dawn).trim());
+      if (!m) { changes.push(`${who}: ${x.item || x.n} dawn 형식 오류(${c.dawn}) — 손으로 굴릴 것`); return; }
+      const rolls = Array.from({ length: +m[1] }, () => 1 + Math.floor(Math.random() * +m[2]));
+      const gain = rolls.reduce((a, b) => a + b, 0) + (+m[3] || 0);
+      const to = Math.min(c.max, c.cur + gain);
+      changes.push(`${who}: ${x.item || x.n} 새벽 ${c.dawn}[${rolls.join(",")}]${m[3] || ""} → 충전 ${c.cur}→${to}`); c.cur = to;
+      return;
+    }
     if (c.cur < c.max) { changes.push(`${who}: ${x.item || x.n} 충전 ${c.cur}→${c.max}`); c.cur = c.max; }
   });
 }
