@@ -796,7 +796,7 @@
         "cat": "accessory",
         "equipped": true,
         "charge": {
-          "cur": 5,
+          "cur": 4,
           "max": 5,
           "recharge": "long",
           "note": "실제 회복은 새벽마다 1d4(긴 휴식이 아님) — 날이 밝으면 굴려 더한다. 68회차에 빠뜨려 사용자가 지적."
