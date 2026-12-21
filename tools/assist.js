@@ -32,13 +32,13 @@ const fileArg = opt("--file");
 const mode = args[0] === "card" ? "card" : args[0] === "turn" ? "turn" : "list";
 const named = mode !== "list" ? args.slice(1) : [];
 
+const ROSTER = require("./roster.js");
 function roster() {
-  const idx = rj("state/chars/_index.json");
-  const ids = [];
-  (idx.party || []).forEach((id) => { const c = load(id); if (c && (!c.at || /동행/.test(c.at))) ids.push(id); });
-  (idx.npcs || []).forEach((id) => { const c = load(id); if (c && c.at && /동행/.test(c.at)) ids.push(id); });
+  const ids = ROSTER.companions().filter((c) => !c.minor).map((c) => c.id);
   return [...new Set([...ids, ...plus])].filter((id) => !minus.includes(id));
 }
+// 단역 모음의 동행(시트 없음) — 이름만 알린다(68회차 강평 ㅁ: 카야 누락)
+const minorTag = () => { const m = ROSTER.companions().filter((c) => c.minor && !minus.includes(c.id)); return m.length ? `  · 단역 동행(시트 없음, 장면에 함께 있다): ${m.map((c) => `${c.name}(${c.id})`).join(", ")}` : ""; };
 
 // 전투 준비·대기 장면에서 먼저 꺼낼 만한 것(보조·보호·회복·탐색·통역)
 const SUPPORT = /인도|축복|보호|방패|영웅|나무껍질|치유|치료|회복|착한 열매|은신|투명|변신|야수|대지의 가호|탐지|대화|통역|언어|용언어|추적|안개 걸음|빛|어둠 시야|신속|원조|도움|강화|이점/;
@@ -123,6 +123,7 @@ if (mode === "turn") {
   const ids = roster();
   if (!ids.length) { console.log("동행 동료 없음 — --with id로 더할 수 있다"); process.exit(0); }
   console.log(`동행: ${ids.join(", ")}  (낡은 at이면 --with/--without)`);
+  if (minorTag()) console.log(minorTag());
   for (const id of ids) {
     const c = load(id); if (!c) { console.log(`[${id}] 없음`); continue; }
     console.log(`\n=== ${c.name} (${id}) ===`);

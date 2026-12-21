@@ -102,6 +102,35 @@ function subgmCheck(transcriptPath) {
   return out;
 }
 
+// 68회차 강평 ㅁ(사용자 지적): 동행 카야가 두 닻 장면 뒤로 일주일 동안 서술에서 사라졌다.
+// 장면 답변(서술이 있는 긴 답변)마다 동행 각자의 이름이 나왔는지 세어, PRESENCE_LIMIT번 연달아 안 나오면 한 번 막는다.
+// 기록은 transcripts/.presence.json(git 제외). 막은 뒤엔 그 인물의 수를 0으로 되돌린다 — 같은 인물로 거듭 막지 않는다.
+const PRESENCE = path.join(ROOT, "transcripts", ".presence.json");
+const PRESENCE_LIMIT = 6;
+function presenceCheck(text) {
+  const prose = strip(text);
+  if (prose.replace(/\s/g, "").length < 600) return []; // 짧은 메타 답변은 세지 않는다
+  let ROSTER, core;
+  try { ROSTER = require("./roster.js"); core = JSON.parse(fs.readFileSync(path.join(ROOT, "state", "core.json"), "utf8")); } catch { return []; }
+  let mk = {};
+  try { mk = JSON.parse(fs.readFileSync(PRESENCE, "utf8")); } catch {}
+  if (mk.session !== core.session) mk = { session: core.session, miss: {} };
+  const out = [];
+  const now = ROSTER.companions();
+  const miss = {};
+  for (const c of now) {
+    const seen = ROSTER.names(c).some((n) => prose.includes(n));
+    miss[c.id] = seen ? 0 : (mk.miss[c.id] || 0) + 1;
+    if (miss[c.id] >= PRESENCE_LIMIT) {
+      out.push(`동행 ${c.name}이(가) 장면 답변 ${miss[c.id]}번째 서술에 안 나왔다 — 장면에 함께 있으면 한 줄이라도 자기 방식으로 반응시키고(spotlight·code), 갈라섰으면 그 인물 파일의 at에서 '동행'을 지우고 남은 곳을 적는다(68회차: 카야가 두 닻 뒤로 사라짐)`);
+      miss[c.id] = 0;
+    }
+  }
+  mk.miss = miss;
+  try { fs.writeFileSync(PRESENCE, JSON.stringify(mk, null, 2)); } catch {}
+  return out;
+}
+
 function strip(text) {
   return text
     .replace(/```[\s\S]*?```/g, "")
@@ -310,6 +339,7 @@ if (cmd === "remind") {
       "\n㉗(68회차 강평) 동료·NPC가 무언가를 발견하거나 '잠깐' 하고 멈춰 세우면 그 자리가 분기점이다 — 거기서 끊고 베릭스에게 묻는다. 본 줄거리의 결말 조건이 채워지면 남은 곁가지를 메타로 짧게 보이고 마무리부터 묻는다." +
       "\n㉘(68회차 강평) '골'을 마을·골짜기의 줄임말로 쓰지 않는다 — 대사의 '우리 골·이 골·골 사람'도. 골짜기 마을·마을·마을 사람으로." +
       "\n⑰동료·NPC를 목격자·참여자로 적기 전 지금 동행 명단(_index party·at)과 대조한다 — 위에 남은 사람을 '봤다'고 쓰지 않는다(60회차: 네리)." +
+      (() => { try { const r = require("./roster.js").companions(); return r.length ? "\n⑰-명단 지금 동행(단역 포함): " + r.map((c) => c.name).join("·") + " — 이 사람들은 장면에 있다. 한동안 안 나온 사람을 빠뜨리지 말고, 갈라서면 at에서 '동행'을 지운다(68회차 강평: 카야)." : ""; } catch { return ""; } })() +
       "\n⑲(65회차 강평) NPC가 반응·조건·거래를 내놓기 전 world_canon.md의 문화·힘 관계와 대조한다 — 진 쪽에 억지 조건을 짜내지 않는다. 설계 문서의 숨긴 사실(날짜·수·값으로 감춘 정보)을 '현재 상황' 목록에도 먼저 적지 않는다." +
       "\n⑬장면에 '모두'를 부르면 at:상점 명단(_minor 포함)을 다시 훑는다 — grep -l '\"at\": \"상점\"' state/npcs/*.json 와 _minor.json." +
       (fs.existsSync(path.join(ROOT, "state", "battle.json"))
@@ -331,6 +361,7 @@ if (cmd === "remind") {
     process.exit(0);
   }
   problems.push(...subgmCheck(info.transcript_path));
+  try { problems.push(...presenceCheck(lastAssistantText(info.transcript_path))); } catch {}
   { const rw = fs.existsSync(path.join(ROOT, "state", "battle.json")) ? regenWarn() : ""; if (rw) problems.push(rw); }
   if (!problems.length) process.exit(0);
   console.log(
