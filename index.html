@@ -49,6 +49,9 @@ nav button:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
   background:var(--panel2);border:1px solid var(--border);color:var(--muted)}
 .initbar span.now{background:rgba(201,164,87,.2);border-color:var(--gold);color:var(--gold-s);font-weight:bold}
 .initbar span.dead{opacity:.4;text-decoration:line-through}
+.initbar span.go{cursor:pointer;border-color:#3d5a45;color:#9fd8ae}
+.initbar span.go:hover{background:rgba(122,198,143,.15)}
+.initbar span.golab{border:none;background:none;color:var(--muted);padding-left:0}
 /* v2.29: 통합 검색 */
 .searchbar{display:flex;gap:6px;padding:0 8px 9px;background:var(--panel);border-bottom:1px solid var(--border)}
 .searchbar input{flex:1;background:#080a10;color:var(--parch);border:1px solid var(--border);border-radius:7px;
@@ -10071,7 +10074,7 @@ function renderTension(){
   }
   box.innerHTML=h;
 }
-const HB_VERSION="v3.09";
+const HB_VERSION="v3.10";
 function header(){
   $("hTitle").textContent=S.pc.name+" · 핸드북";
   $("hMeta").textContent=`${S.session}회차 · ${S.arc} · 현재 위치 ${S.place} · ${S.checkpoint} · 핸드북 ${HB_VERSION}`;
@@ -11248,13 +11251,14 @@ function renderBattle(){
         ${t.hp?`HP ${t.hp}<br>`:""}
         ${t.st&&t.st.length?`<span style="color:var(--violet-s)">${t.st.join(" · ")}</span><br>`:""}
         ${t.move?`이동 ${t.move}칸(${(t.move*1.5).toFixed(1)} m)`:""}${t.move&&t.range?" · ":""}${t.range?`사거리 ${t.range}칸(${(t.range*1.5).toFixed(1)} m)`:""}
-        ${(t.move||t.range)?"<br>":""}<span style="color:var(--parch)">${t.note||""}</span>`;
+        ${(t.move||t.range)?"<br>":""}<span style="color:var(--parch)">${t.note||""}</span>${B.idle?btPersonBtn(t.pid):""}`;
     });
     svg.appendChild(grp);
   });
   /* 이니셔티브 순서 — init 배열이 있을 때만 */
   const ib=$("btInit");
-  if(ib){
+  if(ib&&B.idle) btInitBar(B);
+  else if(ib){
     const byId={}; (B.tokens||[]).forEach(t=>byId[t.id]=t);
     ib.innerHTML=(B.init||[]).map(id=>{
       const t=byId[id]; if(!t) return "";
@@ -12259,7 +12263,7 @@ function bt3Build(B){
       ${t.hp?`HP ${t.hp}<br>`:""}
       ${t.st&&t.st.length?`<span style="color:var(--violet-s)">${t.st.join(" · ")}</span><br>`:""}
       ${t.move?`이동 ${t.move}칸(${(t.move*1.5).toFixed(1)} m)`:""}${t.move&&t.range?" · ":""}${t.range?`사거리 ${t.range}칸(${(t.range*1.5).toFixed(1)} m)`:""}
-      ${(t.move||t.range)?"<br>":""}<span style="color:var(--parch)">${t.note||""}</span>`); };
+      ${(t.move||t.range)?"<br>":""}<span style="color:var(--parch)">${t.note||""}</span>${B.idle?btPersonBtn(t.pid):""}`); };
   BT3.onTok=showTok;
   BT3.onCell=(x,y)=>{ const os=at(x,y), z=G[x+","+y].z, d=pc?Math.max(Math.abs(pc.x-x),Math.abs(pc.y-y)):null, lab=os.map(o=>o.t.label).filter(Boolean).join(" · ");
     if(btSel){ btSel=null; BT3.cfg.rerender(); }
@@ -12624,18 +12628,37 @@ function renderBase3D(){
     if(r){ const m=3, h=9; BT3.cam.pitch=Math.max(BT3.cam.pitch,0.8); bt3Fit([[r[0]-m,0,r[1]-m],[r[2]+m,0,r[1]-m],[r[0]-m,0,r[3]+m],[r[2]+m,0,r[3]+m],[r[0],h,r[1]],[r[2],h,r[3]],[r[0],h,r[3]],[r[2],h,r[1]]]); } } });
 }
 
+/* v3.10: 지금 함께 다니는 사람 — 베릭스 + 동료(at 없음·'동행…') + 관계자·단역(at '동행…'). tools/roster.js와 같은 기준 */
+function btGoers(){
+  return [S.pc,...(S.party||[]).filter(a=>!a.at||atGo(a)),...(S.npcs||[]).filter(atGo)].filter(Boolean);
+}
+function btPerson(id){ return id?[...(S.party||[]),...(S.npcs||[])].find(a=>a.id===id):null; }
+/* 인물 정보로 넘어가는 단추 — 토큰·이름을 눌러도 곧장 넘어가지 않고, 이 단추를 한 번 더 눌러야 넘어간다 */
+function btPersonBtn(id){
+  const a=btPerson(id); if(!a) return "";
+  return `<div class="btnrow" style="margin-top:8px"><button type="button" data-open-person="${escAttr(a.id)}">${a.name.split(" ")[0]} 인물 정보 보기 →</button></div><div class="note" style="margin-top:4px">단추를 눌러야 인물 정보로 넘어갑니다.</div>`;
+}
+function btGoerInfo(id){
+  const a=id==="verrix"||(S.pc&&S.pc.id===id)?S.pc:btPerson(id); if(!a) return;
+  const hp=a.hp?`HP ${a.hp.cur}/${a.hp.max}`:"";
+  const where=a.at&&a.at!=="동행"?String(a.at).replace(/^동행\s*[—(-]?\s*/,"").replace(/\)$/,""):"";
+  $("btInfo").innerHTML=`<b style="color:var(--gold-s)">${a.name}</b><br>
+    ${[a.race,a.cls,a.role].filter(Boolean).map(qEsc).join(" · ")}${hp?`<br>${hp}`:""}${where?`<br><span style="color:var(--parch)">${qEsc(where)}</span>`:""}
+    ${a===S.pc?"":btPersonBtn(a.id)}`;
+}
 function btIdleBoard(){
-  const goers=[S.pc,...(S.party||[]).filter(a=>!a.at)].filter(Boolean);
+  const goers=btGoers();
   /* 등각 화면에서는 대각선으로 이웃한 칸끼리 위아래로 겹친다 — 어느 방향으로 돌려도 서로 가리지 않게 화면 가로·세로가 모두 두 칸 이상 벌어지는 자리만 쓴다 */
   const spots=[[5,5],[2,4],[4,2],[2,6],[6,2],[0,6],[1,1],[8,2]];
   return {idle:true,name:"",cols:9,rows:8,round:0,ground:"grass",
     terrain:[{x:0,y:0,w:1,h:1,type:"tree"},{x:2,y:0,w:1,h:1,type:"tree"},{x:8,y:6,w:1,h:1,type:"tree"},{x:0,y:7,w:1,h:1,type:"tree"},
       {x:5,y:0,w:4,h:2,kind:"high",elev:1},{x:7,y:0,w:2,h:1,kind:"high",elev:2,surf:"stone"},{x:4,y:1,w:1,h:1,kind:"stairs",elev:0.5},{x:0,y:2,w:1,h:1,kind:"rock"}],
-    tokens:goers.slice(0,spots.length).map((a,i)=>({id:a.id||(i?("p"+i):"verrix"),name:String(a.name||"").split(" ")[0],side:"pc",x:spots[i][0],y:spots[i][1],face:"s",
+    tokens:goers.slice(0,spots.length).map((a,i)=>({id:a.id||(i?("p"+i):"verrix"),pid:a===S.pc?null:a.id,name:String(a.name||"").split(" ")[0],side:a===S.pc?"pc":"ally",x:spots[i][0],y:spots[i][1],face:"s",
       hp:a.hp?`${a.hp.cur}/${a.hp.max}`:"",note:[a.race,a.cls,a.role].filter(Boolean).join(" · ")}))};
 }
 function btInitBar(B){
   const ib=$("btInit"); if(!ib) return;
+  if(B.idle){ const g=btGoers(); ib.innerHTML=`<span class="golab">동행 ${g.length}명</span>`+g.map(a=>`<span class="go" data-go="${escAttr(a.id||"verrix")}">${qEsc(String(a.name||"").split(" ")[0])}</span>`).join(""); return; }
   const byId={}; (B.tokens||[]).forEach(t=>byId[t.id]=t);
   ib.innerHTML=(B.init||[]).map(id=>{ const t=byId[id]; if(!t) return ""; return `<span class="${B.turn===id?"now":""}${t.down?" dead":""}">${t.name}${t.hp?" "+t.hp:""}</span>`; }).join("");
 }
@@ -12648,6 +12671,11 @@ $("btRotL").onclick=()=>{ bt3FitEnemies(); };
 $("btRotR").onclick=()=>{ if(!BT3) return; BT3.cam.yaw=Math.PI/4; BT3.cam.pitch=0.9; bt3SaveCam(); btViewKey=""; renderBattle(); };
 $("btFloor").onclick=()=>{ btFloor=bt3NextFloor(btFloor); renderBattle(); };
 btSyncButtons(); btLoadSheets();
+/* 싸움이 없을 때: 동행 이름표를 누르면 토큰 정보에 요약만, '인물 정보 보기' 단추를 눌러야 인물 정보로 넘어간다(한 번 눌러 곧장 넘어가지 않게) */
+$("s-battle").addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]"); if(g){ btGoerInfo(g.dataset.go); $("btInfo").scrollIntoView({block:"nearest",behavior:"smooth"}); return; }
+  const o=e.target.closest("[data-open-person]"); if(o){ openDetail(o.dataset.openPerson); }
+});
 $("bs3Toggle").onclick=()=>{ bs3On=!bs3On; try{ localStorage.setItem("berix_bs3_on",bs3On?"1":"0"); }catch{} bs3VK=""; bs3Sync(); renderBase(); };
 $("bs3Floor").onclick=()=>{ bs3Floor=bt3NextFloor(bs3Floor); renderBase(); };
 $("bs3Fit").onclick=()=>{ bs3VK=""; renderBase(); };
