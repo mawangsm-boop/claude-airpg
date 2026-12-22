@@ -52,6 +52,19 @@ nav button:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
 .initbar span.go{cursor:pointer;border-color:#3d5a45;color:#9fd8ae}
 .initbar span.go:hover{background:rgba(122,198,143,.15)}
 .initbar span.golab{border:none;background:none;color:var(--muted);padding-left:0}
+/* v3.11 장면 카드 */
+.sccard{margin:4px 0 6px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:rgba(201,164,87,.05);font-size:13px;line-height:1.55;max-height:34vh;overflow:auto}
+.sccard .scplace{color:var(--gold-s);font-weight:700}
+.sccard .scwhen{color:var(--muted);font-size:12px;margin-left:6px}
+.sccard .scnow{margin:3px 0 4px;color:var(--parch)}
+.sccard .scrow{margin-top:2px}
+.sccard .scrow>b{color:var(--muted);font-weight:400;font-size:12px;margin-right:6px}
+.sccard .scchip{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:0 7px;margin:1px 3px 1px 0;font-size:12px}
+.sccard .scchip[data-go],.sccard .scchip[data-sc-node],.sccard .scchip[data-sc-th]{cursor:pointer;border-color:#5a5136}
+.sccard .scchip[data-go]{border-color:#3d5a45;color:#9fd8ae}
+#scWrap{background:#0a0c12}
+#scWrap[hidden],#scCard[hidden]{display:none}
+#s-battle.scene #btWrap,#s-battle.scene .legend,#s-battle.scene .tools button:not(#btScene):not(#btFit):not(.maxbtn){display:none!important}
 /* v2.29: 통합 검색 */
 .searchbar{display:flex;gap:6px;padding:0 8px 9px;background:var(--panel);border-bottom:1px solid var(--border)}
 .searchbar input{flex:1;background:#080a10;color:var(--parch);border:1px solid var(--border);border-radius:7px;
@@ -508,6 +521,7 @@ summary>span:first-child>em{font-style:normal;overflow:hidden;text-overflow:elli
     <div class="card">
       <h2 id="btName">전투</h2>
       <div class="tools">
+        <button id="btScene" style="display:none">상황</button>
         <button id="btIso" class="on">3D</button>
         <button id="btRotL">적 보기</button>
         <button id="btRotR">시점 초기화</button>
@@ -526,9 +540,11 @@ summary>span:first-child>em{font-style:normal;overflow:hidden;text-overflow:elli
         <span style="color:var(--muted)">베릭스 주변 점선: 9 · 18 · 36 m</span>
       </div>
       <div id="btInit" class="initbar"></div>
+      <div id="scCard" class="sccard" hidden></div>
+      <div class="wrap" id="scWrap" hidden><svg id="scSvg" viewBox="0 0 100 100"></svg></div>
       <div class="wrap" id="btWrap"><svg id="btSvg" viewBox="0 0 1000 700"></svg></div>
     </div>
-    <div class="card"><h2>토큰 정보</h2><div id="btInfo" class="note">토큰을 누르면 상태·사거리가 표시됩니다.</div></div>
+    <div class="card"><h2 id="btInfoH">토큰 정보</h2><div id="btInfo" class="note">토큰을 누르면 상태·사거리가 표시됩니다.</div></div>
   </section>
 
   <section id="s-world" data-view="world">
@@ -10074,7 +10090,7 @@ function renderTension(){
   }
   box.innerHTML=h;
 }
-const HB_VERSION="v3.10";
+const HB_VERSION="v3.11";
 function header(){
   $("hTitle").textContent=S.pc.name+" · 핸드북";
   $("hMeta").textContent=`${S.session}회차 · ${S.arc} · 현재 위치 ${S.place} · ${S.checkpoint} · 핸드북 ${HB_VERSION}`;
@@ -11173,6 +11189,7 @@ function renderBattle(){
   /* v2.50: 싸움이 없으면 지금 함께 다니는 사람들을 빈 들판에 세워 둔다 */
   const idle=!((S.battle||{}).tokens||[]).length, B=idle?btIdleBoard():S.battle, svg=$("btSvg"); svg.innerHTML="";
   $("btName").textContent=idle?"일행 — 지금은 싸움이 없습니다":B.name+(B.round?` · ${B.round}라운드`:"");
+  if(scSync(idle)){ bt3Show(false); btViewKey=""; $("btName").textContent="지금 장면"; btInitBar(B); renderScene(); return; }
   if(btIso){ renderBattle3D(B); return; }
   bt3Show(false); btViewKey="";
   const cell=60, W=B.cols*cell, H=B.rows*cell;
@@ -12628,6 +12645,107 @@ function renderBase3D(){
     if(r){ const m=3, h=9; BT3.cam.pitch=Math.max(BT3.cam.pitch,0.8); bt3Fit([[r[0]-m,0,r[1]-m],[r[2]+m,0,r[1]-m],[r[0]-m,0,r[3]+m],[r[2]+m,0,r[3]+m],[r[0],h,r[1]],[r[2],h,r[3]],[r[0],h,r[3]],[r[2],h,r[1]]]); } } });
 }
 
+
+/* ---------- v3.11: 지금 장면 — 장면 카드 + 지역 연결도 ----------
+   싸움이 없을 때 전투창의 기본 화면. state/core.json의 scene 한 칸으로 그린다.
+   · 장면 카드: 장소(core.place)·때·지금 상황·그 자리의 사람·갈 수 있는 곳·걸린 실마리·시계
+   · 연결도: 이번 아크에 지나온 지점(trail)을 실제 대륙 좌표 그대로 잇고, 지금 지점(node)과 갈 수 있는 곳(exits)을 점선으로.
+     좌표를 손으로 짜지 않는다 — world.json·PLACES에 이미 있는 지점만 쓰고, 둘레의 알려진 지점은 흐리게 곁들인다.
+   '일행 판' 단추로 동행 들판(v2.50)으로 바꿔 볼 수 있다. */
+let scOn=true; try{ scOn=localStorage.getItem("berix_sc_on")!=="0"; }catch{}
+function scSync(idle){
+  const has=idle&&!!S.scene, on=has&&scOn;
+  const b=$("btScene"); if(b){ b.style.display=has?"":"none"; b.classList.toggle("on",on); b.textContent=on?"일행 판 보기":"상황 보기"; }
+  $("s-battle").classList.toggle("scene",on);
+  $("scCard").hidden=!on; $("scWrap").hidden=!on;
+  const h=$("btInfoH"); if(h) h.textContent=on?"지점·인물 정보":"토큰 정보";
+  const bi=$("btInfo");
+  if(on&&!bi.dataset.sc&&!bi.querySelector("b")) bi.textContent="지점·사람·실마리를 누르면 설명이 나옵니다.";
+  if(!on&&(bi.dataset.sc||bi.textContent.startsWith("지점·사람"))){ bi.textContent="토큰을 누르면 상태·사거리가 표시됩니다."; delete bi.dataset.sc; }
+  return on;
+}
+function scPlaces(){ return [...PLACES,...((S.world&&S.world.customPlaces)||[])]; }
+function scPlace(id){ return id?scPlaces().find(p=>p.id===id):null; }
+const SC_DIR={n:[0,-1],s:[0,1],e:[1,0],w:[-1,0],ne:[.71,-.71],nw:[-.71,-.71],se:[.71,.71],sw:[-.71,.71]};
+function scNodeInfo(id){
+  const p=scPlace(id); if(!p) return; const sc=S.scene||{};
+  const ord=(sc.trail||[]).map((t,i)=>t===id?i+1:0).filter(Boolean);
+  const box=$("btInfo"); box.dataset.sc="1";
+  box.innerHTML=`<b style="color:var(--gold-s)">${qEsc(p.n)}</b>${p.t?` <span style="color:var(--muted)">${qEsc(p.t)}</span>`:""}<br>
+    ${sc.node===id?'<span style="color:var(--gold-s)">지금 여기</span><br>':""}${ord.length?`이번 길 ${ord.join("·")}번째<br>`:""}
+    <span style="color:var(--parch)">${qEsc(p.d||"")}</span>`;
+}
+function scThreadInfo(id){
+  const t=(S.threads||[]).find(x=>x.id===id); if(!t) return;
+  const box=$("btInfo"); box.dataset.sc="1";
+  box.innerHTML=`<b style="color:var(--gold-s)">${qEsc(t.t||t.n||t.id)}</b><br><span style="color:var(--parch)">${qEsc(t.x||"")}</span>`;
+}
+function renderScene(){
+  const sc=S.scene||{}, card=$("scCard"), svg=$("scSvg"); svg.innerHTML="";
+  const chipP=x=>{ const a=btPerson(x); return a?`<span class="scchip" data-go="${escAttr(a.id)}">${qEsc(String(a.name).split(" ")[0])}</span>`:`<span class="scchip">${qEsc(x)}</span>`; };
+  const exits=(sc.exits||[]).map(e=>{ const p=scPlace(e.to); const nm=e.n||(p&&p.n)||e.to||"";
+    return `<span class="scchip"${p?` data-sc-node="${escAttr(p.id)}"`:""}>${qEsc(nm)}${e.how?` · ${qEsc(e.how)}`:""}</span>`; }).join("");
+  const ths=(sc.threads||[]).map(id=>(S.threads||[]).find(t=>t.id===id)).filter(Boolean);
+  const clocks=(sc.clocks||[]).map(id=>(S.clocks||[]).find(c=>c.id===id)).filter(c=>c&&c.vis!=="gm");
+  card.innerHTML=`<div><span class="scplace">${qEsc(S.place||"")}</span>${sc.when?`<span class="scwhen">${qEsc(sc.when)}</span>`:""}</div>`
+    +(sc.now?`<div class="scnow">${qEsc(sc.now)}</div>`:"")
+    +((sc.here||[]).length?`<div class="scrow"><b>그 자리의 사람</b>${sc.here.map(chipP).join("")}</div>`:"")
+    +(exits?`<div class="scrow"><b>갈 수 있는 곳</b>${exits}</div>`:"")
+    +(ths.length?`<div class="scrow"><b>걸린 실마리</b>${ths.map(t=>`<span class="scchip" data-sc-th="${escAttr(t.id)}">${qEsc(t.t||t.n||t.id)}</span>`).join("")}</div>`:"")
+    +(clocks.length?`<div class="scrow"><b>시계</b>${clocks.map(c=>`<span class="scchip">${qEsc(c.n)} ${c.cur}/${c.max}</span>`).join("")}</div>`:"");
+  /* 연결도 */
+  const trail=(sc.trail||[]).map(scPlace).filter(Boolean), node=scPlace(sc.node)||trail[trail.length-1];
+  const ex=(sc.exits||[]).map(e=>{ const p=scPlace(e.to); if(p) return {e,p,x:p.x,y:p.y};
+    const d=SC_DIR[e.dir]; return d&&node?{e,p:null,x:node.x+d[0]*40,y:node.y+d[1]*40}:null; }).filter(Boolean);
+  const pts=[...trail,...(node?[node]:[]),...ex];
+  if(!pts.length){ svg.setAttribute("viewBox","0 0 300 120"); fitWrapHeight("scWrap",2.5);
+    const t=el("text",{x:150,y:64,"text-anchor":"middle",fill:"#8a93a6","font-size":"13"}); t.textContent="연결도에 쓸 지점이 아직 없습니다"; svg.appendChild(t); return; }
+  let x0=Math.min(...pts.map(p=>p.x)),x1=Math.max(...pts.map(p=>p.x)),y0=Math.min(...pts.map(p=>p.y)),y1=Math.max(...pts.map(p=>p.y));
+  let W=Math.max(x1-x0,70),H=Math.max(y1-y0,50); const pad=Math.max(W,H)*.22; W+=pad*2; H+=pad*2;
+  const wr=$("scWrap"), A=Math.max(1.1,Math.min(2.2,(wr.clientWidth&&wr.clientHeight)?wr.clientWidth/wr.clientHeight:1.6));
+  if(W/H<A) W=H*A; else H=W/A;
+  const cx=(x0+x1)/2, cy=(y0+y1)/2, vb={x:cx-W/2,y:cy-H/2,w:W,h:H};
+  svg.setAttribute("viewBox",`${vb.x} ${vb.y} ${vb.w} ${vb.h}`); fitWrapHeight("scWrap",W/H);
+  const fs=W/Math.max(17,Math.min(38,(wr.clientWidth||600)/22)), sw=W/320, inV=p=>p.x>vb.x+fs&&p.x<vb.x+vb.w-fs&&p.y>vb.y+fs*1.3&&p.y<vb.y+vb.h-fs*.5;
+  const defs=el("defs",{}); const mk=el("marker",{id:"scArr",viewBox:"0 0 10 10",refX:"8",refY:"5",markerWidth:"5",markerHeight:"5",orient:"auto-start-reverse"});
+  mk.appendChild(el("path",{d:"M0,0 L10,5 L0,10 z",fill:"#9fd0ff"})); defs.appendChild(mk); svg.appendChild(defs);
+  svg.appendChild(el("image",{href:WORLD_BG_IMG,x:0,y:0,width:4050,height:3000,preserveAspectRatio:"none",opacity:".75"}));
+  svg.appendChild(el("rect",{x:vb.x,y:vb.y,width:vb.w,height:vb.h,fill:"#0a0c12",opacity:".45"}));
+  const label=(x,y,txt,col,size,anchor)=>{ const t=el("text",{x,y,"text-anchor":anchor||"middle",fill:col,"font-size":size,stroke:"#0a0c12","stroke-width":size/5,"paint-order":"stroke",style:"pointer-events:none"}); t.textContent=txt; svg.appendChild(t); };
+  const used=new Set([...trail.map(p=>p.id),node&&node.id,...ex.filter(x=>x.p).map(x=>x.p.id)]);
+  const disc=new Set((S.world&&S.world.discovered)||[]), custom=new Set(((S.world&&S.world.customPlaces)||[]).map(p=>p.id));
+  /* 둘레의 알려진 지점 — 흐리게 */
+  scPlaces().filter(p=>!used.has(p.id)&&(disc.has(p.id)||custom.has(p.id))&&inV(p)).forEach(p=>{
+    const g=el("g",{"data-sc-node":p.id,style:"cursor:pointer"});
+    g.appendChild(el("circle",{cx:p.x,cy:p.y,r:fs*.28,fill:"#8a93a6",opacity:".8"})); svg.appendChild(g);
+    label(p.x,p.y-fs*.55,p.n,"#a7afc0",fs*.62);
+  });
+  /* 지나온 길 */
+  if(trail.length>1) svg.appendChild(el("polyline",{points:trail.map(p=>`${p.x},${p.y}`).join(" "),fill:"none",stroke:"#c9a457","stroke-width":sw*2.2,"stroke-linejoin":"round","stroke-linecap":"round",opacity:".9"}));
+  /* 갈 수 있는 곳 */
+  ex.forEach(x=>{ if(!node) return;
+    svg.appendChild(el("line",{x1:node.x,y1:node.y,x2:x.x,y2:x.y,stroke:"#9fd0ff","stroke-width":sw*1.6,"stroke-dasharray":`${sw*5} ${sw*4}`,"marker-end":"url(#scArr)",opacity:".95"}));
+    if(x.p){ const g=el("g",{"data-sc-node":x.p.id,style:"cursor:pointer"}); g.appendChild(el("circle",{cx:x.x,cy:x.y,r:fs*.36,fill:"#9fd0ff"})); svg.appendChild(g); }
+    label(x.x,x.y+(x.y>=node.y?fs*1.1:-fs*.6),x.e.n||(x.p&&x.p.n)||"",'#cfe6ff',fs*.72);
+  });
+  /* 지나온 지점 — 번호 */
+  const ords={}; (sc.trail||[]).forEach((id,i)=>{ (ords[id]=ords[id]||[]).push(i+1); });
+  [...new Map(trail.map(p=>[p.id,p])).values()].forEach(p=>{
+    const g=el("g",{"data-sc-node":p.id,style:"cursor:pointer"});
+    g.appendChild(el("circle",{cx:p.x,cy:p.y,r:fs*.42,fill:"#c9a457",stroke:"#0a0c12","stroke-width":sw}));
+    svg.appendChild(g);
+    label(p.x,p.y-fs*.7,p.n,"#f0dca8",fs*.8);
+    label(p.x+fs*.55,p.y+fs*.95,(ords[p.id]||[]).join("·"),"#c9a457",fs*.55,"start");
+  });
+  /* 지금 지점 */
+  if(node){ const g=el("g",{"data-sc-node":node.id,style:"cursor:pointer"});
+    g.appendChild(el("circle",{cx:node.x,cy:node.y,r:fs*.85,fill:"none",stroke:"#f0dca8","stroke-width":sw*2}));
+    g.appendChild(el("circle",{cx:node.x,cy:node.y,r:fs*.42,fill:"#f0dca8"})); svg.appendChild(g);
+    if(!trail.some(p=>p.id===node.id)) label(node.x,node.y-fs*1.1,node.n,"#f0dca8",fs*.8);
+    label(node.x-fs*1.05,node.y+fs*.3,"지금","#f0dca8",fs*.62,"end");
+  }
+}
+$("btScene").onclick=()=>{ scOn=!scOn; try{ localStorage.setItem("berix_sc_on",scOn?"1":"0"); }catch{} btViewKey=""; renderBattle(); };
 /* v3.10: 지금 함께 다니는 사람 — 베릭스 + 동료(at 없음·'동행…') + 관계자·단역(at '동행…'). tools/roster.js와 같은 기준 */
 function btGoers(){
   return [S.pc,...(S.party||[]).filter(a=>!a.at||atGo(a)),...(S.npcs||[]).filter(atGo)].filter(Boolean);
@@ -12674,7 +12792,9 @@ btSyncButtons(); btLoadSheets();
 /* 싸움이 없을 때: 동행 이름표를 누르면 토큰 정보에 요약만, '인물 정보 보기' 단추를 눌러야 인물 정보로 넘어간다(한 번 눌러 곧장 넘어가지 않게) */
 $("s-battle").addEventListener("click",e=>{
   const g=e.target.closest("[data-go]"); if(g){ btGoerInfo(g.dataset.go); $("btInfo").scrollIntoView({block:"nearest",behavior:"smooth"}); return; }
-  const o=e.target.closest("[data-open-person]"); if(o){ openDetail(o.dataset.openPerson); }
+  const o=e.target.closest("[data-open-person]"); if(o){ openDetail(o.dataset.openPerson); return; }
+  const n=e.target.closest("[data-sc-node]"); if(n){ scNodeInfo(n.getAttribute("data-sc-node")); return; }
+  const th=e.target.closest("[data-sc-th]"); if(th){ scThreadInfo(th.dataset.scTh); }
 });
 $("bs3Toggle").onclick=()=>{ bs3On=!bs3On; try{ localStorage.setItem("berix_bs3_on",bs3On?"1":"0"); }catch{} bs3VK=""; bs3Sync(); renderBase(); };
 $("bs3Floor").onclick=()=>{ bs3Floor=bt3NextFloor(bs3Floor); renderBase(); };

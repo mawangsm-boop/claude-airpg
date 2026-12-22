@@ -95,6 +95,28 @@ CLAUDE.md의 축약 규칙만으로 판단이 서지 않을 때만 여는 문서
   "contact":"창구 인물","knows":"...","unknown":"...","note":"...","st":"active|ended"}]}
 ```
 
+## state/core.json — scene (지금 장면, 핸드북 v3.11 · 2026-12-22)
+
+싸움이 없을 때 전투창 기본 화면(장면 카드 + 지역 연결도)을 그린다. **장소가 바뀌면 같은 턴에 고친다.**
+
+```json
+"scene": {
+  "of": "core.place를 글자 그대로 옮김",
+  "now": "지금 상황 한 줄(플레이어가 아는 것만)",
+  "node": "가장 가까운 알려진 지점 id — world.here와 같게",
+  "trail": ["이번 아크에 지나온 지점 id", "...", "끝은 node"],
+  "here": ["그 자리의 다른 사람 — 인물 id(누르면 정보) 또는 한글 설명"],
+  "exits": [{"to": "지점 id(있으면)", "n": "이름", "how": "가는 법", "dir": "s(지점이 없을 때 화살 방향 n/s/e/w/ne/nw/se/sw)"}],
+  "threads": ["걸린 실마리 id"],
+  "clocks": ["보여 줄 시계 id(선택)"]
+}
+```
+
+- 좌표는 손으로 짜지 않는다 — trail·node·exits.to는 PLACES·customPlaces에 이미 있는 지점만. 새 지점은 플레이어가 이름을 들은 뒤 customPlaces에 먼저 넣는다.
+- `validate.js`가 막는 것: scene 없음, of ≠ place, node ≠ world.here, trail 끝 ≠ node, 없는 지점·실마리·인물 id.
+- 새 아크를 열면 trail을 그 아크 출발점 하나로 비운다.
+- GM 전용 사실(복선·숨긴 이름)은 now·here·exits에 적지 않는다 — 화면에 그대로 나온다.
+
 ## state/world.json
 
 ```json

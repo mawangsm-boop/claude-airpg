@@ -275,6 +275,47 @@ if (worldFile) {
   }
 }
 
+/* ---------- 지금 장면(core.scene) — 핸드북 전투창의 장면 카드·연결도 (v3.11, 2026-12-22) ----------
+   장소가 바뀌면 카드도 바뀌어야 한다: scene.of는 core.place와 글자까지 같아야 하고, node는 world.here와 같아야 한다.
+   손으로 좌표를 짜지 않도록 trail·node·exits.to는 이미 있는 지점(PLACES·customPlaces)만 가리킨다. */
+if (core && worldFile && worldFile.world) {
+  const sc = core.scene, W = worldFile.world;
+  const pids = new Set([
+    ...[...indexHtml.matchAll(/\{\s*id:\s*"([^"]+)"\s*,\s*n:\s*"/g)].map((m) => m[1]),
+    ...(W.customPlaces || []).map((p) => p.id),
+  ]);
+  if (!sc) err("state/core.json", "scene이 없습니다 — 핸드북 '지금 장면'을 그릴 수 없습니다(archive/state_schema.md의 scene)");
+  else {
+    if (sc.of !== core.place) err("state/core.json", `scene.of가 place와 다릅니다 — 장소가 바뀌었으면 장면 카드(scene)도 고치고 of에 place를 그대로 옮긴다\n    place: ${core.place}\n    of:    ${sc.of}`);
+    if (!sc.now) warn("state/core.json", "scene.now(지금 상황 한 줄)가 비어 있습니다");
+    if (!sc.node || !pids.has(sc.node)) err("state/core.json", `scene.node "${sc.node}"에 해당하는 지점이 없습니다 — 가장 가까운 알려진 지점 id`);
+    else if (W.here !== sc.node) err("state/core.json", `scene.node "${sc.node}"와 world.here "${W.here}"가 다릅니다 — 둘을 같이 옮긴다`);
+    const tr = sc.trail || [];
+    tr.forEach((id) => { if (!pids.has(id)) err("state/core.json", `scene.trail의 "${id}"에 해당하는 지점이 없습니다`); });
+    if (tr.length && sc.node && tr[tr.length - 1] !== sc.node) err("state/core.json", `scene.trail의 끝("${tr[tr.length - 1]}")이 node("${sc.node}")가 아닙니다 — 옮겨 간 지점을 trail 끝에 붙인다`);
+    (sc.exits || []).forEach((e, i) => {
+      if (e.to && !pids.has(e.to)) err("state/core.json", `scene.exits[${i}].to "${e.to}"에 해당하는 지점이 없습니다`);
+      if (!e.to && !e.n) err("state/core.json", `scene.exits[${i}]에 to도 n도 없습니다`);
+    });
+    const thIds = new Map(((threadsFile && threadsFile.threads) || []).map((t) => [t.id, t]));
+    (sc.threads || []).forEach((id) => {
+      const t = thIds.get(id);
+      if (!t) err("state/core.json", `scene.threads의 "${id}"가 threads.json에 없습니다`);
+      else if (t.st === "resolved") warn("state/core.json", `scene.threads의 "${id}"는 이미 종결된 실마리입니다`);
+    });
+    const people = new Set();
+    try {
+      for (const d of ["state/chars", "state/npcs"]) for (const f of fs.readdirSync(path.join(ROOT, d))) {
+        if (!f.endsWith(".json")) continue;
+        const o = JSON.parse(fs.readFileSync(path.join(ROOT, d, f), "utf8"));
+        if (o && o.id) people.add(o.id);
+        for (const k of ["npcs", "minor", "list"]) if (Array.isArray(o && o[k])) o[k].forEach((n) => n && n.id && people.add(n.id));
+      }
+    } catch {}
+    (sc.here || []).forEach((h) => { if (/^[a-z][a-z0-9_]*$/.test(h) && !people.has(h)) err("state/core.json", `scene.here의 "${h}"는 id처럼 생겼지만 그런 인물 파일이 없습니다(이름을 그대로 적으려면 한글로)`); });
+  }
+}
+
 /* ---------- 전투·던전 (있을 때만) ---------- */
 const battleFile = readJSON("state/battle.json", { required: false });
 if (battleFile) {

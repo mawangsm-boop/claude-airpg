@@ -43,9 +43,12 @@
       "grandma_hill",
       "dry_pond_camp",
       "windhill_mill",
-      "stoneneck_road"
+      "stoneneck_road",
+      "segubi",
+      "pullinmul",
+      "valley_village_s68"
     ],
-    "here": "karlen_hint",
+    "here": "pullinmul",
     "customPlaces": [
       {
         "id": "outpost3",
@@ -331,10 +334,10 @@
       {
         "id": "segubi",
         "n": "세굽이",
-        "t": "카를렌 하류 거울강 나루 마을(소문)",
+        "t": "카를렌 하류 거울강 나루 마을",
         "x": 1747,
         "y": 1230,
-        "d": "67회차 1월 8일 아이린이 들은 마부들의 말: 아래쪽 굽이들이 얼어 이 나루에 카를렌 짐배가 갇혔다. 아직 가 보지 않았다.",
+        "d": "아래쪽 굽이들이 얼어 카를렌 짐배가 갇혀 있던 나루. 67회차 해 질 녘 닿았고, 68회차 1월 11일 동트기 전 썰매로 얼음길을 따라 떠났다.",
         "cat": "settlement",
         "tier": "village"
       },
@@ -345,6 +348,16 @@
         "x": 1780,
         "y": 1365,
         "d": "68회차 1월 15일 도착. 얼음길 썰매가 짐을 배에 옮겨 싣는 겨울 길목. 여관 두 닻.",
+        "cat": "settlement",
+        "tier": "village"
+      },
+      {
+        "id": "valley_village_s68",
+        "n": "골짜기 마을",
+        "t": "풀린물 서쪽 언덕 사이의 작은 마을",
+        "x": 1745,
+        "y": 1345,
+        "d": "68회차 1월 16일~19일 머묾. 넬라와 양치기 이소가 사는 마을. 풀린물에서 썰매로 하루 언덕길.",
         "cat": "settlement",
         "tier": "village"
       }
