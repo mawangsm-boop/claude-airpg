@@ -395,15 +395,17 @@ textarea{width:100%;height:130px;background:#080a10;color:#9fb3cc;border:1px sol
 .pchips button i{font-style:normal;color:var(--muted);margin-left:4px;font-size:10.5px}
 #pfMore{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
 #pfMore[hidden]{display:none}
-.pgrid{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:10px}
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:10px}
 .pgrid>.card{margin-bottom:0;display:flex;flex-direction:column}
 .pgrid>.card>.detailBtn{margin-top:auto}
-@media(min-width:700px){ .pgrid{grid-template-columns:1fr 1fr} }
+@media(min-width:700px){ .pgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} }
 .psum{font-size:12.5px;line-height:1.6;border-top:1px dashed var(--line);padding-top:7px;margin:7px 0 10px;
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
 .pcomply{font-size:11.5px;color:var(--violet-s);line-height:1.5;margin:-4px 0 10px;
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .pgrid .card h2{line-height:1.7}
+/* v3.18: 긴 꼬리표(거처·죽음 기록)가 카드를 화면 밖으로 밀어내지 않게 줄을 바꾼다 */
+.pgrid .card h2 .tag{white-space:normal;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .phit{background:rgba(201,164,87,.28);border-radius:2px}
 /* 세부 보기의 이력 */
 .hist{border-left:2px solid var(--violet);padding:1px 0 1px 10px;margin:0 0 9px;font-size:12.5px;line-height:1.65}
@@ -10115,7 +10117,7 @@ function renderTension(){
   }
   box.innerHTML=h;
 }
-const HB_VERSION="v3.17";
+const HB_VERSION="v3.18";
 function header(){
   $("hTitle").textContent=S.pc.name+" · 핸드북";
   $("hMeta").textContent=`${S.session}회차 · ${S.arc} · 현재 위치 ${S.place} · ${S.checkpoint} · 핸드북 ${HB_VERSION}`;
