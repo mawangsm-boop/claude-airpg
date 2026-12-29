@@ -574,6 +574,7 @@ summary>span:first-child>em{font-style:normal;overflow:hidden;text-overflow:elli
         <button id="btNames" class="on">이름 표시</button>
         <button id="btFit">화면 맞춤</button>
         <button id="btRings" class="on">거리 표시</button>
+        <button id="btFx">그림 효과: 높음</button>
         <button class="maxbtn" data-mapmax>크게 보기</button>
       </div>
       <div class="legend">
@@ -14016,7 +14017,7 @@ function renderTension(){
   }
   box.innerHTML=h;
 }
-const HB_VERSION="v3.19";
+const HB_VERSION="v3.20";
 function header(){
   $("hTitle").textContent=S.pc.name+" · 핸드북";
   $("hMeta").textContent=`${S.session}회차 · ${S.arc} · 현재 위치 ${S.place} · ${S.checkpoint} · 핸드북 ${HB_VERSION}`;
@@ -15415,9 +15416,9 @@ let bs3On=false, bs3Floor="all", bs3VK="", bs3FocusReq=null, bs3Roof="off", bs3N
 try{ if(localStorage.getItem("berix_bs3_roof")==="on") bs3Roof="on"; }catch{}
 try{ bs3On=localStorage.getItem("berix_bs3_on")==="1"; }catch{}
 const BT3_CFG={
-  battle:{wrap:"btWrap",svg:"btSvg",info:"btInfo",floorBtn:"btFloor",section:"s-battle",camKey:"berix_bt3_cam",
+  battle:{wrap:"btWrap",svg:"btSvg",info:"btInfo",floorBtn:"btFloor",section:"s-battle",fov:13,camKey:"berix_bt3_cam2",
     active:()=>btIso, names:()=>true, rerender:()=>renderBattle(), getFloor:()=>btFloor, setFloor:v=>{btFloor=v;}, getVK:()=>btViewKey, setVK:v=>{btViewKey=v;}},
-  base:{wrap:"bsWrap",svg:"bsSvg",info:"bs3Info",floorBtn:"bs3Floor",section:"s-base",camKey:"berix_bs3_cam",
+  base:{wrap:"bsWrap",svg:"bsSvg",info:"bs3Info",floorBtn:"bs3Floor",section:"s-base",fov:38,camKey:"berix_bs3_cam",
     active:()=>bs3On, names:()=>bs3Names, rerender:()=>renderBase(), getFloor:()=>bs3Floor, setFloor:v=>{bs3Floor=v;}, getVK:()=>bs3VK, setVK:v=>{bs3VK=v;}}
 };
 function bt3F(){ return BT3&&BT3.cfg?BT3.cfg.getFloor():"all"; }
@@ -15461,7 +15462,7 @@ function bt3Show(on){ bt3ShowM("battle",on); }
 /* 3D 화면을 그 탭의 판 자리로 옮기고 시점을 바꿔 낀다 */
 function bt3Attach(mode){
   const cfg=BT3_CFG[mode]; if(BT3.mode===mode&&BT3.box.parentNode===$(cfg.wrap)) return;
-  $(cfg.wrap).appendChild(BT3.box); BT3.mode=mode; BT3.cfg=cfg; BT3.cam=BT3.cams[mode]; BT3.w=0; BT3.h=0; BT3.lastYaw=null; BT3.dirty=true;
+  $(cfg.wrap).appendChild(BT3.box); BT3.mode=mode; BT3.cfg=cfg; BT3.cam=BT3.cams[mode]; BT3.camera.fov=cfg.fov||38; BT3.w=0; BT3.h=0; BT3.lastYaw=null; BT3.dirty=true;
 }
 function bt3Render(mode,B,after){
   bt3ShowM(mode,true);
@@ -15477,19 +15478,19 @@ function bt3Init(){
   if(BT3) return true;
   let renderer;
   try{ renderer=new THREE.WebGLRenderer({antialias:true,alpha:true}); }catch(e){ return false; }
-  renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+  renderer.setPixelRatio(Math.min(bt3Fx===2?2:1.5,window.devicePixelRatio||1));
   const box=document.createElement("div"); box.id="bt3d";
   const cv=renderer.domElement; cv.className="bt3cv"; box.appendChild(cv);
   const ov=document.createElement("div"); ov.className="bt3ov"; box.appendChild(ov);
   /* 이름표를 누를 때도 .wrap의 평면용 손잡이가 포인터를 가로채 클릭이 사라지므로 막는다 */
   ["pointerdown","pointerup","pointermove","wheel"].forEach(ev=>ov.addEventListener(ev,e=>e.stopPropagation()));
   const scene=new THREE.Scene();
-  scene.add(new THREE.HemisphereLight(0xe8eeff,0x5a4a34,0.62));
+  const hemi=new THREE.HemisphereLight(0xb9c8f0,0x4a3d48,0.62); scene.add(hemi);
   const sun=new THREE.DirectionalLight(0xfff0d8,0.95); sun.position.set(-0.55,1,0.4); scene.add(sun); scene.add(sun.target);
-  try{ renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); sun.shadow.bias=-0.0006; sun.shadow.normalBias=0.03; }catch{}
+  try{ renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); sun.shadow.bias=-0.0004; sun.shadow.normalBias=0.09; }catch{}
   const camera=new THREE.PerspectiveCamera(38,1,0.1,600);
-  BT3={renderer,scene,camera,box,cv,ov,root:null,cam:{yaw:Math.PI/4,pitch:0.9,dist:22,tx:0,ty:0,tz:0},
-       key:"",toks:[],occ:[],tags:[],labs:[],pick:[],bob:null,dirty:true,lastYaw:null,B:null,ray:(()=>{ const r=new THREE.Raycaster(); r.layers.enableAll(); return r; })(),sun,mode:null,cfg:null,maxF:2};
+  BT3={renderer,scene,camera,box,cv,ov,root:null,cam:{yaw:Math.PI/4,pitch:0.62,dist:60,tx:0,ty:0,tz:0},
+       key:"",toks:[],occ:[],tags:[],labs:[],pick:[],bob:null,dirty:true,lastYaw:null,B:null,ray:(()=>{ const r=new THREE.Raycaster(); r.layers.enableAll(); return r; })(),sun,hemi,mode:null,cfg:null,maxF:2};
   BT3.cams={battle:BT3.cam,base:{yaw:Math.PI/4,pitch:0.95,dist:30,tx:0,ty:0,tz:0}};
   Object.keys(BT3_CFG).forEach(m=>{ try{ const c=JSON.parse(localStorage.getItem(BT3_CFG[m].camKey)||"null"); if(c&&isFinite(c.yaw)&&isFinite(c.pitch)){ BT3.cams[m].yaw=c.yaw; BT3.cams[m].pitch=c.pitch; } }catch{} });
   bt3Controls();
@@ -15508,6 +15509,8 @@ function bt3Cam(){
   const c=BT3.cam, cp=Math.cos(c.pitch);
   BT3.camera.position.set(c.tx+c.dist*cp*Math.sin(c.yaw), c.ty+c.dist*Math.sin(c.pitch), c.tz+c.dist*cp*Math.cos(c.yaw));
   BT3.camera.lookAt(c.tx,c.ty,c.tz); BT3.camera.updateMatrixWorld();   /* 이름표 위치를 그리기 전에 셈하므로 행렬을 바로 갱신 */
+  /* 앞뒤 자르는 거리를 판에 맞춘다 — 넓게 두면 깊이가 거칠어져 윤곽선이 깨진다. 이름표 자리 셈도 이 값을 쓰므로 여기서 정한다 */
+  { const C=BT3.camera, bw=BT3.B?BT3.B.cols:20, bh=BT3.B?BT3.B.rows:20, rad=Math.hypot(bw,bh)/2+9, dc=Math.hypot(C.position.x-bw/2,C.position.y,C.position.z-bh/2); C.near=Math.max(.3,dc-rad); C.far=dc+rad+4; C.updateProjectionMatrix(); }
 }
 /* 점들이 다 들어오게 맞춘다(보는 각도는 그대로) */
 function bt3Fit(pts,keepAuto){
@@ -15517,7 +15520,7 @@ function bt3Fit(pts,keepAuto){
   c.tx=(mn[0]+mx[0])/2; c.ty=(mn[1]+mx[1])/2; c.tz=(mn[2]+mx[2])/2;
   let r=0; pts.forEach(p=>{ r=Math.max(r,Math.hypot(p[0]-c.tx,p[1]-c.ty,p[2]-c.tz)); });
   const fh=BT3.camera.fov*Math.PI/360, fw=Math.atan(Math.tan(fh)*(BT3.camera.aspect||1));
-  c.dist=Math.max(5,Math.min(140,(r+0.8)/Math.sin(Math.min(fh,fw))));
+  c.dist=Math.max(5,Math.min(480,(r+0.8)/Math.sin(Math.min(fh,fw))));
   /* 구는 넉넉하게 잡히므로, 실제로 화면에 비춰 보고 가장자리까지 당긴다 */
   const v=new THREE.Vector3();
   for(let i=0;i<10;i++){ bt3Cam(); BT3.camera.updateMatrixWorld();
@@ -15526,11 +15529,11 @@ function bt3Fit(pts,keepAuto){
     /* 화면 가운데로 옮기고(땅 위에서), 가장자리 0.92까지 당긴다 */
     const th=Math.tan(fh), sx=c.dist*th*(BT3.camera.aspect||1), sy=c.dist*th/Math.max(0.3,Math.sin(c.pitch)), sn=Math.sin(c.yaw), cs=Math.cos(c.yaw);
     c.tx+=cs*cx*sx - sn*cy*sy; c.tz+=-sn*cx*sx - cs*cy*sy;
-    c.dist=Math.max(4,Math.min(140,c.dist*Math.pow(m/0.92,0.9))); }
+    c.dist=Math.max(4,Math.min(480,c.dist*Math.pow(m/0.92,0.9))); }
   BT3.dirty=true;
 }
 function bt3Pan(dx,dy){
-  const c=BT3.cam, k=c.dist*0.0016, s=Math.sin(c.yaw), co=Math.cos(c.yaw);
+  const c=BT3.cam, k=c.dist*0.0016*(BT3.camera.fov/38), s=Math.sin(c.yaw), co=Math.cos(c.yaw);
   c.tx-=co*dx*k; c.tz-=-s*dx*k;          /* 오른쪽 벡터 (cos,−sin) */
   c.tx+=-s*dy*k; c.tz+=-co*dy*k;         /* 앞쪽 벡터 (−sin,−cos) */
   BT3.dirty=true;
@@ -15547,14 +15550,14 @@ function bt3Controls(){
     const dx=e.clientX-p.x, dy=e.clientY-p.y; p.x=e.clientX; p.y=e.clientY; moved+=Math.abs(dx)+Math.abs(dy);
     const c=BT3.cam;
     if(P.size>=2){ const [a,b]=[...P.values()]; const d=Math.max(8,Math.hypot(a.x-b.x,a.y-b.y)), mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
-      if(pinch){ c.dist=clamp(c.dist*pinch.d/d,3,160); bt3Pan(mx-pinch.mx,my-pinch.my); } pinch={d,mx,my}; }
+      if(pinch){ c.dist=clamp(c.dist*pinch.d/d,BT3.camera.fov<20?9:3,480); bt3Pan(mx-pinch.mx,my-pinch.my); } pinch={d,mx,my}; }
     else if(p.b===2||p.sh||bt3PanMode) bt3Pan(dx,dy);
     else{ c.yaw-=dx*0.0065; c.pitch=clamp(c.pitch+dy*0.005,0.12,1.55); }
     BT3.dirty=true; });
   const end=(e,pick)=>{ const had=P.delete(e.pointerId); pinch=null; if(had&&P.size===0){ if(pick&&moved<7) bt3Pick(e); else bt3SaveCam(); } };
   cv.addEventListener("pointerup",e=>end(e,true));
   cv.addEventListener("pointercancel",e=>end(e,false));
-  cv.addEventListener("wheel",e=>{ e.preventDefault(); e.stopPropagation(); BT3.autoFit=false; BT3.cam.dist=clamp(BT3.cam.dist*Math.exp(e.deltaY*0.0012),3,160); BT3.dirty=true; },{passive:false});
+  cv.addEventListener("wheel",e=>{ e.preventDefault(); e.stopPropagation(); BT3.autoFit=false; BT3.cam.dist=clamp(BT3.cam.dist*Math.exp(e.deltaY*0.0012),BT3.camera.fov<20?9:3,480); BT3.dirty=true; },{passive:false});
   cv.addEventListener("contextmenu",e=>e.preventDefault());
 }
 function bt3Pick(e){
@@ -15698,16 +15701,72 @@ const BT3_PAINT={
   tuft:(g,n,r)=>{ g.clearRect(0,0,n,n); g.lineCap="round"; for(let i=0;i<22;i++){ const x=n*.15+r()*n*.7; g.strokeStyle=["#5a8a3a","#6f9c4a","#82ad5a","#4c7a32"][Math.floor(r()*4)]; g.lineWidth=2+r()*2;
     g.beginPath(); g.moveTo(x,n); g.quadraticCurveTo(x+(r()-.5)*14,n*.6,x+(r()-.5)*22,n*(.15+r()*.3)); g.stroke(); } }
 };
+/* ---- v3.20: 도트 결 무늬 — 한 칸이 32도트, 무늬 한 장이 여덟 칸을 덮어 되풀이되는 티가 덜 난다. 색은 정해 둔 몇 단계로만 끊는다(사람 그림이 도트라서 맞춤).
+   BT3_PIX[이름]={f(x,y)→[r,g,b,(a)], rep: 무늬 반복, n: 한 변 도트}. 여기 없는 이름은 BT3_PAINT를 작게 줄여 같은 결로 쓴다. 처음 쓸 때 한 번만 만든다 */
+const BT3_PIX=(()=>{
+  const N=256, hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), memo={};
+  const mk=seed=>{ if(memo[seed]) return memo[seed]; const r=bt3Rng(seed), L=new Float32Array(65536); for(let i=0;i<65536;i++) L[i]=r();
+    return memo[seed]=(x,y,f)=>{ x=x*f/N; y=y*f/N; const xi=Math.floor(x), yi=Math.floor(y); let u=x-xi, v=y-yi; u=u*u*(3-2*u); v=v*v*(3-2*v);
+      const g=(i,j)=>L[((j%f+f)%f)*f+((i%f+f)%f)]; return (g(xi,yi)*(1-u)+g(xi+1,yi)*u)*(1-v)+(g(xi,yi+1)*(1-u)+g(xi+1,yi+1)*u)*v; }; };
+  const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+  const pal=cols=>{ const P=cols.map(hx), n=P.length-1; return (v,x,y,d)=>P[Math.max(0,Math.min(n,Math.round(Math.max(0,Math.min(1,v))*n+(BAY[(y&3)*4+(x&3)]/16-.47)*(d==null?.7:d))))]; };
+  const lz=f=>{ let g; return (x,y)=>(g=g||f())(x,y); };   /* 준비(난수 표)도 처음 쓸 때 */
+  const n1=(x,y,f)=>mk(11)(x,y,f), n2=(x,y,f)=>mk(29)(x,y,f), n3=(x,y,f)=>mk(57)(x,y,f), fb=(n,x,y,f)=>n(x,y,f)*.5+n(x,y,f*2)*.28+n(x,y,f*4)*.22;
+  const ST=["#4e4a44","#645f55","#7b7466","#938a78","#aba18a","#c4b99d"], MOSS=["#3f4a2e","#526038","#667546","#7e8a5a"], GR=["#3f5a2a","#4f6e31","#62823a","#769545","#8da653","#a6b868"];
+  const gr=pal(GR), dt=pal(["#5a4329","#6f5434","#866842","#9d7d52","#b39366"]), st=pal(ST), wd=pal(["#3a2616","#523820","#6b4a2b","#855f39","#a0784a"]), bk=pal(["#2b1d12","#3b291a","#4d3724","#614730","#785a3e"]), cl=pal(["#2e2219","#453323","#5d462e","#755a3b","#8f724d"]), lf=pal(["#23401f","#2f5627","#417031","#59883d","#789f4e","#9ab963"]);
+  /* 크기가 들쭉날쭉한 돌: 줄마다 폭을 달리 자르고, 모서리를 군데군데 떼어 낸다 */
+  const stones=(seed,cw,ch,cols,mort,moss)=>lz(()=>{ const r=bt3Rng(seed), cut=[]; for(let j=0;j<N/ch;j++){ let x=0; const L=[]; while(x<N){ const w=Math.round(cw*(.65+r()*.7)); L.push([x,Math.min(N,x+w),r()]); x+=w; } const a=L[L.length-1]; if(a[1]-a[0]<6&&L.length>1){ L.pop(); L[L.length-1][1]=N; } cut.push([L,Math.floor(r()*N)]); }
+    const P=pal(cols), n=mk(seed+3), M=hx(mort), G=pal(moss||cols);
+    return (x,y)=>{ const j=Math.floor(y/ch), [L,o]=cut[j], xx=(x+o)%N, yy=y-j*ch, q=L.find(k=>xx<k[1]), l=xx-q[0], rr=q[1]-1-xx, b=ch-1-yy;
+      if(l<1||yy<1||(n(x,y,64)>.74&&(l<3||rr<3||yy<3||b<3))) return M;
+      let v=.3+q[2]*.38+(fb(n,x,y,16)-.5)*.7; if(b<=2||l<=1) v+=.2; if(yy<=2||rr<=0) v-=.24; return moss&&fb(n,x+90,y+40,6)>.6?G(v,x,y):P(v,x,y,.6); }; });
+  /* 풀 가닥(투명 바탕) — 아래로 늘어지는 술(fringe)과 위로 솟는 포기(tuft) */
+  const blades=(seed,w,h,cnt,down,cols)=>lz(()=>{ const r=bt3Rng(seed), C=cols.map(hx), m=new Map(); for(let i=0;i<cnt;i++){ const x0=down?r()*w:w*.22+r()*w*.56, len=h*(down?.25+r()*.7:.35+r()*.6), lean=(r()-.5)*(down?3:9), c=C[Math.floor(r()*C.length)]; for(let k=0;k<len;k++){ const x=Math.round(x0+lean*k/len*(k/len)), X=down?(x+w)%w:x, y=down?h-1-k:k; m.set(y*1000+X,k>len*.7?C[C.length-1]:c); if(k<len*.5) m.set(y*1000+(down?(X+1)%w:X+1),c); } } return (x,y)=>{ const c=m.get(y*1000+x); return c||[90,120,60,0]; }; });
+  return {
+    grass:{f:(x,y)=>{ const big=fb(n1,x,y,4), f=n2(x,y,64), b=n3(x,y>>1,128); return big+f*.12>.68?dt(.25+fb(n2,x,y,16)*.6,x,y):gr(.1+big*.75+(f-.5)*.35+(b>.72?.28:b<.2?-.2:0),x,y); }},
+    dirt:{f:(x,y)=>{ const q=n3(x,y,64); return dt(fb(n1,x,y,8)*.9+(q>.8?.35:q<.15?-.25:0),x,y); }},
+    sand:{f:(()=>{ const P=pal(["#a88f5c","#bfa670","#d2bb84","#e2ce9a","#eedeb2"]); return (x,y)=>P(.2+fb(n1,x,y,6)*.5+Math.sin((y+n2(x,y,8)*22)*.55)*.12+.1,x,y,.6); })()},
+    snow:{f:(()=>{ const P=pal(["#93a5bd","#b0bfd2","#cbd7e3","#e2eaf0","#f6f9fa"]); return (x,y)=>{ const g=fb(n2,x,y,16), b=fb(n1,x,y,4); return b+g*.1>.72?cl(.35+g*.5,x,y):P(.98-b*.55+(g-.5)*.3,x,y,.5); }; })()},
+    bed:{f:(()=>{ const P=pal(["#2b3730","#3b493c","#4e5b48","#66705a","#868a72"]); return (x,y)=>P(fb(n1,x,y,16)*1.1-.05+(n3(x,y,64)>.8?.25:0),x,y); })()},
+    pit:{f:(()=>{ const P=pal(["#0e0b11","#17131b","#211b26"]); return (x,y)=>P(fb(n1,x,y,16),x,y); })()},
+    cobble:{f:stones(5,30,16,ST,"#4a463f",MOSS)}, stoneside:{f:stones(8,26,16,ST,"#3a3630",MOSS)}, brick:{f:stones(9,24,8,ST,"#3e3932")},
+    block:{n:32,rep:1,f:(x,y)=>st(.5+(fb(n2,x*4,y*4,32)-.5)*.8+(y>28||x<2?.2:0)-(y<3||x>29?.22:0),x,y,.6)},
+    cliff:{f:(x,y)=>{ const w=y+n1(x,y,8)*14, q=n1(x+60,y,24); return q>.8?st(.15+(q-.8)*3,x,y):cl(.2+n2(x>>2,Math.floor(w),16)*.35+fb(n3,x,y,32)*.4,x,y); }},
+    plank:{f:(x,y)=>{ const j=y>>3, o=y&7, e=(x+j*61)%N; if(o===0||e%93===0) return hx("#2a1a0e"); return wd(.35+((j*7919)%13)/13*.3+(n2(x>>2,y*3%N,64)-.5)*.6+(o===7?.18:0),x,y,.5); }},
+    plankwall:{f:(x,y)=>{ const j=x>>3, o=x&7; if(o===0) return hx("#24160c"); if((y&31)<3) return bk(.55+(o===1?.2:0),x,y); return wd(.15+((j*7919)%13)/13*.35+(n2(x*3%N,y>>2,64)-.5)*.6+(o===1?.18:0),x,y,.5); }},
+    bark:{rep:.5,n:128,f:(x,y)=>bk(.15+n2(x*3%N,y>>1,64)*.7+(n1(x,y,32)-.5)*.4,x,y)},
+    roof:{f:(()=>{ const P=pal(["#3f1d17","#5a2a20","#74392a","#8c4a35","#a35f45"]); return (x,y)=>{ const j=y>>3, o=y&7, xx=(x+(j&1)*5)%N, k=Math.floor(xx/10), q=xx%10; if(o===0||q===0) return hx("#2c1410"); return P(.15+((k*73+j*151)%17)/17*.45+(fb(n1,x,y,8)-.5)*.7+(o<3?.18:0),x,y,.5); }; })()},
+    plaster:{f:(()=>{ const P=pal(["#8f7f62","#a59474","#baa988","#cdbd9b","#dccdac"]); return (x,y)=>P(.15+fb(n1,x,y,8)*.95-(fb(n2,x,y,6)>.66?.3:0),x,y); })()},
+    leaf:{rep:.5,n:128,f:(x,y)=>lf(n3(x*2,y*2,64)*.65+n1(x*2,y*2,16)*.45,x,y)},
+    rock:{rep:.5,n:128,f:(x,y)=>{ const v=fb(n1,x*2,y*2,16)*1.1-.05+(n3(x*2,y*2,64)>.8?.2:0); return fb(n2,x*2,y*2,6)>.62?pal(MOSS)(v,x,y):st(v,x,y); }},
+    water:{f:(()=>{ const P=pal(["#16384f","#1d4a66","#2a6080","#3f7d9b","#79b0bf","#d3e6e2"]); return (x,y)=>{ const r=Math.abs(fb(n1,x,y,8)-.5); return P(.2+n2(x,y,8)*.3+(r<.02?.5:r<.045?.18:0),x,y,.4); }; })()},
+    tuft:{n:32,rep:1,cut:1,f:blades(3,32,32,15,false,GR.slice(1))}, fringe:{n:64,h:32,rep:1,cut:1,f:blades(7,64,32,52,true,GR.slice(1,5))},
+    leafcard:{n:32,rep:1,cut:1,f:(x,y)=>{ const dx=x-15.5, dy=y-15.5, d=Math.hypot(dx,dy)/16, q=n3(x*8,y*8,64); return d+q*.4>1.08?[60,90,40,0]:lf(.25+(y/32)*.4+q*.4,x,y); }}
+  };
+})();
+function bt3PixTex(name){
+  const P=BT3_PIX[name]; let cv;
+  if(P){ const w=P.n||256, h=P.h||w; cv=document.createElement("canvas"); cv.width=w; cv.height=h; const g=cv.getContext("2d"), im=g.createImageData(w,h);
+    for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const c=P.f(x,y), i=((h-1-y)*w+x)*4; im.data[i]=c[0]; im.data[i+1]=c[1]; im.data[i+2]=c[2]; im.data[i+3]=c.length>3?0:255; } g.putImageData(im,0,0); }
+  else{ const seed=[...name].reduce((a,c)=>a*31+c.charCodeAt(0),17), big=bt3Cv(128,(g,n)=>BT3_PAINT[name](g,n,bt3Rng(seed))); cv=document.createElement("canvas"); cv.width=cv.height=48; const g=cv.getContext("2d"); g.imageSmoothingQuality="high"; g.drawImage(big,0,0,48,48); }
+  const t=new THREE.CanvasTexture(cv), k=P?(P.rep||.125):1; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(k,k); t.magFilter=THREE.NearestFilter; if(P&&P.cut){ t.minFilter=THREE.LinearFilter; t.generateMipmaps=false; } t.anisotropy=4; t.userData={rep:k}; return t;
+}
 function bt3M(name){
   if(BT3_MAT[name]) return BT3_MAT[name];
-  const T=THREE, seed=[...name].reduce((a,c)=>a*31+c.charCodeAt(0),17);
-  const cv=bt3Cv(name==="tuft"?64:128,(g,n)=>BT3_PAINT[name](g,n,bt3Rng(seed)));
-  const tex=new T.CanvasTexture(cv); tex.wrapS=tex.wrapT=T.RepeatWrapping; tex.anisotropy=4;
-  const o={map:tex,vertexColors:true,side:T.DoubleSide};
-  if(name==="water"){ o.transparent=true; o.opacity=.78; o.depthWrite=false; }
-  if(name==="tuft"){ const mb=new T.MeshBasicMaterial({map:tex,alphaTest:.45,side:T.DoubleSide,color:0xb8c8a0}); mb.userData.shared=true; BT3_MAT[name]=mb; return mb; }   /* 빛을 받지 않게 — 뒷면이 까맣게 보이던 것 */
-  const m=new T.MeshLambertMaterial(o); m.userData.shared=true; BT3_MAT[name]=m; return m;
+  const T=THREE, cut=BT3_PIX[name]&&BT3_PIX[name].cut, o={map:bt3PixTex(name),vertexColors:!cut,side:T.DoubleSide};
+  if(name==="water"){ o.transparent=true; o.opacity=.86; o.depthWrite=false; }
+  if(cut) o.alphaTest=.5; if(name==="fringe") o.color=0x8ba07a;
+  const m=new T.MeshLambertMaterial(o); m.userData.shared=true;
+  /* 풀·잎 그림판은 앞뒤 어느 쪽에서 봐도 같은 빛을 받게(뒷면이 까맣게 보이던 것) */
+  if(cut){ m.onBeforeCompile=sh=>{ sh.fragmentShader=sh.fragmentShader.replace("#include <normal_fragment_begin>","#include <normal_fragment_begin>\n normal=normalize(vNormal);"); }; m.customProgramCacheKey=()=>"bt3cut"; }
+  return BT3_MAT[name]=m;
 }
+/* 잘라 낸 재질의 사본 — clone은 onBeforeCompile을 옮기지 않는다 */
+function bt3CutM(name,col){ const b=bt3M(name), m=b.clone(); m.userData={}; m.onBeforeCompile=b.onBeforeCompile; m.customProgramCacheKey=b.customProgramCacheKey; if(col) m.color=new THREE.Color(col); return m; }
+/* 같은 모양 여럿(돌·풀·자갈) — L: [x,y,z, 돌림x,y,z, 크기x,y,z, 밝기] */
+function bt3Many(geo,mat,L,cast){ if(!L.length) return null; const T=THREE, im=new T.InstancedMesh(geo,mat,L.length), o=new T.Object3D(), c=new T.Color();
+  L.forEach((q,i)=>{ o.position.set(q[0],q[1],q[2]); o.rotation.set(q[3],q[4],q[5]); o.scale.set(q[6],q[7],q[8]); o.updateMatrix(); im.setMatrixAt(i,o.matrix); const v=q[9]==null?1:q[9]; im.setColorAt(i,c.setRGB(v,v,v)); });
+  im.castShadow=!!cast; im.receiveShadow=true; im.frustumCulled=false; return im; }
 /* 무늬 면 모음: 재질 이름별로 위치·uv·밝기 */
 function bt3TG(){ return {}; }
 function bt3TQ(g,mat,a,b,c,d,uv,tint){ const L=g[mat]||(g[mat]={p:[],u:[],c:[]}), vs=[a,b,c,d], T0=tint||[1,1,1,1];
@@ -15747,6 +15806,12 @@ function bt3House(o,z,ctx){
   }
   /* 벽 — 1층 아래 0.5는 돌 기단(회벽 집만) */
   const seg=(ax,ay,bx,by)=>{ const base=wallMat==="plaster"?Math.min(0.5,H):0; if(base) bt3TBox(g,"stoneside",ax,ay,bx,by,fz,fz+base,"stoneside"); bt3TBox(g,wallMat,ax,ay,bx,by,fz+base,fz+H,wallMat==="brick"?"cobble":"plank"); };
+  /* 회벽 집은 나무 뼈대를 벽 밖으로 도드라지게(v3.20) — 모서리 기둥 · 층마다 가로대 · 사이 기둥과 빗대 */
+  if(wallMat==="plaster"&&H>.8){ const b0=Math.min(.5,H), e=.045, w=.1, bm=(a,b,c,d,h0,h1)=>bt3TBox(g,"bark",a,b,c,d,h0,h1,"bark",.85);
+    [[x0-e,y0-e],[x1-w+e,y0-e],[x0-e,y1-w+e],[x1-w+e,y1-w+e]].forEach(([a,b])=>bm(a,b,a+w,b+w,fz+b0,fz+H));
+    const lv=[b0]; for(let f=1;f<=shown;f++) lv.push(f*FH-.1); lv.forEach(h=>{ bm(x0-e,y0-e,x1+e,y0,fz+h,fz+h+.1); bm(x0-e,y1,x1+e,y1+e,fz+h,fz+h+.1); bm(x0-e,y0,x0,y1,fz+h,fz+h+.1); bm(x1,y0,x1+e,y1,fz+h,fz+h+.1); });
+    const gp=Math.max(1.6,FH*.95); [["x",x0,x1],["z",y0,y1]].forEach(([k,a0,a1])=>{ const n=Math.max(1,Math.floor((a1-a0)/gp)); for(let i=1;i<n;i++){ const p=a0+i*(a1-a0)/n; if(k==="x"){ bm(p-.04,y0-e,p+.04,y0,fz+b0,fz+H); bm(p-.04,y1,p+.04,y1+e,fz+b0,fz+H); } else{ bm(x0-e,p-.04,x0,p+.04,fz+b0,fz+H); bm(x1,p-.04,x1+e,p+.04,fz+b0,fz+H); } }
+      for(let f=0;f<shown;f++){ const h0=fz+(f?f*FH:b0)+.05, h1=fz+(f+1)*FH-.1, d=Math.min(.55,(a1-a0)/n*.3); [[a0+.08,a0+.08+d],[a1-.08,a1-.08-d]].forEach(([p,q])=>{ (k==="x"?[y0-.03,y1+.03]:[x0-.03,x1+.03]).forEach(o2=>{ const V=(a,h)=>k==="x"?[a,h,o2]:[o2,h,a], t=p<q?.09:-.09; bt3TQ(g,"bark",V(q,h0),V(q+t,h0),V(p+t,h1),V(p,h1),[[0,0],[.2,0],[.2,1],[0,1]]); }); }); } }); }
   seg(x0,y0,x1,y0+th); seg(x0,y1-th,x1,y1); seg(x0,y0+th,x0+th,y1-th); seg(x1-th,y0+th,x1,y1-th);
   /* 창·문: 바깥 면에 살짝 띄워 붙인다 */
   const face=(mat,pts)=>bt3TQ(g,mat,pts[0],pts[1],pts[2],pts[3],[[0,0],[1,0],[1,1],[0,1]]);
@@ -15775,6 +15840,9 @@ function bt3House(o,z,ctx){
     const P=(a,s,zz)=>alongX?[a,zz,s]:[s,zz,a], slope=Math.hypot(rise,(s1-s0)/2);
     const rf=(sA,sB,flip)=>{ const q=[P(a0,sA,top-0.06),P(a1,sA,top-0.06),P(a1,sB,rz),P(a0,sB,rz)]; bt3TQ(g,"roof",q[0],q[1],q[2],q[3],[[0,0],[a1-a0,0],[a1-a0,slope],[0,slope]]); };
     rf(s0,mid); rf(s1,mid);
+    /* 처마 두께 — 지붕 끝에 판자를 두르고 처마 밑에 서까래 끝을 낸다(v3.20) */
+    { const eg=bt3TG(), B3=(p,q,h0,h1)=>bt3TBox(eg,"bark",Math.min(p[0],q[0]),Math.min(p[2],q[2]),Math.max(p[0],q[0]),Math.max(p[2],q[2]),h0,h1,"bark"); [s0,s1].forEach(ss=>{ const k=ss===s0?1:-1; B3(P(a0,ss,0),P(a1,ss+k*.05,0),top-.12,top-.04); for(let a=a0+.25;a<a1-.1;a+=.5) B3(P(a,ss+k*.02,0),P(a+.07,ss+k*(ov+.02),0),top-.14,top-.06); });
+      [a0,a1].forEach(a=>[s0,s1].forEach(ss=>{ const k=a===a0?-.02:.02, p=P(a+k,ss,top-.12), p2=P(a+k,ss,top), m1=P(a+k,mid,rz-.08), m2=P(a+k,mid,rz+.05); bt3TQ(eg,"bark",p,m1,m2,p2,[[0,0],[slope,0],[slope,.12],[0,.12]]); })); grp.add(bt3TMesh(eg,{own:true})); }
     /* 박공 세모 — 벽 재질 */
     [a0+ov,a1-ov].forEach(a=>{ const L2=g[wallMat]||(g[wallMat]={p:[],u:[],c:[]}); const t1=P(a,s0+ov,top), t2=P(a,s1-ov,top), t3=P(a,mid,rz-0.05);
       [t1,t2,t3].forEach(v=>{ L2.p.push(v[0],v[1],v[2]); L2.u.push(alongX?v[2]:v[0],v[1]); L2.c.push(.92,.92,.92); }); });
@@ -15803,7 +15871,7 @@ BT3_PAINT.rug=(g,n,r)=>{ g.fillStyle="#6a2f2a"; g.fillRect(0,0,n,n); g.strokeSty
 BT3_PAINT.linen=(g,n,r)=>bt3Speck(g,n,"#e9e2cf",["#ddd5c0","#f3eedf"],500,1,3,r);
 /* 공유 무늬에 빛깔·반복만 바꾼 재질 */
 function bt3MatC(name,col,rx,ry,emis){ const b=bt3M(name), m=b.clone(); m.userData={}; m.vertexColors=false; m.color=new THREE.Color(col||"#ffffff");
-  if(rx||ry){ m.map=b.map.clone(); m.map.needsUpdate=true; m.map.repeat.set(rx||1,ry||1); } if(emis){ m.emissive=new THREE.Color(emis); } return m; }
+  if(rx||ry){ m.map=b.map.clone(); m.map.needsUpdate=true; { const k=(b.map.userData||{}).rep||1, f=k<1?1:0; m.map.repeat.set((rx||1)*(f?k*1.4:1),(ry||1)*(f?k*1.4:1)); } } if(emis){ m.emissive=new THREE.Color(emis); } return m; }
 function bt3Bx(grp,mat,x0,y0,x1,y1,z0,z1){ const m=new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.01,x1-x0),Math.max(0.01,z1-z0),Math.max(0.01,y1-y0)),mat); m.position.set((x0+x1)/2,(z0+z1)/2,(y0+y1)/2); m.castShadow=true; m.receiveShadow=true; grp.add(m); return m; }
 /* 가구 하나 — 바닥 사각(x0,y0)-(x1,y1), 바닥 높이 z */
 function bt3Prop(type,x0,y0,x1,y1,z,seed){
@@ -15882,19 +15950,50 @@ function bt3Tower(o,z,ctx){
   return grp;
 }
 
+/* 바위 — 공 모양의 꼭짓점을 자리값으로 밀고 당겨 모나게(같은 자리의 꼭짓점은 같은 값이라 틈이 없다) */
+function bt3RockGeo(r,seed){ const g=new THREE.IcosahedronGeometry(r,1), p=g.attributes.position; for(let i=0;i<p.count;i++){ const x=p.getX(i),y=p.getY(i),z=p.getZ(i), h=Math.sin(Math.round(x*90)*12.9+Math.round(y*90)*78.2+Math.round(z*90)*37.7+seed)*43758.5, k=.78+(h-Math.floor(h))*.42; p.setXYZ(i,x*k,Math.max(y*k,-r*.55),z*k); } g.computeVertexNormals(); return g; }
+/* v3.20: 땅 꾸밈 — 벼랑에 박힌 돌, 석축의 튀어나온 돌과 들쭉날쭉한 갓돌, 늘어진 풀, 풀 포기, 잔돌·꽃. 모두 무릎 아래라 지형 규칙과는 상관없다 */
+function bt3Dress({B,C,R,G,root,edges,occCell,stairDir}){
+  const T=THREE, r=bt3Rng(C*131+R*7), blk=[], stn=[], peb=[], tuf=[], fl=[[],[]], fp=[], fu=[], fn=[];
+  const on=(e,t,h,out)=>e.dy?[e.x+t,h,e.y+(e.dy>0?1:0)+e.dy*out]:[e.x+(e.dx>0?1:0)+e.dx*out,h,e.y+t];
+  edges.forEach(e=>{ const drop=e.hi-e.lo, stone=e.S==="stone"||e.quay, lo=Math.max(e.lo,-1.1);
+    if(e.S==="water"||e.S==="pit"||e.S==="wood"||e.S==="floor") return;
+    if(stone){ if(drop<.3||stairDir[e.x+","+e.y]) return;
+      for(let a=0;a<.98;){ const w=Math.min(1-a,.26+r()*.32), h=.13+r()*.08; if(r()>.13){ const p=on(e,a+w/2,e.hi-h/2+.012+r()*.03,.012-.1+r()*.03); blk.push([p[0],p[1],p[2],(r()-.5)*.05,(r()-.5)*.06,(r()-.5)*.05,e.dy?w-.02:.26,h,e.dy?.26:w-.02,.86+r()*.22]); } a+=w; }
+      for(let k=0,n=Math.round((e.hi-lo)*2.2);k<n;k++) if(r()<.6){ const w=.2+r()*.2, h=.15+r()*.1, p=on(e,.15+r()*.7,lo+.1+r()*Math.max(.05,e.hi-lo-.4),.005+r()*.02); blk.push([p[0],p[1],p[2],0,0,0,e.dy?w:.09,h,e.dy?.09:w,.8+r()*.3]); }
+    }else{ for(let k=0,n=Math.round((e.hi-lo)*2.4);k<n;k++) if(r()<.62){ const q=.06+r()*.13, p=on(e,.08+r()*.84,lo+.08+r()*Math.max(.05,e.hi-lo-.25),-.02); stn.push([p[0],p[1],p[2],r()*3,r()*3,r()*3,q*1.3,q,q*1.2,.75+r()*.35]); }
+      if(e.S==="grass"&&drop>.12){ const h=Math.min(.36,drop*.8), z0=e.hi+.012, A=on(e,0,0,.0), Bb=on(e,1,0,.0), o=[e.dx*.05,e.dy*.05], u0=(e.dy?e.x:e.y)/2; const q=[[A[0],z0,A[2],u0,1],[Bb[0],z0,Bb[2],u0+.5,1],[Bb[0]+o[0],z0-h,Bb[2]+o[1],u0+.5,0],[A[0]+o[0],z0-h,A[2]+o[1],u0,0]]; [0,1,2,0,2,3].forEach(i=>{ fp.push(q[i][0]+e.dx*.008,q[i][1],q[i][2]+e.dy*.008); fu.push(q[i][3],q[i][4]); fn.push(e.dx*.6,.8,e.dy*.6); }); } }
+    /* 턱 아래에 굴러 떨어진 돌 */
+    if(!e.out&&drop>.4&&r()<.55){ const q=.05+r()*.07, p=on(e,r(),e.lo+q*.4,.08+r()*.12); (stone?blk:stn).push([p[0],p[1],p[2],r(),r()*3,r(),q*1.8,q*1.3,q*1.7,.9]); }
+  });
+  for(let x=0;x<C;x++) for(let y=0;y<R;y++){ const k=x+","+y, g=G[k]; if(occCell.has(k)||stairDir[k]) continue; const P=()=>[x+.1+r()*.8,g.dz,y+.1+r()*.8];
+    if(g.surf==="grass"){ const n=r()<.62?1+Math.floor(r()*3):0; for(let i=0;i<n;i++){ const p=P(), q=.2+r()*.13; tuf.push([p[0],p[1],p[2],0,r()*3.14,0,q,q*(.65+r()*.45),q,.82+r()*.3]); } if(r()<.14){ const p=P(), c=r()<.5?0:1; for(let i=0;i<3;i++) fl[c].push([p[0]+(r()-.5)*.2,p[1]+.07+r()*.04,p[2]+(r()-.5)*.2,r(),r(),r(),.022,.022,.022,1]); } }
+    if(g.surf!=="water"&&g.surf!=="wood"&&g.surf!=="floor"&&g.surf!=="pit"&&r()<(g.surf==="grass"?.16:.42)) for(let i=0,n=1+Math.floor(r()*3);i<n;i++){ const p=P(), q=.018+r()*.032; peb.push([p[0],p[1]+q*.4,p[2],r()*3,r()*3,r()*3,q*1.4,q,q*1.2,.85+r()*.3]); } }
+  const box=new T.BoxGeometry(1,1,1), ro=bt3RockGeo(1,5), put=m=>{ if(m) root.add(m); };
+  put(bt3Many(box,bt3MatC("block"),blk,true)); put(bt3Many(ro,bt3MatC("rock","#b9b1a4"),stn,true)); put(bt3Many(ro,bt3MatC("rock","#b9b1a4"),peb,false));
+  { const g=new T.BufferGeometry(); g.setAttribute("position",new T.Float32BufferAttribute([-1,0,0,1,0,0,1,2,0,-1,0,0,1,2,0,-1,2,0, 0,0,-1,0,0,1,0,2,1,0,0,-1,0,2,1,0,2,-1],3)); g.setAttribute("uv",new T.Float32BufferAttribute([0,0,1,0,1,1,0,0,1,1,0,1,0,0,1,0,1,1,0,0,1,1,0,1],2)); g.setAttribute("normal",new T.Float32BufferAttribute(Array(12).fill([0,1,0]).flat(),3)); put(bt3Many(g,bt3CutM("tuft","#76906a"),tuf,false)); }
+  if(fp.length){ const g=new T.BufferGeometry(); g.setAttribute("position",new T.Float32BufferAttribute(fp,3)); g.setAttribute("uv",new T.Float32BufferAttribute(fu,2)); g.setAttribute("normal",new T.Float32BufferAttribute(fn,3)); const m=new T.Mesh(g,bt3M("fringe")); m.receiveShadow=true; root.add(m); }
+  put(bt3Many(ro,new T.MeshLambertMaterial({color:0xf0ead0}),fl[0],false)); put(bt3Many(ro,new T.MeshLambertMaterial({color:0xd9a8c8}),fl[1],false));
+}
 /* 나무 — 이름으로 침엽·덤불·갈대·활엽을 고른다 */
 function bt3Tree(x,y,z,L,seed){
-  const T=THREE, grp=new T.Group(), r=bt3Rng(seed), s=0.85+r()*0.35;
+  const T=THREE, grp=new T.Group(), r=bt3Rng(seed); let s=0.85+r()*0.35;
   const leafCols=["#ffffff","#e2eed8","#f2f8e6","#cfe0c4"];
   if(/갈대/.test(L)){ for(let i=0;i<9;i++){ const h=0.6+r()*0.6, m=bt3Solid(new T.CylinderGeometry(0.015,0.025,h,4),"leaf","#e8e0a0"); m.position.set(x+0.2+r()*0.6,z+h/2,y+0.2+r()*0.6); m.rotation.z=(r()-.5)*0.25; grp.add(m); } return grp; }
   if(/덤불|수풀|관목/.test(L)){ for(let i=0;i<3;i++){ const m=bt3Solid(new T.IcosahedronGeometry(0.22+r()*0.12,1),"leaf",leafCols[i%4]); m.material.flatShading=true; m.position.set(x+0.3+r()*0.4,z+0.2+r()*0.1,y+0.3+r()*0.4); grp.add(m); } return grp; }
-  const tr=bt3Solid(new T.CylinderGeometry(0.07*s,0.11*s,0.8*s,7),"bark"); tr.position.set(x+0.5,z+0.4*s,y+0.5); grp.add(tr);
+  /* v3.20: 덩어리 위에 잎 그림판을 둘러 가장자리를 들쭉날쭉하게 */
+  s*=1.22; const cards=[], tall=1.18, card=(px,py,pz,ox,oy,oz,sz)=>cards.push([px,py,pz,ox,oy,oz,sz]);
+  const tr=bt3Solid(new T.CylinderGeometry(0.07*s,0.13*s,0.95*s*tall,7),"bark"); tr.position.set(x+0.5,z+0.47*s*tall,y+0.5); tr.rotation.z=(r()-.5)*.12; grp.add(tr);
+  for(let i=0;i<3;i++){ const a=i*2.1+r(), q=bt3Solid(new T.ConeGeometry(0.06*s,0.3*s,5),"bark"); q.position.set(x+0.5+Math.cos(a)*.11*s,z+.08,y+0.5+Math.sin(a)*.11*s); q.rotation.set(Math.sin(a)*.9,0,-Math.cos(a)*.9); grp.add(q); }
   if(/전나무|소나무|침엽|가문비|삼나무/.test(L)){
-    [[0.46,0.8,0.75],[0.36,0.7,1.15],[0.25,0.55,1.5]].forEach(([rr,h,yy],i)=>{ const c=bt3Solid(new T.ConeGeometry(rr*s,h*s,9),"leaf",leafCols[i]); c.position.set(x+0.5,z+yy*s,y+0.5); grp.add(c); });
+    [[0.5,0.75,0.72],[0.42,0.7,1.1],[0.32,0.62,1.48],[0.2,0.5,1.84]].forEach(([rr,h,yy],i)=>{ const c=bt3Solid(new T.ConeGeometry(rr*s,h*s,9),"leaf",leafCols[i]); c.position.set(x+0.5,z+yy*s,y+0.5); grp.add(c);
+      for(let k=0,n=9-i;k<n;k++){ const a=k/n*6.283+i, d=rr*s*.9; card(x+.5+Math.cos(a)*d,z+(yy-h*.42)*s,y+.5+Math.sin(a)*d,Math.cos(a),.5,Math.sin(a),.24*s); } });
   }else{
-    for(let i=0;i<4;i++){ const m=bt3Solid(new T.IcosahedronGeometry((0.26+r()*0.12)*s,1),"leaf",leafCols[Math.floor(r()*4)]); m.material.flatShading=true;
-      m.position.set(x+0.5+(r()-.5)*0.35,z+(0.95+r()*0.35)*s,y+0.5+(r()-.5)*0.35); grp.add(m); }
+    const cx=x+.5, cy=y+.5, cz=z+1.28*s*tall; [[0,0,0,.4],[.26,-.08,.1,.28],[-.24,-.05,.14,.29],[.05,-.1,-.27,.28],[-.1,.24,-.04,.27],[.16,.17,.16,.23]].forEach(([a,b,c,rr],i)=>{ const q=rr*(.9+r()*.25)*s, px=cx+a*s, py=cz+b*s, pz=cy+c*s, m=bt3Solid(new T.IcosahedronGeometry(q,1),"leaf",leafCols[i%4]); m.position.set(px,py,pz); m.rotation.y=r()*6; grp.add(m);
+      for(let k=0;k<16;k++){ const u=r()*2-1, w=r()*6.283, v=Math.sqrt(1-u*u), ox=v*Math.cos(w), oz=v*Math.sin(w); card(px+ox*q,py+u*q,pz+oz*q,ox,u*.7+.35,oz,(.15+r()*.08)*s); } });
   }
+  { const P=[], U=[], Nn=[]; cards.forEach(([px,py,pz,ox,oy,oz,sz])=>{ const a=r()*3.14, L0=Math.hypot(ox,oy,oz)||1; for(let k=0;k<2;k++){ const c=Math.cos(a+k*1.57)*sz, d=Math.sin(a+k*1.57)*sz, q=[[-c,-sz,-d,0,0],[c,-sz,d,1,0],[c,sz,d,1,1],[-c,sz,-d,0,1]]; [0,1,2,0,2,3].forEach(i=>{ P.push(px+q[i][0],py+q[i][1],pz+q[i][2]); U.push(q[i][3],q[i][4]); Nn.push(ox/L0,oy/L0,oz/L0); }); } });
+    const g=new T.BufferGeometry(); g.setAttribute("position",new T.Float32BufferAttribute(P,3)); g.setAttribute("uv",new T.Float32BufferAttribute(U,2)); g.setAttribute("normal",new T.Float32BufferAttribute(Nn,3)); const m=new T.Mesh(g,bt3CutM("leafcard")); m.castShadow=true; m.receiveShadow=true; grp.add(m); }
   return grp;
 }
 
@@ -15902,9 +16001,10 @@ function bt3Build(B){
   const T=THREE, C=B.cols, R=B.rows, FH=B.floorH||ISO.FH, BASE=B.floorH?-(B.floorH+1.2):-2.2;
   if(BT3.root){ BT3.scene.remove(BT3.root); bt3Dispose(BT3.root); }
   const root=new T.Group(); BT3.root=root; BT3.scene.add(root); BT3.B=B;
-  BT3.toks=[]; BT3.occ=[]; BT3.pick=[]; BT3.bob=null; BT3.fires=[]; BT3.ov.innerHTML="";
+  BT3.toks=[]; BT3.occ=[]; BT3.pick=[]; BT3.bob=null; BT3.fires=[]; BT3.lits=[]; BT3.ov.innerHTML="";
+  const lsrc=[];   /* 광원 자리(v3.20) */
   const tags=[], labs=[];
-  { const D=Math.max(C,R), sun=BT3.sun; sun.position.set(C/2-0.55*D,D*1.1,R/2+0.4*D); sun.target.position.set(C/2,0,R/2); sun.target.updateMatrixWorld();
+  { const D=Math.max(C,R), sun=BT3.sun;
     const sc=sun.shadow&&sun.shadow.camera; if(sc){ const e=D*0.85; sc.left=-e; sc.right=e; sc.top=e; sc.bottom=-e; sc.near=0.5; sc.far=D*4; sc.updateProjectionMatrix(); } }
   /* ---- 판 읽기(2.5D 때와 같은 규칙) ---- */
   const ter=(B.terrain||[]).map(t=>({t,kind:isoKind(t),x:t.x,y:t.y,w:t.w||1,h:t.h||1}));
@@ -15969,7 +16069,7 @@ function bt3Build(B){
   const TOP={grass:"grass",dirt:"dirt",stone:"cobble",sand:"sand",snow:"snow",wood:"plank",floor:"plank",water:"bed",pit:"pit"};
   const SIDE={stone:"stoneside",wood:"plank",floor:"plank"};
   const topOf=(x,y)=>(x<0||y<0||x>=C||y>=R)?BASE:G[x+","+y].dz;
-  const tg=bt3TG(), wg=bt3TG(), occCell=new Set();
+  const tg=bt3TG(), wg=bt3TG(), occCell=new Set(), edges=[];
   ter.forEach(o=>{ if(o.kind==="tree"||ISO_OBJ[o.kind]||o.kind==="bridge") for(let x=o.x;x<o.x+o.w;x++) for(let y=o.y;y<o.y+o.h;y++) occCell.add(x+","+y); });
   const sideQ=(g,mat,x,y,dx,dy,lo,hi,ao)=>{ const T0=[ao,ao,1,1];
     if(dy===-1) bt3TQa(g,mat,[x+1,lo,y],[x,lo,y],[x,hi,y],[x+1,hi,y],"x",T0);
@@ -15983,7 +16083,8 @@ function bt3Build(B){
       const ao=nt<=BASE+0.01?0.42:0.62;
       const quay=S!=="water"&&at(x+dx,y+dy).some(o=>o.kind==="water"&&o.t.bank==="stone");   /* 돌 축대 둑(v2.71) */
       sideQ(tg,quay?"stoneside":(SIDE[S]||"cliff"),x,y,dx,dy,nt,top,quay?0.7:ao);
-      if(S==="grass"&&top-nt>0.12) sideQ(tg,"grass",x+dx*0.004,y+dy*0.004,dx,dy,top-0.13,top+0.002,0.9);   /* 풀 가장자리가 살짝 덮인다 */
+      if(S==="grass"&&top-nt>0.12) sideQ(tg,"grass",x+dx*0.004,y+dy*0.004,dx,dy,top-0.05,top+0.002,0.95);
+      edges.push({x,y,dx,dy,lo:nt,hi:top,S,quay,out:nt<=BASE+0.01});
       if(S==="water"&&g0.z>nt+0.01) sideQ(wg,"water",x,y,dx,dy,Math.max(nt,top),g0.z,0.85); });
     if(S==="water") bt3TQa(wg,"water",[x,g0.z,y],[x+1,g0.z,y],[x+1,g0.z,y+1],[x,g0.z,y+1],"top");
     const sd=stairDir[k]; if(sd){ for(let i=0;i<3;i++){ const h=top+(g0.z-top)*(i+1)/3, a=i/3, b=1;
@@ -15992,21 +16093,17 @@ function bt3Build(B){
   }
   const gm=bt3TMesh(tg,{cast:true}); gm.userData.pick={ground:true}; root.add(gm); BT3.pick.push(gm);
   if(Object.keys(wg).length){ const wm=bt3TMesh(wg,{cast:false}); wm.children.forEach(c=>c.renderOrder=2); root.add(wm);   /* v3.07: 순서는 무리(Group)가 아니라 물 그물 하나하나에 — 무리 순서는 사람 그림(20)보다 먼저 따져져 물이 사람 위에 그려졌다 */ BT3.water=true; } else BT3.water=false;
-  /* 풀 포기 — 지형물이 없는 풀밭 칸에 */
-  { const cells=[]; for(let x=0;x<C;x++) for(let y=0;y<R;y++){ const k=x+","+y; if(G[k].surf==="grass"&&!occCell.has(k)&&!stairDir[k]) cells.push([x,y]); }
-    const rr=bt3Rng(C*131+R*7), list=[]; cells.forEach(([x,y])=>{ const n=rr()<0.55?1+Math.floor(rr()*2):0; for(let i=0;i<n;i++) list.push([x+0.15+rr()*0.7,G[x+","+y].dz,y+0.15+rr()*0.7,rr()*3.14,0.7+rr()*0.6]); });
-    if(list.length){ const p=[], u=[]; const q=(ax,az,bx,bz)=>{ p.push(ax,0,az, bx,0,bz, bx,1,bz, ax,0,az, bx,1,bz, ax,1,az); u.push(0,0,1,0,1,1,0,0,1,1,0,1); };
-      q(-0.17,0,0.17,0); q(0,-0.17,0,0.17); const geo=new T.BufferGeometry(); geo.setAttribute("position",new T.Float32BufferAttribute(p,3)); geo.setAttribute("uv",new T.Float32BufferAttribute(u,2)); geo.computeVertexNormals();
-      const im=new T.InstancedMesh(geo,bt3M("tuft"),list.length), m4=new T.Matrix4(), qq=new T.Quaternion(), sc=new T.Vector3(), ps=new T.Vector3();
-      list.forEach((L,i)=>{ qq.setFromAxisAngle(new T.Vector3(0,1,0),L[3]); sc.set(L[4],0.2*L[4],L[4]); ps.set(L[0],L[1],L[2]); m4.compose(ps,qq,sc); im.setMatrixAt(i,m4); });
-      root.add(im); } }
+  bt3Dress({B,C,R,G,root,edges,occCell,stairDir});
   /* 격자선 — 칸을 셀 수 있게 아주 옅게(땅 위) */
   if(!B.noGrid){ const lp=[]; for(let x=0;x<C;x++) for(let y=0;y<R;y++){ const g=G[x+","+y], z=(g.surf==="water"?g.z:g.dz)+0.012; lp.push(x,z,y,x+1,z,y, x,z,y,x,z,y+1); if(x===C-1) lp.push(x+1,z,y,x+1,z,y+1); if(y===R-1) lp.push(x,z,y+1,x+1,z,y+1); }
     const lg=new T.BufferGeometry(); lg.setAttribute("position",new T.Float32BufferAttribute(lp,3));
-    root.add(new T.LineSegments(lg,new T.LineBasicMaterial({color:0x10140c,transparent:true,opacity:.16}))); }
+    root.add(new T.LineSegments(lg,new T.LineBasicMaterial({color:0x10140c,transparent:true,opacity:.2,depthWrite:false}))); }
   /* 칸 위에 까는 반투명 판(위험·표시·이동 범위) */
   const flat=(cells,col,op)=>{ if(!cells.length) return; const g=bt3GB(); cells.forEach(([x,y])=>{ const z=G[x+","+y].z+0.02; bt3Quad(g,[x,z,y],[x+1,z,y],[x+1,z,y+1],[x,z,y+1],col); });
     const m=bt3Mesh(g,{transparent:true,opacity:op,depthWrite:false}); m.renderOrder=3; root.add(m); };
+  /* 이동 칸(v3.20) — 칸마다 테두리가 밝은 유리판. 밤에도 또렷하게 빛 셈을 받지 않고 둘째 판에 그린다 */
+  const glass=(cells,edge,body,core)=>{ [[.95,edge,.42,.03],[.88,body,.42,.034],[.6,core,.22,.038]].forEach(([w,col,op,h],i)=>{ const g=bt3GB(), a=(1-w)/2, b=1-a; cells.forEach(([x,y])=>{ const br=bridgeAt(x,y), z=(br?br.deck:G[x+","+y].z)+h; bt3Quad(g,[x+a,z,y+a],[x+b,z,y+a],[x+b,z,y+b],[x+a,z,y+b],col); });
+    const m=new T.Mesh(bt3Mesh(g).geometry,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,transparent:true,opacity:op,depthWrite:false})); m.layers.set(1); m.renderOrder=4+i; root.add(m); }); };
   const hz=[], mk=[]; for(let x=0;x<C;x++) for(let y=0;y<R;y++){ const os=at(x,y); if(os.some(o=>o.kind==="hazard")) hz.push([x,y]); if(os.some(o=>o.kind==="mark")) mk.push([x,y]); }
   flat(hz,"#d63e3e",.42); flat(mk,"#c9a457",.32);
   /* ---- 지형물: 덩어리마다 따로(가릴 때 반투명하게 하려고) ---- */
@@ -16020,6 +16117,18 @@ function bt3Build(B){
     const cl=(x,y)=>G[Math.min(C-1,Math.max(0,Math.floor(x)))+","+Math.min(R-1,Math.max(0,Math.floor(y)))];
     let z=-9; for(let x=o.x;x<o.x+o.w;x++) for(let y=o.y;y<o.y+o.h;y++){ const g=cl(x,y); z=Math.max(z,g.surf==="water"?g.z:g.dz); } if(z<-8) z=0;
     const cx=o.x+o.w/2, cy=o.y+o.h/2, L=String(o.t.label||"");
+    const lit=BT3.mode==="battle"?bt3LitOf(o.t):null, small=o.w*o.h<=4&&/^(crate|rock|hazard|mark|light|prop)$/.test(o.kind);
+    if(lit&&lit!=="fire"&&o.kind!=="building"&&!(o.kind==="prop"&&o.t.prop)){
+      /* 불을 놓을 칸 — 넓은 자리(예: '창고 안 — 등잔 하나')면 가운데에서 가까운, 사람이 없는 칸 */
+      let q=[Math.floor(cx),Math.floor(cy)], bd=1e9; for(let x=o.x;x<o.x+o.w;x++) for(let y=o.y;y<o.y+o.h;y++){ if(x<0||y<0||x>=C||y>=R||live.some(k=>k.x===x&&k.y===y)||(!small&&occCell.has(x+","+y))) continue; const d=Math.hypot(x+.5-cx,y+.5-cy); if(d<bd){ bd=d; q=[x,y]; } }
+      const gg=cl(q[0],q[1]), zz=(gg.surf==="water"?gg.z:gg.dz)+(o.kind==="wall"||o.kind==="lowwall"?o.elev:0), m=bt3LitModel(lit,q[0]+.5,zz,q[1]+.5); m.userData.pick={ter:o}; root.add(m); BT3.pick.push(m);
+      lsrc.push({type:lit,x:q[0]+.5,y:q[1]+.5,z:zz});
+      if(small){ if(o.t.label) labs.push({p:[q[0]+.5,zz+1.3,q[1]+.5],text:o.t.label}); return; }
+    }
+    if(/우물|장작/.test(L)&&(o.kind==="rock"||o.kind==="crate")){ const grp=new T.Group();
+      if(/우물/.test(L)) grp.add(bt3Prop("well",o.x,o.y,o.x+o.w,o.y+o.h,z,3));
+      else for(let x=o.x;x<o.x+o.w;x++) for(let y=o.y;y<o.y+o.h;y++){ const r=bt3Rng(x*13+y*7+1); [[0,4],[1,3],[2,2]].forEach(([k,n])=>{ for(let i=0;i<n;i++){ const m=bt3Solid(new T.CylinderGeometry(.1,.1,.8+r()*.1,7),"bark",r()<.4?"#c8a888":"#ffffff"); m.rotation.x=Math.PI/2; m.position.set(x+.5+(i-(n-1)/2)*.21,z+.1+k*.18,y+.5+(r()-.5)*.08); grp.add(m); } }); }
+      occ(grp,o); if(o.t.label) labs.push({p:[cx,z+1.1,cy],text:o.t.label}); return; }
     if(o.kind==="tree"){
       const grp=new T.Group();
       for(let x=o.x;x<o.x+o.w;x++) for(let y=o.y;y<o.y+o.h;y++){ if(x<0||y<0||x>=C||y>=R) continue; grp.add(bt3Tree(x,y,G[x+","+y].dz,L,x*97+y*13+5)); }
@@ -16048,6 +16157,8 @@ function bt3Build(B){
       if(o.t.label) labs.push({p:[cx,d+0.15,cy],text:o.t.label,cls:"flat"});
     }else if(o.kind==="building"){
       const h=o.t.shape==="round"?bt3Tower(o,z,ctx):bt3House(o,z,ctx); occ(h,o);
+      /* 불 켜진 집 — 판에 그렇게 적혔을 때만(lit, 또는 이름의 '불 켜진'·'불빛') */
+      if(BT3.mode==="battle"&&o.t.lit!==false&&(o.t.lit||/불 켜진|불빛/.test(L))){ const wm=bt3M("window").map.image; h.traverse(n=>{ if(n.material&&n.material.map&&n.material.map.image===wm){ n.material.emissive=new T.Color(0xffa84a); n.material.emissiveIntensity=.9; } }); lsrc.push({type:"lantern",x:cx,y:o.y+o.h+.5,z:z+.6}); }
       const fz=o.t.deck!=null?Number(o.t.deck):z+(o.elev>0.05?o.elev:0), H=((F!=="all"&&+F<=0)?0:o.open&&F!=="all"?Math.min(o.floors||1,+F):(o.floors||1))*FH;
       if(o.t.label) labs.push({p:[cx,fz+H+(o.open?0.15:0.9),cy],text:o.t.label});
     }else if(o.kind==="prop"){
@@ -16168,12 +16279,16 @@ function bt3Build(B){
       for(let x=o.x;x<o.x+o.w;x++) for(let y=o.y;y<o.y+o.h;y++){ if(x<0||y<0||x>=C||y>=R) continue;
         const bo=boatAt(x,y), zz=bo?Number(bo.t.deck)||0:G[x+","+y].dz;
         for(let k=0;k<(r()<0.5?1:2);k++){ const h=0.4+r()*0.6, f=new T.Mesh(new T.ConeGeometry(0.16+r()*0.12,h,7),new T.MeshBasicMaterial({color:cols[(r()*3)|0],transparent:true,opacity:.78,depthWrite:false}));
-          f.position.set(x+0.25+r()*0.5,zz+h/2,y+0.25+r()*0.5); f.renderOrder=4; f.userData.h=h; f.userData.ph=r()*6.28; root.add(f); BT3.fires.push(f); } }
+          f.position.set(x+0.25+r()*0.5,zz+h/2,y+0.25+r()*0.5); f.renderOrder=4; f.userData.h=h; f.userData.ph=r()*6.28; root.add(f); BT3.fires.push(f); }
+        if(BT3.mode==="battle"&&o.t.light!==false) lsrc.push({type:"fire",x:x+.5,y:y+.5,z:zz}); }
       if(o.t.label) labs.push({p:[cx,z+1.4,cy],text:o.t.label});
     }else if(o.kind==="wall"){
-      const g=bt3TG(), hgt=o.cut?0.35:o.elev;
-      for(let x=o.x;x<o.x+o.w;x++) for(let y=o.y;y<o.y+o.h;y++){ if(x<0||y<0||x>=C||y>=R) continue; const zz=G[x+","+y].dz;
-        bt3TBox(g,"brick",x,y,x+1,y+1,zz,zz+hgt,"cobble"); if(!o.cut) bt3TBox(g,"stoneside",x-0.04,y-0.04,x+1.04,y+1.04,zz+hgt,zz+hgt+0.12,"cobble",0.9); }
+      /* v3.20: 돌벽은 갓돌을 들쭉날쭉 얹고, 판자벽·목책은 나무로, '무너진'·'부서진'은 칸마다 높이를 달리 */
+      const g=bt3TG(), hgt=o.cut?0.35:o.elev, r=bt3Rng(o.x*19+o.y*41+7), wood=/판자|널벽|목책|통나무|나무벽/.test(L), broke=/무너|부서|허물/.test(L), ax=o.w>=o.h;
+      for(let x=o.x;x<o.x+o.w;x++) for(let y=o.y;y<o.y+o.h;y++){ if(x<0||y<0||x>=C||y>=R) continue; const zz=G[x+","+y].dz, hh=broke&&!o.cut?hgt*(.35+r()*.6):hgt;
+        if(wood){ bt3TBox(g,"plankwall",x+(ax?0:.3),y+(ax?.3:0),x+(ax?1:.7),y+(ax?.7:1),zz,zz+hh,"plank",.7); if(!o.cut){ bt3TBox(g,"bark",x+(ax?0:.24),y+(ax?.24:0),x+(ax?1:.76),y+(ax?.76:1),zz+hh,zz+hh+.09,"bark"); bt3TBox(g,"bark",x+(ax?-.06:.22),y+(ax?.22:-.06),x+(ax?.08:.78),y+(ax?.78:.08),zz,zz+hh+.14,"bark"); } continue; }
+        bt3TBox(g,"brick",x,y,x+1,y+1,zz,zz+hh,"cobble"); if(o.cut) continue;
+        for(let a=0;a<.98;){ const w=Math.min(1-a,.28+r()*.3), t=broke?r()*.3:.09+r()*.09, k=.02+r()*.05; if(!(broke&&r()<.4)) bt3TBox(g,"block",ax?x+a+.01:x-k,ax?y-k:y+a+.01,ax?x+a+w-.01:x+1+k,ax?y+1+k:y+a+w-.01,zz+hh,zz+hh+t,"block",.85); a+=w; } }
       occ(bt3TMesh(g,{own:true}),o);
       if(o.t.label) labs.push({p:[cx,z+hgt+0.3,cy],text:o.t.label});
     }else if(o.kind==="lowwall"){
@@ -16181,13 +16296,13 @@ function bt3Build(B){
       for(let x=o.x;x<o.x+o.w;x++) for(let y=o.y;y<o.y+o.h;y++){ if(x<0||y<0||x>=C||y>=R) continue; const zz=G[x+","+y].dz;
         if(wood){ [[x+0.1,y+0.5],[x+0.9,y+0.5],[x+0.5,y+0.1],[x+0.5,y+0.9]].forEach(([px,py],i)=>{ if((o.w>=o.h)!==(i<2)) return; bt3TBox(g,"bark",px-0.05,py-0.05,px+0.05,py+0.05,zz,zz+0.75,"bark"); });
           if(o.w>=o.h) [0.3,0.6].forEach(hh=>bt3TBox(g,"plank",x,y+0.46,x+1,y+0.54,zz+hh,zz+hh+0.09,"plank")); else [0.3,0.6].forEach(hh=>bt3TBox(g,"plank",x+0.46,y,x+0.54,y+1,zz+hh,zz+hh+0.09,"plank")); }
-        else bt3TBox(g,"stoneside",x+0.08,y+0.08,x+0.92,y+0.92,zz,zz+0.6,"cobble"); }
+        else{ const r=bt3Rng(x*37+y*11+3), ax=o.w>=o.h; for(let k=0;k<3;k++) for(let a=0;a<.98;){ const w=Math.min(1-a,.24+r()*.28), q=.18+r()*.05; if(!(k===2&&r()<.18)) bt3TBox(g,"block",ax?x+a+.01:x+q,ax?y+q:y+a+.01,ax?x+a+w-.01:x+1-q,ax?y+1-q:y+a+w-.01,zz+k*.2,zz+k*.2+.19+r()*.03,"block",.8); a+=w; } } }   /* v3.20: 막돌을 쌓은 낮은 담 */
       occ(bt3TMesh(g,{own:true}),o);
       if(o.t.label) labs.push({p:[cx,z+0.9,cy],text:o.t.label});
     }else if(o.kind==="crate"){
       const grp=new T.Group(), r=bt3Rng(o.x*17+o.y*3+1);
       for(let x=o.x;x<o.x+o.w;x++) for(let y=o.y;y<o.y+o.h;y++){ if(x<0||y<0||x>=C||y>=R) continue; const zz=G[x+","+y].dz;
-        if(/통|술통/.test(L)&&!/통나무/.test(L)){ const b=bt3Solid(new T.CylinderGeometry(0.28,0.28,0.7,12),"plank","#d0b090"); b.position.set(x+0.5,zz+0.35,y+0.5); grp.add(b); }
+        if(/통|술통/.test(L)&&!/통나무/.test(L)){ const b=bt3Prop("barrel",x+.17,y+.17,x+.83,y+.83,zz,x*3+y); b.scale.y=.78; b.position.y=zz*.22; grp.add(b); }
         else{ const g=bt3TG(), s=0.55+r()*0.2, ox=x+0.5+(r()-.5)*0.15, oy=y+0.5+(r()-.5)*0.15; bt3TBox(g,"crate",ox-s/2,oy-s/2,ox+s/2,oy+s/2,zz,zz+s,"crate",0.8);
           if(r()<0.4){ const s2=s*0.7; bt3TBox(g,"crate",ox-s2/2,oy-s2/2,ox+s2/2,oy+s2/2,zz+s,zz+s+s2,"crate",0.8); } grp.add(bt3TMesh(g)); } }
       occ(grp,o);
@@ -16195,7 +16310,7 @@ function bt3Build(B){
     }else if(o.kind==="rock"){
       const grp=new T.Group(), r=bt3Rng(o.x*23+o.y*7+3);
       for(let x=o.x;x<o.x+o.w;x++) for(let y=o.y;y<o.y+o.h;y++){ if(x<0||y<0||x>=C||y>=R) continue; const zz=G[x+","+y].dz, hh=o.elev||1.1;
-        const m=bt3Solid(new T.DodecahedronGeometry(0.45,0),"rock"); m.material.flatShading=true; m.scale.set(1+r()*0.15,hh*0.85,1+r()*0.15); m.rotation.set(r()*0.4,r()*6,r()*0.4); m.position.set(x+0.5,zz+hh*0.33,y+0.5); grp.add(m);
+        const m=bt3Solid(bt3RockGeo(0.46,x*7+y*3),"rock","#b0a99e"); m.material.flatShading=true; m.scale.set(1+r()*0.15,hh*0.85,1+r()*0.15); m.rotation.set(r()*0.4,r()*6,r()*0.4); m.position.set(x+0.5,zz+hh*0.33,y+0.5); grp.add(m);
         if(r()<0.6){ const s=bt3Solid(new T.DodecahedronGeometry(0.18,0),"rock"); s.material.flatShading=true; s.position.set(x+0.5+(r()-.5)*0.8,zz+0.08,y+0.5+(r()-.5)*0.8); grp.add(s); } }
       occ(grp,o);
       if(o.t.label) labs.push({p:[cx,z+(o.elev||1.1)+0.2,cy],text:o.t.label});
@@ -16213,7 +16328,7 @@ function bt3Build(B){
     [[pc.x+n,pc.y],[pc.x-n,pc.y],[pc.x,pc.y+n],[pc.x,pc.y-n]].forEach(([gx,gy])=>{ if(gx<0||gy<0||gx>=C||gy>=R) return; labs.push({p:[gx+0.5,G[gx+","+gy].z+0.1,gy+0.5],text:lab,cls:"ring",col}); }); });
   const sel=btSel&&live.find(t=>t.id===btSel);
   if(sel){
-    if(sel.move){ const cs=[]; for(let x=sel.x-sel.move;x<=sel.x+sel.move;x++) for(let y=sel.y-sel.move;y<=sel.y+sel.move;y++) if(x>=0&&y>=0&&x<C&&y<R) cs.push([x,y]); flat(cs,"#6ea8e8",.28); ringSq(sel.x,sel.y,sel.move,"#8fc0ff|s"); }
+    if(sel.move){ const cs=[]; for(let x=sel.x-sel.move;x<=sel.x+sel.move;x++) for(let y=sel.y-sel.move;y<=sel.y+sel.move;y++) if(x>=0&&y>=0&&x<C&&y<R&&!at(x,y).some(o=>o.kind==="wall"||(o.kind==="building"&&!o.open))) cs.push([x,y]); glass(cs,"#9be4ff","#1c62c8","#3d8df0"); ringSq(sel.x,sel.y,sel.move,"#8fc0ff|s"); }
     if(sel.range) ringSq(sel.x,sel.y,sel.range,"#ffd772|d");
     if(sel.x>=0&&sel.y>=0&&sel.x<C&&sel.y<R) flat([[sel.x,sel.y]],"#ffe6a8",.5);
   }
@@ -16285,7 +16400,8 @@ function bt3Build(B){
       const hd=new T.Mesh(new T.SphereGeometry(0.19,14,12),new T.MeshLambertMaterial({color:(t.look&&t.look.skin)||"#f0d6b6",transparent:true,opacity:op})); hd.position.y=0.86; grp.add(hd);
       const hr=new T.Mesh(new T.SphereGeometry(0.2,14,8,0,Math.PI*2,0,Math.PI/2),new T.MeshLambertMaterial({color:hair,transparent:true,opacity:op})); hr.position.y=0.88; grp.add(hr); headY=1.12;
     }
-    if(myTurn&&!dead){ const dm=new T.Mesh(new T.OctahedronGeometry(0.12),new T.MeshLambertMaterial({color:0xffe08a,emissive:0x6a4a08})); dm.position.y=headY+0.42; grp.add(dm); BT3.bob={m:dm,y:headY+0.42}; }
+    if(myTurn&&!dead){ const dm=new T.Mesh(new T.OctahedronGeometry(0.12),new T.MeshBasicMaterial({color:0xffe08a})); dm.layers.set(1); dm.renderOrder=21; dm.position.y=headY+0.42; grp.add(dm); BT3.bob={m:dm,y:headY+0.42}; }
+    if(BT3.mode==="battle"&&!dead&&t.light!==false){ const st=(t.st||[]).join(" "), lt=t.light?(BT3_LIT[t.light]?t.light:"torch"):/꺼|끔/.test(st)?null:/횃불/.test(st)?"torch":/등불|등잔|랜턴/.test(st)?"lantern":null; if(lt) lsrc.push({type:lt,x:t.x+.5,y:t.y+.5,z:z+(lt==="torch"?0:.35)}); }   /* 불을 든 사람 — 상태에 횃불·등불이 적혔거나 light가 있을 때 */
     root.add(grp); BT3.pick.push(grp);
     if(sp) sp.layers.set(1);   /* v3.08: 사람 그림은 둘째 판(맨 나중)에 */
     BT3.toks.push({t,grp,sp,spr,dx,dy,dead,ghost,head:headY});
@@ -16306,6 +16422,8 @@ function bt3Build(B){
   /* ---- 처음 열 때·판 크기가 바뀔 때·'화면 맞춤'을 누를 때만 시점을 다시 맞춘다 ---- */
   const key=`3d|${C}x${R}`;
   if(BT3.cfg.getVK()!==key){ BT3.cfg.setVK(key); BT3.cam.ty=0; bt3Fit([[0,0,0],[C,0,0],[0,0,R],[C,0,R],[0,1.6,0],[C,1.6,0],[0,1.6,R],[C,1.6,R]]); }
+  (B.lights||[]).forEach(q=>{ if(BT3.mode!=="battle"||q.x<0||q.y<0||q.x>=C||q.y>=R) return; const ty=BT3_LIT[q.kind]?q.kind:"torch", zz=q.elev!=null?Number(q.elev):G[q.x+","+q.y].dz; root.add(bt3LitModel(ty==="fire"?"brazier":ty,q.x+.5,zz,q.y+.5)); lsrc.push({type:ty,x:q.x+.5,y:q.y+.5,z:zz}); });
+  bt3Lights(B,root,lsrc);
   BT3.lastYaw=null; BT3.dirty=true;
   if(BT3.mode==="battle") btInitBar(B);
 }
@@ -16382,23 +16500,115 @@ function bt3Overlay(){
     boxes.push({x:q[0],y:q[1],hw,hh});
     L.el.style.transform=`translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px) translate(-50%,-50%)`; });
 }
+/* ==================== 전투판 빛과 마무리 (v3.20) ====================
+   그리는 순서: ① 땅·집·물을 화면 밖에 그린다(색+깊이) ② 깊이로 구석 음영·윤곽선·닳은 모서리·넓은 얼룩을 셈한다(시점이 바뀔 때만 — 폰에서 무겁지 않게)
+   ③ 색을 입혀 화면에 옮긴다 ④ 사람·불빛 번짐은 맨 나중(깊이는 ①의 것을 그대로 써서 앞에 있는 땅에는 가려진다).
+   그림 효과: 2 높음 · 1 보통(음영을 성기게, 광원 그림자 없음) · 0 간단(②③을 건너뜀). 느린 기기에서는 저절로 한 단계 내린다. */
+let bt3Fx=2, bt3FxAuto=false; try{ const v=localStorage.getItem("berix_bt3_fx"); if(v!=null&&v!=="") bt3Fx=Math.max(0,Math.min(2,+v||0)); }catch{}
+const BT3_FXN=["간단","보통","높음"];
+function bt3SetFx(v,auto){ bt3Fx=v; bt3FxAuto=!!auto; if(!auto) try{ localStorage.setItem("berix_bt3_fx",String(v)); }catch{} const b=$("btFx"); if(b) b.textContent="그림 효과: "+BT3_FXN[v];
+  if(BT3){ BT3.renderer.setPixelRatio(Math.min(v===2?2:1.5,window.devicePixelRatio||1)); BT3.w=0; BT3.slow=0; BT3.dirty=true; if(!auto&&BT3.cfg&&BT3.cfg.active()) BT3.cfg.rerender(); } }
+/* 때와 자리 — 해·하늘빛·사람 그림에 입힐 빛깔·색조. B.mood로 정하고, 없으면 판 이름에서 짐작한다 */
+const BT3_MOOD={
+  day:{sky:0xb9c8f0,gnd:0x4a3d48,h:.62,sun:0xffe2b0,s:1.12,at:[.75,.95,.35],amb:[1,1,1],lit:.35,S:[.86,.92,1.16],L:[1.10,1.03,.88],E:1.42,bg:"linear-gradient(#3d5f8f,#22355a 55%,#0b101c)"},
+  dusk:{sky:0x9a94cc,gnd:0x4a3040,h:.56,sun:0xff9c5c,s:1.05,at:[1.0,.55,.35],amb:[1,.86,.80],lit:.8,S:[.84,.84,1.18],L:[1.18,1.0,.82],E:1.42,bg:"linear-gradient(#5a4a78,#8a5a5c 40%,#2a2038 75%,#0e0b14)"},
+  night:{sky:0x7c8cb8,gnd:0x262a40,h:.54,sun:0xa9bce8,s:.42,at:[-.55,1.0,.45],amb:[.66,.74,.98],lit:1.15,S:[.86,.92,1.14],L:[1.12,1.03,.88],E:1.42,bg:"linear-gradient(#141c36,#0d1326 55%,#05070d)"},
+  indoor:{sky:0xc4b49c,gnd:0x3a2c28,h:.55,sun:0xffd8a8,s:.42,at:[-.35,1.1,.55],amb:[.90,.84,.78],lit:1.1,S:[.90,.88,1.10],L:[1.12,1.02,.86],E:1.42,bg:"linear-gradient(#2a221e,#17120f 60%,#080605)"},
+  cave:{sky:0x7c7ea6,gnd:0x2c2430,h:.54,sun:0xa8b0d8,s:.30,at:[-.3,1.1,.4],amb:[.68,.69,.84],lit:1.2,S:[.84,.88,1.18],L:[1.14,1.02,.86],E:1.42,bg:"linear-gradient(#16131c,#0d0b11 60%,#050406)"}
+};
+function bt3MoodOf(B){ if(B.mood&&BT3_MOOD[B.mood]) return B.mood; if(B.idle||BT3.mode!=="battle") return "day"; const L=String(B.name||"");
+  return /동굴|공동|갱도|지하|땅 밑|굴 안|굴속/.test(L)?"cave":/밤|한밤|새벽|자정/.test(L)&&!/군밤/.test(L)?"night":/저녁|해 질|해질|노을/.test(L)?"dusk":/실내|방 안|가게 안|창고 안/.test(L)?"indoor":"day"; }
+/* 광원 — 판에 적힌 불에서만 빛이 난다(없는 불을 그려 넣으면 판이 거짓을 말한다). terrain.light로 직접 정하거나 label에서 읽는다. light:false면 끈다 */
+const BT3_LIT={ brazier:{c:0xff8a3a,i:1.7,d:9,y:.75,fl:1}, fire:{c:0xff7a2a,i:1.8,d:9.5,y:.7,fl:1}, torch:{c:0xffa04a,i:1.5,d:8.5,y:1.42,fl:1}, lantern:{c:0xffc070,i:1.25,d:7,y:.72,fl:.35}, mushroom:{c:0x6af0c8,i:.75,d:4.8,y:.3,fl:.15}, magic:{c:0xa884ff,i:1.2,d:7,y:.9,fl:.4} };
+function bt3LitOf(t){ if(t.light===false) return null; if(t.light) return BT3_LIT[t.light]?t.light:"torch"; const L=String(t.label||""); if(/꺼진|꺼짐|꺼져|끈 |빛 없|불 없/.test(L)) return null;
+  if(t.kind==="fire") return "fire"; return /화로|모닥불|화톳불|아궁이|벽난로/.test(L)?"brazier":/횃불/.test(L)?"torch":/등잔|등불|촛불|램프|랜턴/.test(L)?"lantern":/빛버섯|빛나는 버섯/.test(L)?"mushroom":null; }
+/* 광원 모형 하나 — 바닥 (x,z 높이,y) */
+function bt3LitModel(type,x,z,y){
+  const T=THREE, g=new T.Group(), iron=new T.MeshLambertMaterial({color:0x35343c}), add=(geo,mat,a,b,c)=>{ const m=new T.Mesh(geo,mat); m.position.set(x+a,z+b,y+c); m.receiveShadow=true; g.add(m); return m; };
+  const flame=(h,r,b)=>[[0xff6a1a,1,.62],[0xffa42a,.68,.78],[0xffe08a,.36,.95]].forEach(([c,k,o],i)=>{ const f=add(new T.ConeGeometry(r*k,h*k,6),new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false}),0,b+h*k/2,0); f.renderOrder=4+i; f.userData.ph=(x*7+y*3)%6; BT3.fires.push(f); });
+  if(type==="brazier"){ for(let i=0;i<3;i++){ const a=i*2.09; const l=add(new T.CylinderGeometry(.025,.03,.42,5),iron,Math.cos(a)*.17,.2,Math.sin(a)*.17); l.rotation.set(Math.sin(a)*.25,0,-Math.cos(a)*.25); } add(new T.CylinderGeometry(.27,.17,.17,9),iron,0,.44,0); add(new T.CylinderGeometry(.23,.23,.04,9),new T.MeshBasicMaterial({color:0xe8501a}),0,.52,0); flame(.42,.17,.52); }
+  else if(type==="torch"){ add(new T.CylinderGeometry(.035,.05,1.15,6),bt3MatC("bark"),0,.57,0); add(new T.CylinderGeometry(.07,.045,.14,6),iron,0,1.18,0); flame(.32,.09,1.24); }
+  else if(type==="lantern"){ add(new T.CylinderGeometry(.13,.15,.4,8),bt3MatC("bark"),0,.2,0); add(new T.CylinderGeometry(.075,.075,.17,6),new T.MeshBasicMaterial({color:0xffd58a}),0,.5,0); add(new T.CylinderGeometry(.09,.09,.03,6),iron,0,.41,0); add(new T.ConeGeometry(.1,.08,6),iron,0,.63,0); }
+  else if(type==="mushroom"){ const r=bt3Rng(x*31+y*17+3), cap=new T.MeshBasicMaterial({color:0x7af0d0}); for(let i=0;i<5;i++){ const h=.12+r()*.2, a=(r()-.5)*.6, c=(r()-.5)*.6; add(new T.CylinderGeometry(.02,.03,h,5),new T.MeshLambertMaterial({color:0xcfe8dc}),a,h/2,c); add(new T.SphereGeometry(.06+r()*.05,8,5,0,6.3,0,1.6),cap,a,h,c); } }
+  else if(type==="magic"){ const m=add(new T.OctahedronGeometry(.13),new T.MeshBasicMaterial({color:0xcdb4ff}),0,.9,0); m.layers.set(1); }
+  return g;
+}
+let BT3_GLOW=null;
+function bt3Glow(c,size,op){ if(!BT3_GLOW) BT3_GLOW=new THREE.CanvasTexture(bt3Cv(64,(g,n)=>{ const r=g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2); r.addColorStop(0,"rgba(255,255,255,.95)"); r.addColorStop(.18,"rgba(255,255,255,.42)"); r.addColorStop(.5,"rgba(255,255,255,.1)"); r.addColorStop(1,"rgba(255,255,255,0)"); g.fillStyle=r; g.fillRect(0,0,n,n); }));
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:BT3_GLOW,color:c,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false})); sp.scale.set(size,size,1); sp.layers.set(1); sp.renderOrder=22; return sp; }
+/* 해와 하늘을 맞추고 광원을 켠다. src: [{type,x,z,y}] — 많으면 고르게 추려 가장 밝은 것부터 */
+function bt3Lights(B,root,src){
+  const M=BT3_MOOD[BT3.moodName=bt3MoodOf(B)], C=B.cols, R=B.rows, D=Math.max(C,R), sun=BT3.sun, T=THREE; BT3.moodV=M;
+  BT3.hemi.color.set(M.sky); BT3.hemi.groundColor.set(M.gnd); BT3.hemi.intensity=M.h; sun.color.set(M.sun); sun.intensity=M.s;
+  sun.position.set(C/2+M.at[0]*D,M.at[1]*D,R/2+M.at[2]*D); sun.target.position.set(C/2,0,R/2); sun.target.updateMatrixWorld();
+  BT3.box.style.background=M.bg;
+  const max=[3,5,8][bt3Fx], pick=[]; src.slice().sort((a,b)=>BT3_LIT[b.type].i-BT3_LIT[a.type].i).forEach(q=>{ if(pick.length<max&&!pick.some(o=>Math.hypot(o.x-q.x,o.y-q.y)<1.6)) pick.push(q); });
+  BT3.lits=pick.map((q,i)=>{ const K=BT3_LIT[q.type], L=new T.PointLight(K.c,K.i*M.lit,K.d,1.5); L.position.set(q.x,q.z+K.y+.25,q.y);
+    if(bt3Fx===2&&i<2&&M.lit>.5){ L.castShadow=true; L.shadow.mapSize.set(512,512); L.shadow.bias=-.004; L.shadow.normalBias=.06; L.shadow.camera.near=.12; L.shadow.camera.far=K.d; L.shadow.radius=3; }
+    root.add(L); return {L,i:L.intensity,fl:K.fl,d:K.d,ph:(q.x*3.1+q.y*5.7)%6.28}; });
+  src.forEach(q=>{ const K=BT3_LIT[q.type], g=bt3Glow(K.c,K.d*.3,.3+.25*Math.min(1,M.lit)); g.position.set(q.x,q.z+K.y,q.y); root.add(g); });
+  /* 사람 그림은 빛 셈을 받지 않으므로, 선 자리의 밝기를 직접 셈해 빛깔을 입힌다. 너무 어두워 못 알아보는 일은 없게 바닥 값을 둔다 */
+  const c=new T.Color(); BT3.toks.forEach(k=>{ if(!k.sp) return; const p=k.grp.position, v=M.amb.slice();
+    BT3.lits.forEach(q=>{ const d=Math.hypot(q.L.position.x-p.x,q.L.position.y-p.y-.7,q.L.position.z-p.z), f=Math.pow(Math.max(0,1-d/q.d),1.5)*q.i*.62; c.copy(q.L.color); v[0]+=c.r*f; v[1]+=c.g*f; v[2]+=c.b*f; });
+    const m=Math.max(v[0],v[1],v[2],1.12)/1.12; const b=k.sp.userData.down?.55:1; k.sp.material.color.setRGB(v[0]/m*b,v[1]/m*b,v[2]/m*b); });
+  BT3.renderer.shadowMap.autoUpdate=false; BT3.renderer.shadowMap.needsUpdate=true;   /* 땅과 집은 움직이지 않으니 그림자는 판을 새로 세울 때만 그린다 */
+}
+function bt3FxInit(){
+  const T=THREE, vs="varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}";
+  const A=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{td:{value:null},ip:{value:new T.Matrix4()},vp:{value:new T.Matrix4()},px:{value:new T.Vector2()},sc:{value:1},cnt:{value:20}},vertexShader:vs,
+    fragmentShader:`varying vec2 u;uniform sampler2D td;uniform mat4 ip,vp;uniform vec2 px;uniform float sc,cnt;
+    float D(vec2 p){return texture2D(td,p).x;} vec3 W(vec2 p){vec4 q=ip*vec4(p*2.-1.,D(p)*2.-1.,1.);return q.xyz/q.w;}
+    vec3 Nn(vec2 p,vec3 c){vec3 a=W(p+vec2(px.x,0.))-c,b=c-W(p-vec2(px.x,0.)),d=W(p+vec2(0.,px.y))-c,e=c-W(p-vec2(0.,px.y));return normalize(cross(dot(a,a)<dot(b,b)?a:b,dot(d,d)<dot(e,e)?d:e));}
+    float H(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+    float V(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float r=0.;for(int z=0;z<2;z++)for(int y=0;y<2;y++)for(int x=0;x<2;x++){vec3 o=vec3(x,y,z),w=mix(1.-f,f,o);r+=w.x*w.y*w.z*H((i+o).xy+(i+o).z*17.3);}return r;}
+    void main(){ float d=D(u); if(d>.99999){gl_FragColor=vec4(1.,0.,0.,.5);return;} vec3 p=W(u),n=Nn(u,p);
+      float oc=0.,a0=H(gl_FragCoord.xy)*6.283; vec3 t=normalize(abs(n.y)<.9?cross(n,vec3(0.,1.,0.)):vec3(1.,0.,0.)),b=cross(n,t);
+      for(int i=0;i<20;i++){ if(float(i)>=cnt) break; float f=(float(i)+.5)/cnt,an=a0+float(i)*2.4,z=1.-f*.95,r=sqrt(1.-z*z); vec3 s=p+n*.03+(t*cos(an)*r+b*sin(an)*r+n*z)*mix(.08,.95,f*f); vec4 q=vp*vec4(s,1.); vec2 k=q.xy/q.w*.5+.5; if(D(k)<q.z/q.w*.5+.5-.000002&&distance(W(k),p)<1.3) oc+=1.; }
+      float wd=0.,cv=0.; vec2 e=px*sc; for(int i=0;i<4;i++){ vec2 o=i==0?vec2(e.x,0.):i==1?vec2(-e.x,0.):i==2?vec2(0.,e.y):vec2(0.,-e.y); float g=dot(W(u+o)-p,n); wd=max(wd,-g); if(D(u+o)>.99999) wd=1.; if(abs(g)<.25) cv-=g; }
+      float ln=smoothstep(.18,.5,wd), rim=smoothstep(.02,.06,cv)*(1.-ln)*step(.33,V(p*7.))*step(-.1,p.y);
+      gl_FragColor=vec4(1.-oc/cnt,ln,rim,V(p*.55)*.6+V(p*1.7+9.)*.4); }`});
+  const Bm=new T.ShaderMaterial({depthTest:true,depthWrite:true,depthFunc:T.AlwaysDepth,uniforms:{tc:{value:null},td:{value:null},ta:{value:null},ip:{value:new T.Matrix4()},px:{value:new T.Vector2()},S:{value:new T.Vector3()},L:{value:new T.Vector3()},E:{value:1.4}},vertexShader:vs,
+    fragmentShader:`varying vec2 u;uniform sampler2D tc,td,ta;uniform mat4 ip;uniform vec2 px;uniform vec3 S,L;uniform float E;
+    void main(){ vec4 c=texture2D(tc,u); float d=texture2D(td,u).x; gl_FragDepth=d; if(d>.99999){gl_FragColor=c;return;} vec3 col=c.rgb/max(c.a,.001);
+      vec4 f=texture2D(ta,u); float ao=(f.r*2.+texture2D(ta,u+px*vec2(1.5,.5)).r+texture2D(ta,u+px*vec2(-.5,1.5)).r+texture2D(ta,u+px*vec2(-1.5,-.5)).r+texture2D(ta,u+px*vec2(.5,-1.5)).r)/6.;   /* 음영의 모래알을 살짝 뭉갠다 */
+      vec4 q=ip*vec4(u*2.-1.,d*2.-1.,1.); float y=q.y/q.w;
+      col*=mix(vec3(.30,.27,.42),vec3(1.),smoothstep(0.,.72,ao)); col*=mix(vec3(.80,.82,.92),vec3(1.14,1.08,.96),f.a); if(y<0.) col*=1.-smoothstep(-.35,-2.05,y);
+      col*=1.-.62*f.g; col+=col*f.b*.55+vec3(.05,.045,.03)*f.b;
+      float l=dot(col,vec3(.3,.59,.11)); col=mix(col*S,col*L,smoothstep(.1,.6,l)); col=mix(vec3(l),col,1.06); col=pow(max(col,0.),vec3(.92))*E; col=col/(1.+max(col-.72,0.)*.95);
+      gl_FragColor=vec4(col*c.a,c.a); }`});
+  const quad=new T.Mesh(new T.PlaneGeometry(2,2),A), qs=new T.Scene(); quad.frustumCulled=false; qs.add(quad);
+  BT3.fx={A,Bm,quad,qs,qc:new T.Camera(),rt:null,ra:null,q:-1,geo:true};
+}
+function bt3FxSize(w,h){ const T=THREE, f=BT3.fx; if(f.rt&&f.rt.width===w&&f.rt.height===h&&f.q===bt3Fx) return; if(f.rt){ f.rt.depthTexture.dispose(); f.rt.dispose(); f.ra.dispose(); }
+  f.rt=new T.WebGLRenderTarget(w,h,{samples:bt3Fx===2?4:0,depthTexture:new T.DepthTexture(w,h,T.UnsignedIntType)}); f.ra=new T.WebGLRenderTarget(w,h,{depthBuffer:false}); f.q=bt3Fx; f.geo=true; }
 /* v3.08: 두 판으로 그린다 — 첫 판은 땅·집·물·불, 둘째 판은 사람 그림만 맨 나중에(물·불이 사람을 덮지 않게). v3.19: 첫 판의 깊이는 남겨 두어 앞에 있는 땅·계단에는 가려진다. 앞을 가리는 집은 bt3Occlude가 흐리게 한다 */
-function bt3Draw(){ const R=BT3.renderer,S=BT3.scene,C=BT3.camera;
-  C.layers.set(0); R.render(S,C);
-  const bg=S.background, au=R.shadowMap.autoUpdate; S.background=null; R.shadowMap.autoUpdate=false; R.autoClear=false;
-  C.layers.set(1); R.render(S,C);
-  C.layers.set(0); R.autoClear=true; R.shadowMap.autoUpdate=au; S.background=bg; }
+function bt3Draw(){ const R=BT3.renderer,S=BT3.scene,C=BT3.camera, on=bt3Fx>0&&R.capabilities.isWebGL2;
+  C.layers.set(0);
+  if(on){ if(!BT3.fx) bt3FxInit(); const f=BT3.fx, sz=R.getDrawingBufferSize(new THREE.Vector2()); bt3FxSize(sz.x,sz.y);
+    R.setRenderTarget(f.rt); R.setClearColor(0,0); R.render(S,C);
+    const a=f.A.uniforms, b=f.Bm.uniforms;
+    if(f.geo){ a.vp.value.multiplyMatrices(C.projectionMatrix,C.matrixWorldInverse); a.ip.value.copy(a.vp.value).invert(); a.td.value=f.rt.depthTexture; a.px.value.set(1/sz.x,1/sz.y); a.sc.value=Math.max(1,sz.y/900); a.cnt.value=BT3.moving?8:bt3Fx===2?20:12;
+      f.quad.material=f.A; R.setRenderTarget(f.ra); R.render(f.qs,f.qc); f.geo=BT3.moving; }
+    const M=BT3.moodV||BT3_MOOD.day; b.tc.value=f.rt.texture; b.td.value=f.rt.depthTexture; b.ta.value=f.ra.texture; b.ip.value.copy(a.ip.value); b.px.value.copy(a.px.value); b.S.value.fromArray(M.S); b.L.value.fromArray(M.L); b.E.value=M.E;
+    f.quad.material=f.Bm; R.setRenderTarget(null); R.render(f.qs,f.qc);
+  }else{ R.setRenderTarget(null); R.setClearColor(0,0); R.render(S,C); }
+  R.autoClear=false; C.layers.set(1); R.render(S,C); C.layers.set(0); R.autoClear=true; }
 function bt3Loop(ts){
   requestAnimationFrame(bt3Loop);
   if(!BT3||!BT3.cfg||!BT3.cfg.active()||BT3.box.style.display==="none"||!$(BT3.cfg.section).classList.contains("on")) return;
   bt3Size();
   if(!BT3.w) return;
-  const moving=BT3.dirty;
+  const moving=BT3.dirty, t=(ts||0)/1000, anim=BT3.bob||BT3.water||BT3.texWait||(BT3.fires&&BT3.fires.length)||(BT3.lits&&BT3.lits.length);
+  if(!moving&&!BT3.settle&&(!anim||ts-(BT3.lastTs||0)<30)) return;   /* 가만히 볼 때는 물결·불빛만 1초에 서른 번쯤 */
+  /* 느린 기기: 잇달아 스무 번 넘게 더디면 한 단계 내린다 */
+  { const dt=ts-(BT3.lastTs||0); BT3.slow=dt>70&&dt<600?(BT3.slow||0)+1:Math.max(0,(BT3.slow||0)-1); BT3.lastTs=ts; if(BT3.slow>20&&bt3Fx>0&&document.visibilityState==="visible") bt3SetFx(bt3Fx-1,true); }
+  BT3.moving=moving; if(moving){ BT3.settle=true; if(BT3.fx) BT3.fx.geo=true; } else BT3.settle=false;
   if(moving){ bt3Cam(); if(BT3.lastYaw!==BT3.cam.yaw){ bt3Faces(); BT3.lastYaw=BT3.cam.yaw; } bt3Occlude(); bt3Overlay(); BT3.dirty=false; }
-  if(BT3.fires&&BT3.fires.length){ const t=(ts||0)/1000; BT3.fires.forEach(f=>{ const k=1+Math.sin(t*9+f.userData.ph)*0.18; f.scale.set(1,k,1); }); }
+  if(BT3.fires) BT3.fires.forEach(f=>{ const k=1+Math.sin(t*9+f.userData.ph)*0.18; f.scale.set(1,k,1); });
+  if(BT3.lits) BT3.lits.forEach(q=>{ q.L.intensity=q.i*(1+q.fl*(Math.sin(t*7.3+q.ph)*.07+Math.sin(t*17.1+q.ph*2)*.05)); });
   if(BT3.bob){ BT3.bob.m.position.y=BT3.bob.y+Math.sin((ts||0)/260)*0.08; BT3.bob.m.rotation.y=(ts||0)/700; }
-  if(BT3.water&&BT3_MAT.water){ const t=(ts||0)/1000; BT3_MAT.water.map.offset.set(t*0.03,Math.sin(t*0.4)*0.04); }
-  if(moving||BT3.bob||BT3.water||BT3.texWait||(BT3.fires&&BT3.fires.length)) bt3Draw();
+  if(BT3.water&&BT3_MAT.water) BT3_MAT.water.map.offset.set(t*0.006,Math.sin(t*0.4)*0.008);
+  bt3Draw();
 }
 /* 살아 있는 적이 다 들어오게(없으면 모두) */
 function bt3FitEnemies(){
@@ -16406,7 +16616,7 @@ function bt3FitEnemies(){
   let tk=live.filter(t=>t.side==="enemy"); if(!tk.length) tk=live; if(!tk.length) return;
   /* 적 둘레 네 칸까지 넣고, 너무 눕힌 시점이면 위로 올려 앞사람에게 가리지 않게 */
   const B=BT3.B, M=4, pts=[]; tk.forEach(t=>{ pts.push([Math.max(0,t.x-M),0,Math.max(0,t.y-M)],[Math.min(B.cols,t.x+1+M),1.6,Math.min(B.rows,t.y+1+M)]); });
-  BT3.cam.pitch=Math.max(BT3.cam.pitch,0.95); bt3Fit(pts); bt3SaveCam();
+  BT3.cam.pitch=Math.max(BT3.cam.pitch,0.8); bt3Fit(pts); bt3SaveCam();
 }
 /* ==================== 거점 3D 디오라마 (v2.66) ====================
    전투판 3D 엔진으로 카를렌 나루터 거점 한 구획을 세운다. 서쪽 큰길 → 동쪽 거울강.
@@ -16749,12 +16959,13 @@ function btInitBar(B){
 }
 function btSyncButtons(){
   $("btIso").classList.toggle("on",btIso); $("btIso").textContent=btIso?"3D":"평면";
-  $("btRotL").style.display=$("btRotR").style.display=btIso?"":"none"; if(!btIso){ $("btFloor").style.display="none"; bt3FloorRailOff("btWrap"); }
+  $("btRotL").style.display=$("btRotR").style.display=$("btFx").style.display=btIso?"":"none"; if(!btIso){ $("btFloor").style.display="none"; bt3FloorRailOff("btWrap"); }
 }
 $("btIso").onclick=()=>{ btIso=!btIso; btViewKey=""; try{ localStorage.setItem("berix_bt_flat",btIso?"0":"1"); }catch{} btSyncButtons(); renderBattle(); };
 $("btRotL").onclick=()=>{ bt3FitEnemies(); };
-$("btRotR").onclick=()=>{ if(!BT3) return; BT3.cam.yaw=Math.PI/4; BT3.cam.pitch=0.9; bt3SaveCam(); btViewKey=""; renderBattle(); };
+$("btRotR").onclick=()=>{ if(!BT3) return; BT3.cam.yaw=Math.PI/4; BT3.cam.pitch=0.62; bt3SaveCam(); btViewKey=""; renderBattle(); };
 $("btFloor").onclick=()=>{ btFloor=bt3NextFloor(btFloor); renderBattle(); };
+$("btFx").textContent="그림 효과: "+BT3_FXN[bt3Fx]; $("btFx").onclick=()=>bt3SetFx((bt3Fx+2)%3);
 btSyncButtons(); btLoadSheets();
 /* 싸움이 없을 때: 동행 이름표를 누르면 토큰 정보에 요약만, '인물 정보 보기' 단추를 눌러야 인물 정보로 넘어간다(한 번 눌러 곧장 넘어가지 않게) */
 $("s-battle").addEventListener("click",e=>{
