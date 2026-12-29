@@ -118,6 +118,7 @@ body.lock .legend span{flex:0 0 auto}
 body.lock .lock-hide{display:none}
 body.lock .initbar{margin:0 0 6px}
 body.lock .initbar:empty{display:none}
+@media(max-width:759px),(max-aspect-ratio:6/5){ body.lock:not(.infomin) #s-world[data-view="chron"]>.card:last-child{height:clamp(170px,36vh,340px)} }
 /* 크게 보기: 탭 줄까지 치우고 지도와 정보 창만 남긴다 */
 body.lock.mapmax .topbar,body.lock.mapmax main>section.on>.card:first-child>h2,body.lock.mapmax .legend{display:none}
 body.lock.mapmax main{padding:0}
@@ -128,6 +129,27 @@ body.lock.mapmax main>section.on>.card:first-child>.wrap{border-radius:0;border-
 /* v2.42: 지역 지도(카를렌 근교 · 시내) */
 #s-world[data-view="world"] .r-only,#s-world[data-view="world"] #rWrap,
 #s-world:not([data-view="world"]) .w-only,#s-world:not([data-view="world"]) #wWrap{display:none!important}
+/* v3.17: 연대기 지도 */
+#s-world:not([data-view="chron"]) .c-only,#s-world[data-view="chron"] .r-only,#s-world[data-view="chron"] #rWrap,#s-world[data-view="chron"] #wInfo{display:none!important}
+.chbar{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.chbar input{flex:1 1 auto;min-width:60px;accent-color:var(--gold)}
+.chbar b{flex:0 0 auto;min-width:44px;text-align:right;color:var(--gold-s);font-size:12.5px}
+.chbar button,.chrow button,.seclink{background:var(--panel2);color:var(--parch);border:1px solid var(--border);border-radius:7px;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer}
+.chbar button{flex:0 0 auto;white-space:nowrap} .chbar button.on{border-color:var(--gold);color:var(--gold-s)} .chbar button:disabled{opacity:.35}
+#chInfo{color:var(--parch);line-height:1.55}
+.chh b{color:var(--gold-s);font-size:14px;margin-right:8px} .chh small,.chat,.chsub{color:var(--muted);font-size:11.5px}
+.chsub{margin-top:8px} .chev{margin:5px 0 0;padding-left:17px}
+.chchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
+.chchip{border:1px solid var(--border);border-radius:7px;padding:2px 8px;font-size:12px;background:var(--panel2)}
+.chchip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px} .chchip em{color:var(--ok);font-style:normal;font-size:11px} .chchip small{color:var(--muted);font-size:11px}
+.chchip.dead{border-color:var(--blood)} .chchip.dead small{color:var(--blood)}
+.chrow{display:flex;gap:8px;align-items:center;margin-top:4px} .chrow button{padding:3px 8px}
+.chall{margin-top:8px} .chall summary{cursor:pointer;color:var(--gold-s)}
+/* v3.17: 비밀 장부 */
+.secmap{display:block;width:100%;max-width:560px;margin:8px auto 0} .secn{cursor:pointer} .secn:focus{outline:none} .secn:focus-visible rect{stroke:var(--violet);stroke-width:3}
+.secc{cursor:pointer;line-height:1.55} .sech{display:flex;justify-content:space-between;gap:10px;align-items:baseline} .sech b{color:var(--gold-s)}
+.secs{color:var(--muted);font-size:11px;white-space:nowrap} .secb{flex:0 0 88px;font-size:12px;white-space:nowrap}
+.secw{display:flex;gap:6px;margin-top:5px;align-items:baseline;font-size:13px} .sech .secb{flex:0 0 auto}
 #rWrap{background:#0a0c12;min-height:130px}
 /* 땅 밑 지도(2026-12-02): 평면은 rSvg를 함께 쓰고, 3D는 uwWrap 안의 캔버스로 */
 #s-world:not([data-view="under"]) .u-only,#s-world:not([data-view="under"]) #uwWrap{display:none!important}
@@ -552,6 +574,7 @@ summary>span:first-child>em{font-style:normal;overflow:hidden;text-overflow:elli
       <h2 id="wTitle">아스텔란 대륙</h2>
       <div class="tools">
         <button data-wview="world" class="on">대륙</button>
+        <button data-wview="chron">연대기</button>
         <button data-wview="near">카를렌 근교</button>
         <button data-wview="city">카를렌 시내</button>
         <button data-wview="under">카를렌 땅 밑</button>
@@ -575,6 +598,8 @@ summary>span:first-child>em{font-style:normal;overflow:hidden;text-overflow:elli
         <button data-uwmode="plan" class="on">평면</button>
         <button data-uwmode="block">3D 동굴</button>
       </div>
+      <div class="chbar c-only"><button id="chPrev" aria-label="앞 회차">◀</button><input id="chRange" type="range" min="1" max="68" step="1" aria-label="회차 고르기"><button id="chNext" aria-label="다음 회차">▶</button><b id="chNo"></b><button id="chPlay">재생</button><button id="chFitB">맞춤</button></div>
+      <div class="wrap c-only" id="chWrap"><svg id="chSvg" viewBox="300 1080 900 700"></svg></div>
       <div class="wrap" id="rWrap"><svg id="rSvg" viewBox="0 0 2300 1400"></svg></div>
       <div class="wrap" id="uwWrap"><div id="uwLabels"></div><div id="uwHelp">끌기: 돌리기 · 두 손가락/오른쪽 끌기: 옮기기 · 휠/벌리기: 확대</div></div>
       <div class="wrap" id="wWrap"><svg id="wSvg" viewBox="0 0 4050 3000" preserveAspectRatio="xMidYMid slice"></svg></div>
@@ -606,7 +631,7 @@ summary>span:first-child>em{font-style:normal;overflow:hidden;text-overflow:elli
         <span>속이 빈 원 = 방문 확인</span>
       </div>
     </div>
-    <div class="card"><h2>지점 정보</h2><div id="wInfo" class="note">표식을 누르면 좌표와 거리가 표시됩니다. 대륙은 동서 4,050 km · 남북 3,000 km입니다.</div></div>
+    <div class="card"><h2 id="wInfoT">지점 정보</h2><div id="chInfo" class="note c-only"></div><div id="wInfo" class="note">표식을 누르면 좌표와 거리가 표시됩니다. 대륙은 동서 4,050 km · 남북 3,000 km입니다.</div></div>
   </section>
 
   <section id="s-log">
@@ -9843,7 +9868,7 @@ const $=id=>document.getElementById(id);
    - fetch 실패(file:// 로 직접 열기 등) 시 내장 SEED/로컬 저장본으로 동작한다. */
 const REMOTE_BASE = "./state/";
 const REMOTE_PARTS = ["core","world","threads","log"];  // v2.24: feats.json 제거(특성의 단일 출처는 캐릭터 파일) / v2.25: 캐릭터는 아래 별도 로딩
-const REMOTE_OPTIONAL = ["dungeon","battle","clocks","factions","base","calendar","underworld"]; // 던전 밖·평시엔 파일 자체가 없는 게 정상 — 404를 오류로 취급하지 않는다
+const REMOTE_OPTIONAL = ["dungeon","battle","clocks","factions","base","calendar","underworld","chronicle","secrets"]; // 던전 밖·평시엔 파일 자체가 없는 게 정상 — 404를 오류로 취급하지 않는다
 /* v2.25: 캐릭터 한 명 = 파일 하나.
      state/chars/_index.json   읽을 캐릭터 목록 (여기가 명단의 유일한 출처 — 코드에 하드코딩하지 않는다)
      state/chars/{id}.json     PC·동료 — {"char":{... , "sheet":{...}}}
@@ -10056,7 +10081,7 @@ function applyPatch(obj){
 }
 
 /* ==================== 렌더 ==================== */
-function renderAll(){ header(); renderChar(); renderParty(); renderBase(); renderDungeon(); renderBattle(); renderWorldMarkers(); if(typeof renderRegion==="function") renderRegion(); renderLog(); renderTension(); if(DETAIL_ID) renderDetail(); $("fullBox").value=JSON.stringify(S,null,1); }
+function renderAll(){ header(); renderChar(); renderParty(); renderBase(); renderDungeon(); renderBattle(); renderWorldMarkers(); if(typeof renderRegion==="function") renderRegion(); renderLog(); renderTension(); if(typeof renderChron==="function"){ renderChron(); renderSecrets(); } if(DETAIL_ID) renderDetail(); $("fullBox").value=JSON.stringify(S,null,1); }
 /* v2.24: 진행 시계(clocks) · 세력 관계(factions) · 동료 의심도.
    시계의 vis:"gm"은 GM 전용이라 화면에 내지 않는다. 파일이 없어도(아직 안 만들었어도) 정상 동작한다. */
 function renderTension(){
@@ -10090,7 +10115,7 @@ function renderTension(){
   }
   box.innerHTML=h;
 }
-const HB_VERSION="v3.16";
+const HB_VERSION="v3.17";
 function header(){
   $("hTitle").textContent=S.pc.name+" · 핸드북";
   $("hMeta").textContent=`${S.session}회차 · ${S.arc} · 현재 위치 ${S.place} · ${S.checkpoint} · 핸드북 ${HB_VERSION}`;
@@ -10604,12 +10629,12 @@ function renderParty(){
   const root=$("s-party");
   /* 검색 칸은 한 번만 만든다 — 글자를 칠 때마다 다시 그리면 입력 초점이 날아간다 */
   if(!$("pfQuery")){
-    root.innerHTML=`<div class="card pbar">
+    root.innerHTML=`<div class="tools" style="margin-bottom:8px"><button data-pmode="cast" class="on">인물</button><button data-pmode="sec">비밀 장부</button></div><div class="card pbar">
       <div class="psearch"><input id="pfQuery" type="search" placeholder="이름 · 역할 · 낱말로 인물 찾기" autocomplete="off" enterkeyhint="search">
         <button type="button" id="pfQClear" hidden>지우기</button><button type="button" id="pfMoreBtn">필터</button></div>
       <div class="pchips" id="pfChips"></div>
       <div id="pfMore" hidden></div>
-    </div><div id="partyList"></div>`;
+    </div><div id="partyList"></div><div id="secView" hidden></div>`;
     $("pfQuery").value=pf_q;
     $("pfQuery").addEventListener("input",e=>{ pf_q=e.target.value; renderPartyList(); });
     $("pfQuery").addEventListener("keydown",e=>{ if(e.key==="Enter") e.target.blur(); });
@@ -13047,6 +13072,8 @@ function searchIndex(){
   (S.clocks||[]).forEach(c=>add("시계","log",`${c.n} ${c.cur}/${c.max}`,c.note));
   (S.factions||[]).forEach(f=>add("세력","log",`${f.n} · ${f.stance}`,[f.note,f.contact,f.knows,f.unknown].filter(Boolean).join(" ")));
   (S.log||[]).forEach(e=>add("기록","log",e.t,e.x));
+  { const D=S.secrets||{}, nm=id=>((D.people||[]).find(p=>p.id===id)||{n:""}).n;
+    (D.items||[]).forEach(i=>add("비밀","party",i.t,[i.x,...i.who.map(w=>nm(w.p)+" "+(w.x||""))].join(" · "),"sec:"+i.id)); }
   const W=(S.world||{});
   [...(W.customPlaces||[]),...PLACES].forEach(pl=>add("지점","world",pl.n,[pl.t,pl.d].filter(Boolean).join(" · ")));
   ((S.dungeon||{}).rooms||[]).forEach(r=>add("던전 방","dungeon",r.name,r.note));
@@ -13092,9 +13119,10 @@ function runSearch(q){
 $("searchPanel").addEventListener("click",e=>{
   const row=e.target.closest(".sr"); if(!row) return;
   LAST_TAB=row.dataset.tab;
-  const targetId=row.dataset.id;
+  let targetId=row.dataset.id;
   $("qBox").value=""; $("s-search").classList.remove("on");
   document.querySelector(`nav button[data-t="${row.dataset.tab}"]`).click();
+  if(row.dataset.tab==="party"){ const sec=targetId.startsWith("sec:"); if(sec){ secSel={k:"item",id:targetId.slice(4)}; targetId=""; } secMode(sec); }
   /* v2.30: 인물 검색 결과는 탭 맨 위가 아니라 실제 그 인물 카드로 스크롤·하이라이트한다 */
   if(targetId){
     if(!document.getElementById("pc_"+targetId)){ pf_status="all";pf_gender="all";pf_race="all";pf_session="";pf_q=""; if($("pfQuery")) $("pfQuery").value=""; renderParty(); }
@@ -13286,7 +13314,7 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
   if(LOCK_TABS[b.dataset.t]) requestAnimationFrame(()=>{
     if(b.dataset.t==="dungeon") fitWrapHeight("dgWrap",dgVB.w/dgVB.h);
     else if(b.dataset.t==="battle") fitWrapHeight("btWrap",(S.battle.cols*60+60)/(S.battle.rows*60+60));
-    else if(b.dataset.t==="world"){ fitWrapHeight("wWrap",4050/3000); renderWorldMarkers(); rgHome(); rgFit(); }
+    else if(b.dataset.t==="world"){ fitWrapHeight("wWrap",4050/3000); renderWorldMarkers(); rgHome(); rgFit(); renderChron(); }
   });
 });
 
@@ -13304,7 +13332,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-mapmax]")){ setMapMax(!document.body.classList.contains("mapmax")); return; }
   /* 정보 창 제목을 누르면 높이를 키웠다 줄인다 */
   const h2=e.target.closest("body.lock main>section.on>.card:last-child>h2");
-  if(h2){ document.body.classList.toggle("infomin"); if($("s-world").classList.contains("on")) setTimeout(()=>{ renderWorldMarkers(); rgFit(); },60); }
+  if(h2){ document.body.classList.toggle("infomin"); if($("s-world").classList.contains("on")) setTimeout(()=>{ renderWorldMarkers(); rgFit(); renderChron(); },60); }
 });
 /* 접어 둔 채 토큰·표식·방을 누르면 정보 창을 다시 연다 — 눌렀는데 아무것도 안 보이는 일을 막는다 */
 ["btInfo","wInfo","dgInfo"].forEach(id=>{ const n=$(id); if(n&&window.MutationObserver) new MutationObserver(()=>document.body.classList.remove("infomin")).observe(n,{childList:true,characterData:true,subtree:true}); });
@@ -13471,7 +13499,7 @@ function rgArt(svg,k){ if(!RG_ART[k]) return false; const I=RG_IMG[k];
   svg.appendChild(el("image",{x:I.x,y:I.y,width:I.w,height:I.h,preserveAspectRatio:"none",href:I.src})); return true; }
 /* 처음 보여 줄 범위 — 창이 그림보다 넓적하면 위아래를 잘라 창을 꽉 채우고(표식이 다 들어오는 한도까지), 좁으면 그림 전체를 보인다 */
 function rgHome(){
-  if(wView==="world") return;
+  if(wView==="world"||wView==="chron") return;
   const I=wView==="under"?UW_HOME:RG_IMG[wView], wr=$("rWrap"), A=wr.clientWidth&&wr.clientHeight?wr.clientWidth/wr.clientHeight:1.5;
   let vb=[I.x,I.y,I.w,I.h];
   if(A>I.w/I.h){ const hh=Math.max(I.minH,I.w/A); const y=Math.max(I.y,Math.min(I.y+I.h-hh,I.cy-hh/2)); vb=[I.x,y,I.w,hh]; }
@@ -13733,7 +13761,7 @@ function drawCity(svg){
   svg.appendChild(el("path",{d:"M100,186 l-11,30 l11,-8 l11,8 z",fill:ink,transform:"translate(-60,-20)"}));
 }
 function rgFit(){
-  if(wView==="world") return;
+  if(wView==="world"||wView==="chron") return;
   const svg=$("rSvg"), m=svg.getScreenCTM(); if(!m||!(m.a>0)) return;
   const base=RG_FS[wView], fs=Math.max(base*0.42,Math.min(base*1.7,14/m.a));
   svg.style.setProperty("--rfs",fs.toFixed(1)+"px");
@@ -14086,16 +14114,177 @@ function renderRegion(){
   rgFit();
 }
 function setWorldView(v){
-  wView=v; $("s-world").dataset.view=v; $("wTitle").textContent=v==="near"?"카를렌 근교":v==="city"?"카를렌 시내":v==="under"?"카를렌 땅 밑":"아스텔란 대륙";
+  wView=v; $("s-world").dataset.view=v; $("wTitle").textContent=v==="near"?"카를렌 근교":v==="city"?"카를렌 시내":v==="under"?"카를렌 땅 밑":v==="chron"?"베릭스 연대기":"아스텔란 대륙";
+  $("wInfoT").textContent=v==="chron"?"그때의 일":"지점 정보"; if(v!=="chron"&&chPlaying) chPlay(false);
   if(v!=="under") uw3dStop(); $("s-world").dataset.uw3d=(v==="under"&&uwMode!=="plan")?"1":"0";
   document.querySelectorAll("[data-wview]").forEach(b=>b.classList.toggle("on",b.dataset.wview===v));
   if(v==="world"){ $("wInfo").innerHTML="표식을 누르면 좌표와 거리가 표시됩니다. 대륙은 동서 4,050 km · 남북 3,000 km입니다."; requestAnimationFrame(renderWorldMarkers); }
+  else if(v==="chron"){ if(chList().length) requestAnimationFrame(renderChron); else $("chInfo").textContent="연대기 자료를 불러오는 중입니다."; }
   else{ rgHome(); renderRegion(); $("wInfo").innerHTML=RG_HINT[v]; requestAnimationFrame(rgFit); }
   try{ localStorage.setItem("berix_wview",v); }catch{}
 }
 document.querySelectorAll("[data-wview]").forEach(b=>b.onclick=()=>setWorldView(b.dataset.wview));
 $("rFit").onclick=()=>{ if(UW3&&wView==="under"){ Object.assign(UW3.st,UW3_HOME||UW_CAM0); return; } rgHome(); rgFit(); };
 window.addEventListener("resize",()=>setTimeout(rgFit,160));
+
+/* ==================== 연대기 지도 (v3.17) ====================
+   state/chronicle.json 의 회차별 동선을 대륙 지도 위에 되짚는다. 제목·날짜는 달력(calendar.json)에서 읽는다.
+   주사위 통계(rolls)는 tools/chronicle.js 가 굴림 기록에서 다시 채운다 — 43회차부터만 있고 굴린 사람은 없다. */
+let chS=0, chT=1, chVB={x:300,y:1080,w:900,h:700}, chRaf=0, chTimer=0, chPlaying=false;
+const chC=()=>S.chronicle||null;
+const chList=()=>((chC()||{}).sessions||[]);
+const chRow=n=>chList().find(x=>x.s===n);
+const chPlace=id=>{ const p=(chC().places||[]).find(x=>x.id===id); if(p) return p;
+  const w=[...((S.world||{}).customPlaces||[]),...PLACES,...NEAR_PLACES].find(x=>x.id===id); return w?{id,n:w.n,x:w.x,y:w.y}:null; };
+const chStops=r=>r.stops.map(chPlace).filter(Boolean);
+const CH_COL={"이자벨":"#c9666a","리브":"#6fa8d6","나딘":"#e08a4a","네리":"#7ac68f","이드라":"#b7c96a","코라":"#d6a0c4","코바":"#b98a5e","미아":"#9b8fd6","아이린":"#5fc2b8","카즈라":"#a56bd1","엘로이즈":"#e6d9a0"};
+const chCol=n=>{ if(CH_COL[n]) return CH_COL[n]; let h=0; for(const c of n) h=(h*31+c.charCodeAt(0))%360; return `hsl(${h},38%,66%)`; };
+/* 오가는 길이 겹치지 않게 진행 방향 오른쪽으로 살짝 휜 곡선 */
+const chCtl=(a,b)=>[(a.x+b.x)/2-(b.y-a.y)*.12,(a.y+b.y)/2+(b.x-a.x)*.12];
+const chAt=(a,b,t)=>{ const c=chCtl(a,b),u=1-t; return [u*u*a.x+2*u*t*c[0]+t*t*b.x,u*u*a.y+2*u*t*c[1]+t*t*b.y]; };
+const chLeg=(a,b)=>{ const c=chCtl(a,b); return `M${a.x},${a.y} Q${c[0].toFixed(1)},${c[1].toFixed(1)} ${b.x},${b.y}`; };
+function chRoute(n){ /* 앞 회차가 끝난 자리에서 이어 걷는다 */
+  const r=chRow(n); if(!r) return [];
+  const st=chStops(r), pr=chRow(n-1), last=pr&&chStops(pr).slice(-1)[0];
+  return last&&st[0]&&last.id!==st[0].id?[last,...st]:st;
+}
+function chFit(n){
+  const wr=$("chWrap"), A=wr.clientWidth&&wr.clientHeight?wr.clientWidth/wr.clientHeight:1.2, pts=chRoute(n); if(!pts.length) return chVB;
+  const xs=pts.map(p=>p.x), ys=pts.map(p=>p.y), x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  let w=Math.max(420,(x1-x0)*1.7), h=Math.max(300,(y1-y0)*1.7); if(w/h<A) w=h*A; else h=w/A;
+  return {x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2,w,h};
+}
+function chDraw(){
+  const svg=$("chSvg"); if(!svg||!chC()||wView!=="chron") return;
+  if(!svg.firstChild){ svg.appendChild(el("rect",{x:-3000,y:-3000,width:10000,height:9000,fill:"#0a0c12"}));
+    svg.appendChild(el("image",{href:WORLD_BG_IMG,x:0,y:0,width:4050,height:3000,preserveAspectRatio:"none",opacity:".72"}));
+    svg.appendChild(el("g",{id:"chG"})); }
+  const g=$("chG"); g.innerHTML="";
+  const m=svg.getScreenCTM(), u=m&&m.a>0?1/m.a:chVB.w/350; /* 화면 1px 이 지도에서 얼마인가 */
+  const line=(d,a)=>g.appendChild(el("path",Object.assign({d,fill:"none","vector-effect":"non-scaling-stroke","stroke-linecap":"round","stroke-linejoin":"round"},a)));
+  let old="", seen={};
+  chList().filter(r=>r.s<chS).forEach(r=>{ const p=chRoute(r.s); p.forEach((q,i)=>{ seen[q.id]=q; if(i) old+=chLeg(p[i-1],q); }); });
+  if(old){ line(old,{stroke:"#1a1206","stroke-width":3.6,opacity:.45}); line(old,{stroke:"#e6c98a","stroke-width":1.5,opacity:.5,"stroke-dasharray":"2 5"}); }
+  Object.values(seen).forEach(p=>g.appendChild(el("circle",{cx:p.x,cy:p.y,r:2.6*u,fill:"#e6c98a",opacity:.65})));
+  const pts=chRoute(chS), L=pts.length-1, k=Math.min(L,chT*L), full=Math.floor(k), fr=k-full;
+  for(let i=0;i<L;i++) line(chLeg(pts[i],pts[i+1]),{stroke:"#1a1206","stroke-width":5,opacity:.4});
+  let now=pts[Math.min(full,L)]?[pts[Math.min(full,L)].x,pts[Math.min(full,L)].y]:null, done="";
+  for(let i=0;i<Math.min(full,L);i++) done+=chLeg(pts[i],pts[i+1]);
+  if(full<L&&fr>0){ now=chAt(pts[full],pts[full+1],fr); done+=`M${pts[full].x},${pts[full].y}`; for(let j=1;j<=12;j++){ const q=chAt(pts[full],pts[full+1],fr*j/12); done+=`L${q[0].toFixed(1)},${q[1].toFixed(1)}`; } }
+  if(done) line(done,{stroke:"#f2d27a","stroke-width":3.2});
+  if(!now) return;
+  /* 이름표 — 겹치면 다른 쪽으로 옮긴다 */
+  const uniq=[...new Map(pts.map(p=>[p.id,p])).values()], boxes=[[now[0]-20*u,now[1]-20*u,now[0]+20*u,now[1]+20*u]], end=pts[L];
+  uniq.forEach(p=>g.appendChild(el("circle",Object.assign({cx:p.x,cy:p.y,r:5*u,fill:p.est?"#0b0d13":"#f2d27a",stroke:p.est?"#f2d27a":"#1a1206","stroke-width":1.5*u},p.est?{"stroke-dasharray":`${3*u} ${2*u}`}:{}))));
+  [...uniq].sort((a,b)=>(b===end)-(a===end)).forEach(p=>{
+    const t=p.n+(p.est?" (짐작)":""), w=(t.length*11.5+4)*u, h=15*u, far=Math.hypot(p.x-now[0],p.y-now[1])<24*u?25*u:9*u;
+    const c=[[p.x+far,p.y-h/2],[p.x-far-w,p.y-h/2],[p.x-w/2,p.y-far-h],[p.x-w/2,p.y+far],[p.x+far,p.y+far*.6],[p.x-far-w,p.y+far*.6],[p.x+far,p.y-far*.6-h],[p.x-far-w,p.y-far*.6-h],[p.x-w/2,p.y+far+h],[p.x-w/2,p.y-far-2*h]];
+    const hit=b=>boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]);
+    const vb=svg.viewBox.baseVal, inside=([x,y])=>x>vb.x&&y>vb.y&&x+w<vb.x+vb.width&&y+h<vb.y+vb.height, free=c.filter(([x,y])=>!hit([x,y,x+w,y+h]));
+    const q=free.find(inside)||free[0]; if(!q) return;
+    boxes.push([q[0],q[1],q[0]+w,q[1]+h]);
+    const tx=el("text",{x:q[0]+2*u,y:q[1]+11.5*u,"font-size":(12*u).toFixed(2),"font-weight":700,fill:"#fff3d6",stroke:"#14100a","stroke-width":(3*u).toFixed(2),"paint-order":"stroke","font-family":"var(--f-body)"}); tx.textContent=t; g.appendChild(tx);
+  });
+  /* 일행 — 가운데가 베릭스, 둘레의 점이 동행 */
+  const r=chRow(chS), w=r.with;
+  g.appendChild(el("circle",{cx:now[0],cy:now[1],r:9*u,fill:"#7a4fb0",stroke:"#fff3d6","stroke-width":2*u}));
+  w.forEach((n,i)=>{ const a=-Math.PI/2+i*2*Math.PI/w.length; g.appendChild(el("circle",{cx:now[0]+15*u*Math.cos(a),cy:now[1]+15*u*Math.sin(a),r:4.4*u,fill:chCol(n),stroke:"#14100a","stroke-width":1.2*u})); });
+}
+const chSetVB=v=>{ chVB=v; $("chSvg").setAttribute("viewBox",`${v.x} ${v.y} ${v.w} ${v.h}`); };
+function chGo(n,anim){
+  const L=chList(); if(!L.length) return;
+  n=Math.max(L[0].s,Math.min(L[L.length-1].s,n)); cancelAnimationFrame(chRaf); clearTimeout(chTimer);
+  chS=n; chInfo(); $("chRange").value=n; $("chNo").textContent=n+"회차"; $("chPrev").disabled=n===L[0].s; $("chNext").disabled=n===L[L.length-1].s;
+  try{ localStorage.setItem("berix_chron",n); }catch{}
+  const to=chFit(n), v=$("chSvg").viewBox.baseVal, from={x:v.x,y:v.y,w:v.width,h:v.height};
+  const calm=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const legs=chRoute(n).length-1, dur=Math.min(3600,700+650*Math.max(0,legs));
+  const end=()=>{ chT=1; chSetVB(to); chDraw(); if(chPlaying){ if(n>=L[L.length-1].s) chPlay(false); else chTimer=setTimeout(()=>chGo(n+1,true),1900); } };
+  if(!anim||calm||document.hidden){ end(); return; }
+  const t0=performance.now();
+  const step=now=>{ if(wView!=="chron"||!$("s-world").classList.contains("on")){ chPlay(false); return; }
+    const t=Math.max(0,now-t0), c=Math.min(1,t/600), e=c*c*(3-2*c);
+    chT=Math.max(0,Math.min(1,(t-450)/(dur-450)));
+    chSetVB({x:from.x+(to.x-from.x)*e,y:from.y+(to.y-from.y)*e,w:from.w+(to.w-from.w)*e,h:from.h+(to.h-from.h)*e}); chDraw();
+    if(t<dur) chRaf=requestAnimationFrame(step); else end(); };
+  chRaf=requestAnimationFrame(step);
+}
+function chPlay(on){ chPlaying=on; const b=$("chPlay"); b.textContent=on?"멈춤":"재생"; b.classList.toggle("on",on); clearTimeout(chTimer);
+  if(on){ const L=chList(); chGo(chS>=L[L.length-1].s?L[0].s:chS+1,true); } }
+const chRoll=r=>`${r.e.replace("adv:","이점 ").replace("dis:","불리점 ")} → 눈 ${r.nat}, 합 <b>${r.t}</b>`;
+function chInfo(){
+  const box=$("chInfo"), r=chRow(chS); if(!r){ box.textContent="연대기 자료가 없습니다."; return; }
+  const cs=((S.calendar||{}).sessions||[]).find(x=>x.s===chS);
+  let date=""; if(cs){ const a=calP(cs.start), b=calP(cs.end); date=`${a.y}년 ${a.m}월 ${a.d}일`+(cs.start===cs.end?"":` ~ ${b.y!==a.y?b.y+"년 ":""}${b.m}월 ${b.d}일`)+(cs.basis==="추정"?" (날짜 추정)":""); }
+  const chip=n=>{ const j=(r.join||[]).includes(n), l=(r.leave||[]).find(x=>x.n===n), dead=l&&/죽|숨짐|처단|헌납/.test(l.x);
+    return `<span class="chchip${dead?" dead":""}"><i style="background:${chCol(n)}"></i>${calEsc(n)}${j?" <em>합류</em>":""}${l?` <small>${calEsc(l.x)}</small>`:""}</span>`; };
+  const est=chRoute(chS).some(p=>p.est), R=(chC().rolls||{}), d=R[chS], all=Object.keys(R).filter(k=>R[k].best);
+  const top=(k,f)=>all.slice().sort((a,b)=>f*(R[b][k].t-R[a][k].t)||a-b).slice(0,3).map(s=>`<div class="chrow"><button data-chgo="${s}">${s}회차</button><span>${chRoll(R[s][k])}</span></div>`).join("");
+  box.innerHTML=`<div class="chh"><b>${chS}회차 · ${calEsc(cs?cs.title:"")}</b><small>${date}</small></div>
+    <div class="chat">${calEsc(r.at)}</div><ul class="chev">${r.ev.map(x=>`<li>${calEsc(x)}</li>`).join("")}</ul>
+    <div class="chsub">동행</div><div class="chchips">${r.with.length?r.with.map(chip).join(""):'<span class="note">혼자 움직였습니다.</span>'}</div>
+    <div class="chsub">주사위</div>${d?`<div>굴림 ${d.n}번 · 자연 20 ${d.n20}번 · 자연 1 ${d.n1}번</div>${d.best?`<div>최고 ${chRoll(d.best)}</div><div>최악 ${chRoll(d.worst)}</div>`:""}`:'<div>굴림 기록은 43회차부터 남아 있습니다.</div>'}
+    <div class="btnrow"><button data-chlog="${chS}">이 회차 기록 보기</button></div>
+    <details class="chall"><summary>전체 회차 최고 · 최악의 굴림</summary><div class="chsub">최고의 굴림</div>${top("best",1)}<div class="chsub">최악의 굴림</div>${top("worst",-1)}<div style="margin-top:6px">20면체 굴림의 합계로 매겼습니다. 적과 동료의 굴림도 섞여 있고, 누가 굴렸는지는 기록에 없습니다.</div></details>
+    ${est?'<div style="margin-top:6px">점선 원은 기록에 좌표가 없어 짐작으로 둔 자리입니다.</div>':""}`;
+  box.scrollTop=0;
+}
+function renderChron(){ const L=chList(); if(!L.length||wView!=="chron") return;
+  $("chRange").min=L[0].s; $("chRange").max=L[L.length-1].s;
+  if(!chRow(chS)){ let n=0; try{ n=Number(localStorage.getItem("berix_chron"))||0; }catch{} chS=chRow(n)?n:L[L.length-1].s; }
+  if(!chPlaying) chGo(chS,false); }
+
+/* ==================== 비밀 장부 (v3.17) ====================
+   state/secrets.json — 베릭스의 비밀 하나마다 누가 알고, 누가 속고 있는지. 모두 이미 지나간 장면에서 드러난 것만 적는다. */
+const SEC_ST={fooled:["속고 있다","#e0656a","","✕"],suspect:["의심한다","#c4a3ec","2 5","?"],part:["일부만 안다","#e6c98a","8 5","◐"],know:["안다","#7ac68f","","●"],none:["모른다","#66718a","1 6","○"]};
+const SEC_ORD=["fooled","suspect","part","know","none"];
+let secOn=false, secSel=null; /* null | {k:"item"|"p", id} */
+const secD=()=>S.secrets||{people:[],items:[]};
+function secMode(on){ secOn=on; if(!$("secView")) return; document.querySelectorAll("[data-pmode]").forEach(b=>b.classList.toggle("on",(b.dataset.pmode==="sec")===on));
+  $("secView").hidden=!on; $("partyList").hidden=on; document.querySelector("#s-party>.pbar").hidden=on; if(on) renderSecrets(); }
+function secCast(p){ return [...(S.party||[]),...(S.npcs||[])].find(a=>String(a.name||a.n||"").split(" ")[0]===p.n.split(" ")[0]); }
+function renderSecrets(){
+  const box=$("secView"); if(!box||!secOn) return; const D=secD();
+  if(!D.items.length){ box.innerHTML='<div class="card note">비밀 장부 자료를 아직 불러오지 못했습니다.</div>'; return; }
+  const P=D.people, item=secSel&&secSel.k==="item"?D.items.find(x=>x.id===secSel.id):null, per=secSel&&secSel.k==="p"?P.find(x=>x.id===secSel.id):null;
+  const stOf=p=>{ if(item){ const w=item.who.find(w=>w.p===p.id); return w?w.st:null; }
+    const s=D.items.flatMap(i=>i.who.filter(w=>w.p===p.id).map(w=>w.st)); return SEC_ORD.find(o=>s.includes(o))||null; };
+  /* 관계도 — 가운데 베릭스, 양옆에 사람 */
+  const half=Math.ceil(P.length/2), rh=33, H=half*rh+8, cx=180, cy=H/2; let lines="", nodes="";
+  P.forEach((p,i)=>{ const left=i<half, y=(left?i:i-half)*rh+rh/2+4, x=left?4:246, w=110, st=stOf(p), off=item?!st:per?per.id!==p.id:false, m=SEC_ST[st||"none"], ex=left?x+w:x;
+    if(st) lines+=`<path d="M${cx},${cy} C${left?cx-34:cx+34},${cy} ${left?ex+38:ex-38},${y} ${ex},${y}" fill="none" stroke="${m[1]}" stroke-width="${st==="none"?1.2:2}" stroke-linecap="round" ${m[2]?`stroke-dasharray="${m[2]}"`:""} opacity="${off?.1:st==="none"?.6:.85}"/>`;
+    nodes+=`<g class="secn" data-secp="${p.id}" role="button" tabindex="0" aria-label="${calEsc(p.n)}" opacity="${off?.35:1}"><rect x="${x}" y="${y-14}" width="${w}" height="28" rx="7" fill="#181c29" stroke="${st&&!off?m[1]:"#272d3d"}" stroke-width="${per&&per.id===p.id?2.4:1.2}"/><text x="${x+9}" y="${y+4}" font-size="11.5" fill="${m[1]}">${st?m[3]:""}</text><text x="${x+24}" y="${y+4}" font-size="${p.n.length>8?9.5:11.5}" fill="#e8e2d4">${calEsc(p.n)}</text></g>`; });
+  const cap=item?`「${calEsc(item.t)}」을 둘러싼 사람들`:per?`${calEsc(per.n)} · ${calEsc(per.r)}`:"사람마다 가장 위태로운 관계 하나를 선으로 보입니다. 이름을 누르면 그 사람 것만 봅니다.";
+  const badge=st=>`<span class="secb" style="color:${SEC_ST[st][1]}">${SEC_ST[st][3]} ${SEC_ST[st][0]}</span>`, name=id=>(P.find(p=>p.id===id)||{n:id}).n;
+  const sus=per&&(S.party||[]).find(m=>m.susp&&m.name.split(" ")[0]===per.n), cast=per&&secCast(per);
+  let list;
+  if(per){ const mine=D.items.map(i=>({i,w:i.who.find(w=>w.p===per.id)})).filter(x=>x.w).sort((a,b)=>SEC_ORD.indexOf(a.w.st)-SEC_ORD.indexOf(b.w.st));
+    list=`${sus||cast?`<div class="card note">${sus?`의심도 ${sus.susp.cur}/${sus.susp.max} `:""}${cast?`<button class="seclink" data-secopen="${calEsc(cast.id)}">인물 정보 열기</button>`:""}</div>`:""}`
+      +mine.map(({i,w})=>`<div class="card secc" data-seci="${i.id}"><div class="sech"><b>${calEsc(i.t)}</b>${badge(w.st)}</div>${w.x?`<div>${calEsc(w.x)}</div>`:""}<div class="note">${calEsc(i.x)} <span class="secs">${i.s}회차</span></div></div>`).join("");
+  }else list=(item?[item]:D.items).map(i=>`<div class="card secc" data-seci="${i.id}"><div class="sech"><b>${calEsc(i.t)}</b><span class="secs">${i.s}회차</span></div><div class="note">${calEsc(i.x)}</div>`
+      +SEC_ORD.map(o=>i.who.filter(w=>w.st===o)).flat().map(w=>`<div class="secw">${badge(w.st)}<span><b data-secp="${w.p}">${calEsc(name(w.p))}</b>${w.x?` ${calEsc(w.x)}`:""}${w.s&&w.s!==i.s?` <span class="secs">${w.s}회차</span>`:""}</span></div>`).join("")+`</div>`).join("");
+  box.innerHTML=`<div class="card"><h2>누가 무엇을 아는가</h2><div class="note">${cap}</div>
+    <svg class="secmap" viewBox="0 0 360 ${H}">${lines}<circle cx="${cx}" cy="${cy}" r="27" fill="#3d2f5c" stroke="#c9a457" stroke-width="1.6"/><text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="12.5" fill="#fff3d6">베릭스</text>${nodes}</svg>
+    <div class="legend" style="margin:8px 0 0;color:var(--muted)">${SEC_ORD.map(o=>`<span style="color:${SEC_ST[o][1]}">${SEC_ST[o][3]} ${SEC_ST[o][0]}</span>`).join("")}</div>
+    ${secSel?'<div class="btnrow"><button data-secall="1">전체 보기</button></div>':""}</div>${list}`;
+}
+document.addEventListener("click",e=>{
+  const t=q=>e.target.closest(q); let b;
+  if(b=t("[data-chgo]")){ chPlay(false); chGo(Number(b.dataset.chgo),true); return; }
+  if(b=t("[data-chlog]")){ chPlay(false); if(S.calendar) calOpen(Number(b.dataset.chlog)); return; }
+  if(b=t("[data-pmode]")){ secSel=null; secMode(b.dataset.pmode==="sec"); return; }
+  if(b=t("[data-secopen]")){ openDetail(b.dataset.secopen); return; }
+  const pick=v=>{ secSel=v; renderSecrets(); $("secView").scrollIntoView({block:"start"}); window.scrollBy(0,-document.querySelector(".topbar").offsetHeight-50); };
+  if(b=t("[data-secall]")) pick(null);
+  else if(b=t("[data-secp]")) pick(secSel&&secSel.k==="p"&&secSel.id===b.dataset.secp?null:{k:"p",id:b.dataset.secp});
+  else if(b=t("[data-seci]")) pick(secSel&&secSel.k==="item"&&secSel.id===b.dataset.seci?null:{k:"item",id:b.dataset.seci});
+});
+$("chPrev").onclick=()=>{ chPlay(false); chGo(chS-1,false); };
+$("chNext").onclick=()=>{ chPlay(false); chGo(chS+1,true); };
+$("chPlay").onclick=()=>chPlay(!chPlaying);
+$("chRange").oninput=e=>{ if(chPlaying) chPlay(false); chGo(Number(e.target.value),false); };
+$("chFitB").onclick=()=>{ cancelAnimationFrame(chRaf); chPlay(false); chGo(chS,false); };
+window.addEventListener("resize",()=>setTimeout(renderChron,170));
 
 /* ---------- 시작 ---------- */
 buildWorld();
@@ -14112,8 +14301,9 @@ syncRemote(false).then(()=>{ if($("syncAuto").checked) startAutoSync(); });
 attachPan("dgWrap","dgSvg",{x:0,y:0,w:1000,h:700});
 attachPan("btWrap","btSvg",{x:-30,y:-30,w:1000,h:700});
 attachPan("wWrap","wSvg",{x:0,y:0,w:4050,h:3000},()=>renderWorldMarkers());
+attachPan("chWrap","chSvg",{x:0,y:0,w:4050,h:3000},()=>{ if(!chPlaying) chDraw(); });
 attachPan("rWrap","rSvg",{x:0,y:0,w:2300,h:1400},()=>rgFit());
-try{ const v=localStorage.getItem("berix_wview"); if(v==="near"||v==="city"||v==="under") setWorldView(v); }catch{}
+try{ const v=localStorage.getItem("berix_wview"); if(v==="near"||v==="city"||v==="under"||v==="chron") setWorldView(v); }catch{}
 attachImgZoom("photoZoomWrap");
 </script>
 </body>

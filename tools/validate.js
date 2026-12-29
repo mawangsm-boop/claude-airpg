@@ -424,6 +424,40 @@ if (baseFile) {
   }
 }
 
+/* ---------- chronicle / secrets (핸드북 연대기 지도 · 비밀 장부) ---------- */
+{
+  const F = "state/chronicle.json", d = readJSON(F, { required: false });
+  if (d) {
+    const c = d.chronicle || {}, ss = c.sessions, ids = new Set((c.places || []).map((p) => p.id));
+    if (!Array.isArray(ss)) err(F, '{"chronicle":{"sessions":[...]}} 래핑이 아닙니다');
+    else {
+      const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+      ((readJSON("state/world.json", { required: false }) || {}).world || {}).customPlaces?.forEach((p) => ids.add(p.id));
+      ss.forEach((r, i) => {
+        if (r.s !== i + 1) err(F, `${r.s}회차: 회차 순서가 어긋났습니다(${i + 1}번째)`);
+        if (!(r.stops || []).length) err(F, `${r.s}회차: stops가 비었습니다`);
+        (r.stops || []).forEach((k) => { if (!ids.has(k) && !html.includes(`id:"${k}"`)) err(F, `${r.s}회차: 지도에 없는 지점 ${k}`); });
+        [...(r.join || []), ...(r.leave || []).map((x) => x.n)].forEach((n) => { if (!r.with.includes(n)) err(F, `${r.s}회차: ${n}이 with에 없습니다`); });
+      });
+      const cal = ((readJSON("state/calendar.json", { required: false }) || {}).calendar || {}).sessions || [];
+      cal.filter((x) => x.s > ss.length).forEach((x) => warn(F, `${x.s}회차 동선이 없습니다 — 회차가 끝나면 sessions에 한 줄 넣고 node tools/chronicle.js`));
+    }
+  }
+  const G = "state/secrets.json", e = readJSON(G, { required: false });
+  if (e) {
+    const x = e.secrets || {};
+    if (!Array.isArray(x.items) || !Array.isArray(x.people)) err(G, '{"secrets":{"people":[],"items":[]}} 래핑이 아닙니다');
+    else {
+      checkDupIds(G, x.items, "items"); checkDupIds(G, x.people, "people");
+      const ps = new Set(x.people.map((p) => p.id));
+      x.items.forEach((i) => i.who.forEach((w) => {
+        if (!ps.has(w.p)) err(G, `${i.id}: people에 없는 사람 ${w.p}`);
+        if (!["know", "part", "fooled", "suspect", "none"].includes(w.st)) err(G, `${i.id}/${w.p}: st는 know/part/fooled/suspect/none 중 하나여야 합니다 (${w.st})`);
+      }));
+    }
+  }
+}
+
 /* ---------- clocks / factions ---------- */
 const clocksFile = readJSON("state/clocks.json", { required: false });
 if (clocksFile) {

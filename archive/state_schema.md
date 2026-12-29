@@ -95,6 +95,22 @@ CLAUDE.md의 축약 규칙만으로 판단이 서지 않을 때만 여는 문서
   "contact":"창구 인물","knows":"...","unknown":"...","note":"...","st":"active|ended"}]}
 ```
 
+## state/chronicle.json — 연대기 지도 (핸드북 v3.17)
+
+`places`는 `world.json`에 없는 지점만(좌표를 짐작했으면 `est:1`). `sessions`는 1회차부터 빠짐없이, 회차가 끝나면 한 줄을 넣고 `node tools/chronicle.js`로 `rolls`(굴림 통계)를 다시 채운다. 제목·날짜는 `calendar.json`에서 읽는다.
+
+```json
+{"s":68,"stops":["지점 id"],"at":"자리 설명","with":["동행"],"join":["합류"],"leave":[{"n":"이름","x":"까닭"}],"ev":["사건 한 줄"]}
+```
+
+## state/secrets.json — 비밀 장부 (핸드북 v3.17)
+
+베릭스의 비밀마다 누가 아는지. **이미 장면에서 드러난 것만** 적는다(`gm_notes` 내용 금지). `st`: know 안다 / part 일부만 / fooled 속고 있다 / suspect 의심한다 / none 모른다. `s`는 근거 회차.
+
+```json
+{"id":"...","t":"비밀","x":"설명","s":50,"who":[{"p":"사람 id","st":"fooled","x":"무엇을 믿는가","s":52}]}
+```
+
 ## state/core.json — scene (지금 장면, 핸드북 v3.11 · 2026-12-22)
 
 싸움이 없을 때 전투창 기본 화면(장면 카드 + 지역 연결도)을 그린다. **장소가 바뀌면 같은 턴에 고친다.**
