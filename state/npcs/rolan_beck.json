@@ -18,6 +18,7 @@
     "knows": "관리인의 '정리' 지시(A). 상세는 시신의 소지품으로만 확인 가능.",
     "unknown": "베릭스 일행의 정체·과거 전부(D등급).",
     "look": "Rolan Beck, a human male in his late 30s. Tall and broad-shouldered, close-cropped hair, an old rope-burn scar around his neck, wearing a dockworker's coat over armor.",
-    "status": "dead"
+    "status": "dead",
+    "dead": 49
   }
 }

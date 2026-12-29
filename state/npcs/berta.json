@@ -7,7 +7,7 @@
       "cur": 3,
       "max": 3
     },
-    "tag": "61회차 · 솔린의 할머니, 가슴앓이로 누워 지냄",
+    "tag": "61회차 · 솔린의 할머니",
     "tagc": "",
     "stance": "호의",
     "look": "Berta, a frail human woman of seventy-two, thin white hair in a loose braid, deep-lined weathered face, bright amused eyes, missing three fingers on her left hand, wrapped in layered furs on a bed by the hearth.",
@@ -24,6 +24,7 @@
     "sheet": {
       "note": "싸우지 않는다."
     },
-    "at": "나무 끝 마을"
+    "at": "나무 끝 마을",
+    "sum": "쉰 해 전 겨울밤의 사냥에서 새벽까지 버틴 노인. 자기가 사는 동안 마을 문에 화살을 꽂지 말라는 소원을 빌었다."
   }
 }

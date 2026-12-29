@@ -98,6 +98,7 @@ const ITEM_CATS = new Set(["weapon", "accessory", "consumable", "trinket", "misc
 function checkItems(rel, items) {
   checkDupIds(rel, items, "items");
   (items || []).forEach((it) => {
+    if (!it.n) err(rel, `소지품 ${it.id || "?"}: 이름은 n, 수량은 q, 설명은 d에 적습니다 (name·qty·desc로 적으면 화면에 안 나옵니다)`);
     if (!it.id) return;
     if (!it.cat) warn(rel, `아이템 ${it.id}에 cat이 없습니다 — 획득 시점에 지정하는 것이 규칙입니다`);
     else if (!ITEM_CATS.has(it.cat)) err(rel, `아이템 ${it.id}의 cat이 유효하지 않습니다: ${it.cat}`);
@@ -155,6 +156,7 @@ if (idx) {
     checkHP(rel, c.hp, id);
     checkSheet(rel, c.sheet);
     if (c.sheet) checkActs(rel, { 주문: c.sheet.spells, 소마법: c.sheet.cantrips, 특성: c.sheet.abilities, 자원: c.sheet.resources, 아이템: c.items }, c.sheet.resources);
+    ["cantrips", "spells", "abilities"].forEach((k) => (((c.sheet || {})[k]) || []).forEach((x, i) => { if (!x || !x.n) err(rel, `sheet.${k}[${i}]: {n,t,d} 꼴이 아닙니다 — 화면에 undefined로 나옵니다`); }));
     if (c.items === undefined) warn(rel, "items 배열이 없습니다 — 맡긴 물건을 기록할 자리가 없습니다");
     else checkItems(rel, c.items);
     if (!c.sheet) warn(rel, "sheet가 없습니다 — 핸드북에 스탯·자원이 표시되지 않습니다");
@@ -216,6 +218,8 @@ if (threadsFile) {
       if (t.st && !["open", "resolved"].includes(t.st))
         err("state/threads.json", `${t.id || t.t}: st는 open/resolved 중 하나여야 합니다 (현재 ${t.st})`);
       else if (!t.st) warn("state/threads.json", `${t.id || t.t}: st(open/resolved)가 없습니다`);
+      if (!t.t || !t.x) err("state/threads.json", `${t.id || i}: 제목은 t, 내용은 x에 적습니다 (n·note로 적으면 화면에 안 나옵니다)`);
+      if (t.st === "open" && (!t.s || !Array.isArray(t.who) || !t.at)) warn("state/threads.json", `${t.id}: 실마리 판에 쓸 s(생긴 회차)·who(걸린 사람 이름 배열, 없으면 [])·at(곳)이 없습니다`);
     });
   }
 }
@@ -389,6 +393,22 @@ if (baseFile) {
   if (!bs) err("state/base.json", '{"base":{...}} 래핑이 아닙니다');
   else {
     checkDupIds("state/base.json", bs.rooms, "rooms");
+    /* v3.19 사업 현황 — 맡은 사람 id와 돈 줄 id가 실제로 있어야 한다 */
+    if (bs.biz) {
+      checkDupIds("state/base.json", bs.biz, "biz");
+      const cal = (readJSON("state/calendar.json", { required: false }) || {}).calendar || {};
+      const mid = new Set([...(cal.recurring || []), ...(cal.estimates || [])].map((r) => r.id));
+      const minor = new Map((((readJSON("state/npcs/_minor.json", { required: false }) || {}).npcs) || []).map((x) => [x.id, x]));
+      const used = new Set();
+      bs.biz.forEach((b) => {
+        (b.money || []).forEach((m) => { used.add(m); if (!mid.has(m)) err("state/base.json", `biz ${b.id}: 달력에 없는 돈 줄 "${m}"`); });
+        (b.who || []).forEach(([id]) => {
+          const f = ["state/chars", "state/npcs"].map((d) => `${d}/${id}.json`).find((x) => require("fs").existsSync(x)), c = f ? readJSON(f).char : minor.get(id);
+          if (!c) err("state/base.json", `biz ${b.id}: 없는 인물 "${id}"`); else if (c.dead) warn("state/base.json", `biz ${b.id}: 죽은 인물 "${id}"이 맡고 있습니다`);
+        });
+      });
+      (cal.recurring || []).filter((r) => !used.has(r.id)).forEach((r) => warn("state/base.json", `정기 돈 "${r.n}"(${r.id})이 어느 사업(biz)에도 없습니다 — 사업 현황 합계에서 빠집니다`));
+    }
     const ids = new Set([...(bs.rooms || []).map((r) => r.id), ...(bs.outside || []).map((o) => o.id), ...(bs.annexes || []).flatMap((x) => (x.rooms || []).map((r) => r.id))]);
     /* 2026-12-02: 땅 밑 지도(state/underworld.json)의 지점 id도 인물 room으로 쓴다 */
     const uwFile = readJSON("state/underworld.json", { required: false });

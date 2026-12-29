@@ -175,13 +175,18 @@ CLAUDE.md의 축약 규칙만으로 판단이 서지 않을 때만 여는 문서
 ## state/threads.json · log.json · checkpoint.json · rev.json
 
 ```json
-{"threads":[{"id":"thread_x","t":"제목","x":"내용","st":"open|resolved"}]}
+{"threads":[{"id":"thread_x","t":"제목","x":"내용","st":"open|resolved","s":68,"who":["그리젤"],"at":"풀린물"}]}
 {"log":[{"t":"세션 42","x":"사용자에게 보이는 기록"}]}
 {"session":42,"short_rest_count":0,"next_cp_index":2}
 {"rev":"S42-014","updated":"ISO8601","note":"무엇이 바뀌었는지"}
 ```
 
 실마리가 해소되면 지우지 말고 `st`를 `resolved`로 바꿉니다 — 핸드북이 종결분을 따로 묶어 보여줍니다.
+실마리 판(v3.19): `s`=생긴 회차, `who`=걸린 사람 이름(성 빼고, 없으면 `[]`), `at`=곳 이름. 새 실마리에는 셋 다 적습니다.
+
+- 인물 파일의 `dead`(v3.19): 죽은 회차 숫자(예: `68`). 있으면 인물 탭에서 '죽은 사람'으로 묶이고 `at` 대신 '68회차 사망'이 나옵니다. `sum`: 카드에 나오는 한두 문장 요약(`trait`가 없으면 꼭 적습니다). `tag`는 스무 자 안쪽으로 짧게 적고 자세한 사정은 `trait`·`note`에 둡니다.
+- `state/base.json`의 `biz`(v3.19): 거점 탭 '사업 현황' `[{id,n,x(설명),who:[[인물 id, 맡은 일]],money:[calendar.recurring·estimates의 id],no(돈 기록이 없을 때 한 줄)}]`. 금액은 달력에서만 고칩니다. 새 정기 돈은 어느 사업이든 `money`에 id를 넣어야 합계에 들어갑니다.
+- 내장본(SEED)은 `turn.js done`이 회차 종결(`core.checkpoint`에 cp00) 때 스스로 갱신합니다(v3.19).
 
 - `state/base.json`의 `annexes`(v2.46): 가게에 딸린 다른 건물들 `[{id,name,short,note,rooms:[{id,floor(0=지하),label,kind}]}]`. 방 id는 전체에서 유일해야 하고, 인물 파일의 `room`에 적으면 거점 탭의 그 건물 그림에 이름이 뜬다. 그림 속 자리는 index.html `BASE_ARTS`에 적는다(방을 더하면 그림과 자리도 함께).
 - 전투판 2.5D(v2.48) — `battle.json`에 넣을 수 있는 선택 필드. 없어도 그려진다(없으면 label 낱말로 모양을 짐작한다: 탑·방앗간·집·창고=건물, 성벽·돌담=벽, '허리 높이'·울타리=낮은 벽, 짐·상자·수레=짐 더미, 나무·숲=나무, 둔덕·언덕·단=올라설 수 있는 높은 땅).

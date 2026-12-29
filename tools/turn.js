@@ -45,6 +45,16 @@ if (cmd === "log") {
   r.updated = new Date().toISOString().replace(/\.\d+Z$/, ".000Z");
   if (note) r.note = note;
   write("state/rev.json", r);
+  /* v3.19: 회차가 끝나면(core.checkpoint에 cp00) 핸드북 내장본도 그 회차로 바꾼다 — 64회차에 멈춰 있던 것. 끝낸 회차를 놓쳤으면 다음 회차 첫 턴에 따라잡는다 */
+  try {
+    const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), at = html.indexOf("const SEED = "), head = html.slice(at, at + 4000);
+    const seedCp = (head.match(/"checkpoint":\s*"([^"]*)"/) || [])[1] || "", seedS = Number((head.match(/"session":\s*(\d+)/) || [])[1] || 0);
+    const cp = String(core.checkpoint || "");
+    if ((/cp00/.test(cp) && seedCp !== cp) || seedS < core.session - 1) {
+      const sd = spawnSync("node", ["tools/seed.js"], { cwd: ROOT, encoding: "utf8" });
+      console.log(sd.status === 0 ? `핸드북 내장본을 ${core.session}회차로 갱신했습니다.` : "내장본 갱신 실패:\n" + (sd.stdout + sd.stderr).trim());
+    }
+  } catch (e) { console.log("내장본 갱신을 건너뜀: " + e.message); }
   const v = spawnSync("node", ["tools/validate.js"], { cwd: ROOT, encoding: "utf8" });
   const tail = v.stdout.trim().split("\n").slice(-6).join("\n");
   if (v.status !== 0 || /오류 \d+건/.test(v.stdout)) {
